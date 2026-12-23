@@ -26,7 +26,7 @@ final class SpeechEngine {
             try await request.downloadAndInstall()
         }
         transcriber = t
-        analyzerFormat = await SpeechTranscriber.bestAvailableAudioFormat(compatibleWith: [t])
+        analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [t])
     }
 
     func start(onLive: @escaping (String) -> Void) async throws {
