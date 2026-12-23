@@ -91,7 +91,7 @@ export function ListScreen() {
   async function shareLog() {
     const text = await readLog();
     if (!text) { Alert.alert('No sessions logged yet'); return; }
-    await Share.share({ message: text, title: 'chup sessions.jsonl' });
+    await Share.share({ message: text, title: 'chilp sessions.jsonl' });
   }
 
   function confirmReset() {

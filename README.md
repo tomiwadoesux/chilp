@@ -1,8 +1,8 @@
-# Chup
+# Chilp
 
 A voice notebook that runs entirely on the phone. Hold the button, talk, the list edits itself. No cloud, no account, no meter.
 
-This is the software twin of the Chup device: the phone app proves the interaction and the on-device model before the hardware exists.
+This is the software twin of the Chilp device: the phone app proves the interaction and the on-device model before the hardware exists.
 
 ## How it works
 
@@ -25,7 +25,7 @@ Nothing here needs a Mac.
 One-time setup:
 
 1. Create an account at expo.dev, make an access token (Account settings → Access tokens), and add it to this repo as the secret `EXPO_TOKEN`.
-2. On expo.dev, create the project (slug `chup`) and paste its project ID into `app.json` under `extra.eas.projectId`, or let the workflow's `eas init` do it.
+2. On expo.dev, create the project (slug `chilp`) and paste its project ID into `app.json` under `extra.eas.projectId`, or let the workflow's `eas init` do it.
 3. For iOS, connect the Apple developer account: on expo.dev → project → Credentials, add an App Store Connect API key. EAS handles signing and TestFlight from there.
 
 ## Test set

@@ -43,7 +43,7 @@ export function parseItem(raw: string): { name: string; qty?: string } {
 }
 
 const STRIP_TAIL = /\s+(?:to|on|onto|in)\s+(?:the\s+|my\s+|our\s+)?(?:list|grocery list|shopping list)\s*$/i;
-const STRIP_LEAD = /^(?:chup|chop|hey chup|ok chup|okay chup|please|can you|could you|let's|lets|also|and|then|now|oh|um|uh|so|yeah|okay|ok|actually|i think|great|perfect|alright|right|well|hmm)[,\s]+|^(?:no|nah|nope|wait)[,]\s+/i;
+const STRIP_LEAD = /^(?:chilp|chup|chop|hey chilp|ok chilp|okay chilp|please|can you|could you|let's|lets|also|and|then|now|oh|um|uh|so|yeah|okay|ok|actually|i think|great|perfect|alright|right|well|hmm)[,\s]+|^(?:no|nah|nope|wait)[,]\s+/i;
 
 /** Words that mean this clause is not a plain "add" and the router should not guess. */
 const HANDS_OFF = /\b(open|find|search|where|what|which|when|read|show|merge|move|rename|change|swap|replace|instead|make it|note|remind|reminder|folder|title|call it|new list|how many|is there|do i have|did i)\b/i;

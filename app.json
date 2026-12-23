@@ -1,22 +1,22 @@
 {
   "expo": {
-    "name": "Chup",
-    "slug": "chup",
+    "name": "Chilp",
+    "slug": "chilp",
     "version": "0.1.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "bundleIdentifier": "com.sgops.chup",
+      "bundleIdentifier": "com.sgops.chilp",
       "supportsTablet": false,
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Chup listens only while you hold the button. Audio never leaves your phone.",
+        "NSMicrophoneUsageDescription": "Chilp listens only while you hold the button. Audio never leaves your phone.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.sgops.chup",
+      "package": "com.sgops.chilp",
       "permissions": ["android.permission.RECORD_AUDIO"],
       "adaptiveIcon": {
         "backgroundColor": "#F4F1EA",
@@ -28,7 +28,7 @@
     },
     "plugins": [
       "expo-dev-client",
-      ["expo-audio", { "microphonePermission": "Chup listens only while you hold the button. Audio never leaves your phone." }],
+      ["expo-audio", { "microphonePermission": "Chilp listens only while you hold the button. Audio never leaves your phone." }],
       ["llama.rn", { "enableEntitlements": true, "entitlementsProfile": "production", "forceCxx20": true, "enableOpenCLAndHexagon": true }],
       ["expo-build-properties", { "ios": { "deploymentTarget": "16.4" }, "android": { "minSdkVersion": 26 } }]
     ],
