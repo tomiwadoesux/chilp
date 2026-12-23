@@ -19,6 +19,8 @@ jobs:
       - run: npm ci --ignore-scripts
       - run: npx tsc --noEmit -p .
       - run: npx jest --ci
+      - name: Bundle check (catches what EAS would fail on)
+        run: EXPO_OFFLINE=1 CI=1 npx expo export --platform android --output-dir /tmp/export
 
   build:
     needs: test
