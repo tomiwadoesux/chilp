@@ -15,7 +15,13 @@ This is the software twin of the Chilp device: the phone app proves the interact
 
 Models (about 1.1 GB) download on first launch and stay on the phone.
 
-## Build in the cloud
+## Native apps
+
+The product apps are native. `ios/` is the SwiftUI app (iOS 26, Liquid Glass, Apple's on-device SpeechAnalyzer for speech and the Foundation Models framework for intent on iPhone 15 Pro and newer). The core logic (router, ops, test set) is the Swift package `ios/Packages/ChilpCore`, a line-for-line port of `src/core`, with the same tests. The React Native app at the repo root is the first throwaway proof.
+
+iOS builds run on GitHub's free macOS machines (`.github/workflows/ios.yml`): core tests, then a simulator build on every push to `ios/`. Run the workflow by hand with "testflight" ticked to archive, sign and upload to TestFlight. For that, add four repo secrets from App Store Connect → Users and Access → Integrations → App Store Connect API: `ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8_BASE64` (the .p8 file, base64), and `APPLE_TEAM_ID`. Create the app record once in App Store Connect with bundle id `com.sgops.chilp`.
+
+## Build in the cloud (Expo proof)
 
 Nothing here needs a Mac.
 
