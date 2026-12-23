@@ -66,7 +66,7 @@ export function Setup() {
 
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>Chilp</Text>
+      <Text style={styles.title}>Xchilp</Text>
       <Text style={styles.sub}>Two downloads, once.</Text>
       {rows.map((r) => (
         <View key={r.id} style={styles.row}>

@@ -19,9 +19,9 @@ dismiss() { for k in 1 2 3; do tap_text "Wait" >/dev/null 2>&1 || break; sleep 5
 # let the cloud phone settle; its own launcher sometimes hangs right after boot
 sleep 45; dismiss
 adb install -r app.apk || exit 1
-adb shell pm grant com.sgops.chilp android.permission.RECORD_AUDIO || true
+adb shell pm grant com.xchilp.app android.permission.RECORD_AUDIO || true
 adb logcat -c
-adb shell monkey -p com.sgops.chilp -c android.intent.category.LAUNCHER 1
+adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1
 sleep 25; dismiss; sleep 3; shot 1-launch; texts | tee shots/1-texts.txt
 
 tap_text "Download on" && sleep 5 && shot 2-downloading
@@ -36,12 +36,12 @@ shot 3-after-setup; texts | tee shots/3-texts.txt
 
 # a confused person: tap everything, rotate, background and return
 tap_text "hold to talk"; sleep 2; shot 4-tap-talk
-adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.sgops.chilp -c android.intent.category.LAUNCHER 1; sleep 8; shot 5-back-from-background
-adb shell monkey -p com.sgops.chilp --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 6-after-300-random-taps
+adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1; sleep 8; shot 5-back-from-background
+adb shell monkey -p com.xchilp.app --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 6-after-300-random-taps
 
-adb shell dumpsys meminfo com.sgops.chilp | grep -E "TOTAL PSS|TOTAL:" | head -2 | tee shots/memory.txt
-adb logcat -d | grep -E "FATAL EXCEPTION| E AndroidRuntime|ReactNativeJS.*(Error|error)|SIGSEGV|SIGABRT|Process com.sgops.chilp .*died" | tail -40 > shots/crashes.txt
+adb shell dumpsys meminfo com.xchilp.app | grep -E "TOTAL PSS|TOTAL:" | head -2 | tee shots/memory.txt
+adb logcat -d | grep -E "FATAL EXCEPTION| E AndroidRuntime|ReactNativeJS.*(Error|error)|SIGSEGV|SIGABRT|Process com.xchilp.app .*died" | tail -40 > shots/crashes.txt
 echo "crash lines: $(wc -l < shots/crashes.txt)"; head -20 shots/crashes.txt
-adb shell pidof com.sgops.chilp && echo alive > shots/alive.txt || echo "NOT RUNNING" > shots/alive.txt
+adb shell pidof com.xchilp.app && echo alive > shots/alive.txt || echo "NOT RUNNING" > shots/alive.txt
 cat shots/alive.txt
 exit 0

@@ -43,7 +43,7 @@ public enum Router {
     static let compounds = ["mac and cheese", "fish and chips", "rice and beans", "beans and rice", "salt and pepper", "bread and butter", "rice and stew", "peanut butter and jelly", "gin and tonic", "cream and sugar", "oil and vinegar", "macaroni and cheese"]
 
     static let stripTail = "\\s+(?:to|on|onto|in)\\s+(?:the\\s+|my\\s+|our\\s+)?(?:list|grocery list|shopping list)\\s*$"
-    static let stripLead = "^(?:chilp|chup|chop|hey chilp|ok chilp|okay chilp|please|can you|could you|let's|lets|also|and|then|now|oh|um|uh|so|yeah|okay|ok|actually|i think|great|perfect|alright|right|well|hmm)[,\\s]+|^(?:no|nah|nope|wait)[,]\\s+"
+    static let stripLead = "^(?:xchilp|x chilp|ex chilp|hey xchilp|ok xchilp|okay xchilp|chilp|chup|chop|hey chilp|ok chilp|okay chilp|please|can you|could you|let's|lets|also|and|then|now|oh|um|uh|so|yeah|okay|ok|actually|i think|great|perfect|alright|right|well|hmm)[,\\s]+|^(?:no|nah|nope|wait)[,]\\s+"
     static let handsOff = "\\b(open|find|search|where|what|which|when|read|show|merge|move|rename|change|swap|replace|instead|make it|note|remind|reminder|folder|title|call it|new list|how many|is there|do i have|did i)\\b"
     static let correction = "\\b(no|nope|actually|i mean|not|instead|rather|wait|except|but|without|never)\\b"
     static let vague = "\\b(first|second|third|last|top|bottom|everything|all|rest|both|those|these|that one|this one|\\d+(?:st|nd|rd|th)|half|most)\\b|^(?:it|them|that)$"
@@ -93,7 +93,7 @@ public enum Router {
     }
 
     /// Things that are never a shopping item: fillers, commands said alone, half sentences.
-    static let notAnItem = "^(?:um+|uh+|er+|hmm+|so|yes|yeah|yep|no|nope|ok|okay|hello|hi|hey|what|huh|wait|done|and|then|or|a|an|the|it|that|this|them|i|i have|i dont know|i don'?t know|chilp|chup|chop|add|put|get|buy|tick|check|remove|delete|take|take off|sort|sort it|sort by|clear|undo|move|rename|uncheck|nothing|everything|something|anything)$"
+    static let notAnItem = "^(?:um+|uh+|er+|hmm+|so|yes|yeah|yep|no|nope|ok|okay|hello|hi|hey|what|huh|wait|done|and|then|or|a|an|the|it|that|this|them|i|i have|i dont know|i don'?t know|xchilp|x chilp|ex chilp|chilp|chup|chop|add|put|get|buy|tick|check|remove|delete|take|take off|sort|sort it|sort by|clear|undo|move|rename|uncheck|nothing|everything|something|anything)$"
     static func sane(_ items: [NewItem]) -> Bool {
         !items.isEmpty && items.allSatisfy { i in
             let n = i.name.trimmingCharacters(in: .whitespaces)

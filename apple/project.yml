@@ -18,10 +18,10 @@ targets:
     info:
       path: Chilp/Info.plist
       properties:
-        CFBundleDisplayName: Chilp
+        CFBundleDisplayName: Xchilp
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSMicrophoneUsageDescription: Chilp listens only while you hold the button. Audio never leaves your phone.
+        NSMicrophoneUsageDescription: Xchilp listens only while you hold the button.
         NSSpeechRecognitionUsageDescription: Speech is turned into text on this phone, never sent anywhere.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -30,7 +30,7 @@ targets:
           UIApplicationSupportsMultipleScenes: false
     settings:
       base:
-        PRODUCT_BUNDLE_IDENTIFIER: com.sgops.chilp
+        PRODUCT_BUNDLE_IDENTIFIER: com.xchilp.app
         MARKETING_VERSION: 0.1.0
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"

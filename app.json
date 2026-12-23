@@ -1,6 +1,6 @@
 {
   "expo": {
-    "name": "Chilp",
+    "name": "Xchilp",
     "slug": "chilp",
     "version": "0.1.0",
     "orientation": "portrait",
@@ -8,15 +8,15 @@
     "userInterfaceStyle": "light",
     "newArchEnabled": true,
     "ios": {
-      "bundleIdentifier": "com.sgops.chilp",
+      "bundleIdentifier": "com.xchilp.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Chilp listens only while you hold the button.",
+        "NSMicrophoneUsageDescription": "Xchilp listens only while you hold the button.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
     "android": {
-      "package": "com.sgops.chilp",
+      "package": "com.xchilp.app",
       "permissions": [
         "android.permission.RECORD_AUDIO"
       ],
@@ -33,7 +33,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Chilp listens only while you hold the button."
+          "microphonePermission": "Xchilp listens only while you hold the button."
         }
       ],
       [

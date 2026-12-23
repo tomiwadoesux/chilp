@@ -62,10 +62,10 @@ jobs:
           echo "app=$APP device=$DEV"
           xcrun simctl boot "$DEV" && xcrun simctl bootstatus "$DEV" -b > /dev/null
           xcrun simctl install "$DEV" "$APP"
-          xcrun simctl privacy "$DEV" grant microphone com.sgops.chilp || true
-          xcrun simctl privacy "$DEV" grant speech-recognition com.sgops.chilp || true
+          xcrun simctl privacy "$DEV" grant microphone com.xchilp.app || true
+          xcrun simctl privacy "$DEV" grant speech-recognition com.xchilp.app || true
           mkdir -p shots
-          xcrun simctl launch "$DEV" com.sgops.chilp
+          xcrun simctl launch "$DEV" com.xchilp.app
           sleep 20; xcrun simctl io "$DEV" screenshot shots/1-launch.png
           sleep 40; xcrun simctl io "$DEV" screenshot shots/2-after-60s.png
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "Chilp"' --style compact 2>/dev/null | tail -40 > shots/app-log.txt || true
