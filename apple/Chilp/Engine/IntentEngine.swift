@@ -51,12 +51,38 @@ final class IntentEngine {
             @unknown default: why = "the on-device model is unavailable"
             }
             unavailableReason = why
-            return why
+            usingCloud = true
+            return "using the cloud model (\(why))"
+        }
+    }
+
+    /// Phones with no on-device model ask the cloud instead (Claude Haiku 5.5
+    /// through the Chilp server). Only the words and the list are sent.
+    static let cloudURL = URL(string: "https://chilp-server.vercel.app/api/intent")!
+    private(set) var usingCloud = false
+
+    private func cloudPlan(state: ListState, utterance: String) async -> [Op] {
+        var req = URLRequest(url: Self.cloudURL)
+        req.httpMethod = "POST"
+        req.timeoutInterval = 10
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        let body: [String: String] = ["said": utterance, "list": Ops.listForPrompt(state)]
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        do {
+            let (data, response) = try await URLSession.shared.data(for: req)
+            guard (response as? HTTPURLResponse)?.statusCode == 200, let text = String(data: data, encoding: .utf8) else {
+                unavailableReason = "the cloud model did not answer"
+                return []
+            }
+            return Prompt.parse(json: text)
+        } catch {
+            unavailableReason = "no connection to the cloud model"
+            return []
         }
     }
 
     func plan(state: ListState, utterance: String) async -> [Op] {
-        guard let session else { return [] }
+        guard let session else { return await cloudPlan(state: state, utterance: utterance) }
         do {
             let response = try await session.respond(to: Prompt.build(state: state, utterance: utterance), generating: Plan.self)
             return response.content.ops.compactMap(toOp)
