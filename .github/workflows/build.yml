@@ -37,8 +37,9 @@ jobs:
       - name: Link EAS project (first run only)
         run: eas init --non-interactive --force || true
       - name: Android (APK)
-        if: ${{ github.event.inputs.platform == 'android' || github.event.inputs.platform == 'all' || github.event.inputs.platform == '' }}
+        if: ${{ github.event.inputs.platform != 'ios' }}
         run: eas build --platform android --profile preview --non-interactive --no-wait
       - name: iOS (TestFlight)
-        if: ${{ github.event.inputs.platform == 'ios' || github.event.inputs.platform == 'all' || github.event.inputs.platform == '' }}
+        # pushes build Android only; run the workflow by hand with platform=ios or all once the Apple key is on expo.dev
+        if: ${{ github.event.inputs.platform == 'ios' || github.event.inputs.platform == 'all' }}
         run: eas build --platform ios --profile production --non-interactive --no-wait --auto-submit
