@@ -1,0 +1,44 @@
+name: test and build
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      platform:
+        description: "android | ios | all"
+        default: "all"
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: npx tsc --noEmit -p .
+      - run: npx jest --ci
+
+  build:
+    needs: test
+    runs-on: ubuntu-latest
+    # Builds run on Expo's cloud (EAS). Android gives an installable APK link;
+    # iOS goes to TestFlight through the Apple developer account connected on expo.dev.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts
+      - uses: expo/expo-github-action@v8
+        with:
+          eas-version: latest
+          token: ${{ secrets.EXPO_TOKEN }}
+      - name: Link EAS project (first run only)
+        run: eas init --non-interactive --force || true
+      - name: Android (APK)
+        if: ${{ github.event.inputs.platform == 'android' || github.event.inputs.platform == 'all' || github.event.inputs.platform == '' }}
+        run: eas build --platform android --profile preview --non-interactive --no-wait
+      - name: iOS (TestFlight)
+        if: ${{ github.event.inputs.platform == 'ios' || github.event.inputs.platform == 'all' || github.event.inputs.platform == '' }}
+        run: eas build --platform ios --profile production --non-interactive --no-wait --auto-submit

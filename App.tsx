@@ -1,20 +1,17 @@
+import React, { useEffect } from 'react';
 import { StatusBar } from 'expo-status-bar';
-import { StyleSheet, Text, View } from 'react-native';
+import { useStore } from './src/store';
+import { Setup } from './src/ui/Setup';
+import { ListScreen } from './src/ui/ListScreen';
 
 export default function App() {
+  const phase = useStore((s) => s.phase);
+  const hydrate = useStore((s) => s.hydrate);
+  useEffect(() => { void hydrate(); }, []);
   return (
-    <View style={styles.container}>
-      <Text>Open up App.tsx to start working on your app!</Text>
-      <StatusBar style="auto" />
-    </View>
+    <>
+      <StatusBar style="dark" />
+      {phase === 'setup' ? <Setup /> : <ListScreen />}
+    </>
   );
 }
-
-const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#fff',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-});
