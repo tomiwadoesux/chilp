@@ -12,5 +12,9 @@
         "./node_modules/whisper.rn/lib/typescript/index.d.ts"
       ]
     }
-  }
+  },
+  "exclude": [
+    "scripts",
+    "node_modules"
+  ]
 }

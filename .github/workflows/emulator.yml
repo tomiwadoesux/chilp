@@ -8,6 +8,9 @@ on:
 
 # Installs the newest finished APK on a cloud Android phone, sets it up,
 # pokes it like a confused person, and saves screenshots, memory and crashes.
+permissions:
+  contents: write
+
 jobs:
   emulator:
     runs-on: ubuntu-latest
@@ -38,6 +41,14 @@ jobs:
           disable-animations: true
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim
           script: bash scripts/emu.sh
+      - name: Save screenshots to the test-shots branch
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b test-shots && git config user.name ci && git config user.email ci@chilp.local
+          mkdir android && mv * android/ 2>/dev/null || true
+          git add -A && git commit -qm "android shots ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-shots:test-shots-android
       - uses: actions/upload-artifact@v4
         if: always()
         with: { name: android-screens, path: shots }

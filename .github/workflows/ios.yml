@@ -12,6 +12,9 @@ on:
         default: false
 
 # Runs on GitHub's macOS machines, free for a public repo. No Mac needed anywhere.
+permissions:
+  contents: write
+
 jobs:
   build:
     runs-on: macos-latest
@@ -61,6 +64,14 @@ jobs:
           xcrun simctl spawn "$DEV" launchctl list | grep -i chilp && echo "still running" > shots/alive.txt || echo "NOT RUNNING (crashed?)" > shots/alive.txt
           cat shots/alive.txt
 
+      - name: Save screenshots to the test-shots branch
+        if: always()
+        run: |
+          cd shots || exit 0
+          git init -q -b test-shots && git config user.name ci && git config user.email ci@chilp.local
+          mkdir ios && mv * ios/ 2>/dev/null || true
+          git add -A && git commit -qm "ios shots ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-shots:test-shots-ios
       - uses: actions/upload-artifact@v4
         if: always()
         with:
