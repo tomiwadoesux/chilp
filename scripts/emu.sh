@@ -24,7 +24,7 @@ adb logcat -c
 adb shell monkey -p com.sgops.chilp -c android.intent.category.LAUNCHER 1
 sleep 25; dismiss; sleep 3; shot 1-launch; texts | tee shots/1-texts.txt
 
-tap_text "Download" && sleep 5 && shot 2-downloading
+tap_text "Download on" && sleep 5 && shot 2-downloading
 # wait for the two model downloads (about 1.1 GB) and the load, up to 14 minutes
 for i in $(seq 1 28); do
   sleep 30
