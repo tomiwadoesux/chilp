@@ -22,6 +22,7 @@ jobs:
 
   build:
     needs: test
+    if: "!contains(github.event.head_commit.message, '[skip build]')"
     runs-on: ubuntu-latest
     # Builds run on Expo's cloud (EAS). Android gives an installable APK link;
     # iOS goes to TestFlight through the Apple developer account connected on expo.dev.
