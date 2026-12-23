@@ -17,7 +17,13 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    # GitHub's free Macs are short on capacity; ask for three kinds and use whichever turns up.
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15-intel, macos-15, macos-26]
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: true
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
@@ -71,11 +77,11 @@ jobs:
           git init -q -b test-shots && git config user.name ci && git config user.email ci@chilp.local
           mkdir ios && mv * ios/ 2>/dev/null || true
           git add -A && git commit -qm "ios shots ${{ github.run_id }}"
-          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-shots:test-shots-ios
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" test-shots:test-shots-ios-${{ matrix.runner }}
       - uses: actions/upload-artifact@v4
         if: always()
         with:
-          name: ios-screens
+          name: ios-screens-${{ matrix.runner }}
           path: |
             shots
             build.log
