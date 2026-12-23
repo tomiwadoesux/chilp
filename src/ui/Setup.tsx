@@ -41,19 +41,20 @@ export function Setup() {
         return;
       }
     }
+    let stage = DEFAULT_STT;
     try {
       patch(DEFAULT_STT, { state: 'loading' });
       await loadStt();
       patch(DEFAULT_STT, { state: 'loaded' });
       setLoaded('stt', true);
+      stage = DEFAULT_LLM;
       patch(DEFAULT_LLM, { state: 'loading' });
       await loadLlm();
       patch(DEFAULT_LLM, { state: 'loaded' });
       setLoaded('llm', true);
       setPhase('idle');
     } catch (e: any) {
-      const id = rows.find((r) => r.state === 'loading')?.id ?? DEFAULT_LLM;
-      patch(id, { state: 'error', error: String(e?.message ?? e) });
+      patch(stage, { state: 'error', error: String(e?.message ?? e) });
       setStarted(false);
     }
   }

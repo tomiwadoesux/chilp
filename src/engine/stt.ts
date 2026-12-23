@@ -12,10 +12,28 @@ export async function loadStt(): Promise<ParakeetContext> {
   if (ctx) return ctx;
   if (loading) return loading;
   const spec = MODELS.find((m) => m.id === DEFAULT_STT)!;
-  loading = initParakeet({ filePath: `file://${modelPath(spec)}`, useGpu: true }).then((c) => {
-    ctx = c;
+  const path = modelPath(spec);
+  // Some phones (and the emulator) cannot load with the GPU or the file:// form,
+  // so fall back step by step and report the last error only if every way fails.
+  const tries = [
+    { filePath: `file://${path}`, useGpu: true },
+    { filePath: `file://${path}`, useGpu: false },
+    { filePath: path, useGpu: false },
+  ];
+  loading = (async () => {
+    let last: unknown;
+    for (const t of tries) {
+      try {
+        const c = await initParakeet(t);
+        ctx = c;
+        return c;
+      } catch (e) {
+        last = e;
+      }
+    }
+    throw last;
+  })().finally(() => {
     loading = null;
-    return c;
   });
   return loading;
 }

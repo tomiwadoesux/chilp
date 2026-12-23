@@ -22,6 +22,8 @@ final class SpeechEngine {
         if !granted { throw EngineError("Microphone access was not allowed") }
         let locale = Locale(identifier: "en-US")
         let t = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
+        // The app must reserve the language before iOS will report or download its speech assets.
+        try await AssetInventory.reserve(locale: locale)
         if let request = try await AssetInventory.assetInstallationRequest(supporting: [t]) {
             try await request.downloadAndInstall()
         }
