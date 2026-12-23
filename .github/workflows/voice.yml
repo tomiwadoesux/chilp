@@ -1,0 +1,73 @@
+name: voice eval
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ["src/core/**", "scripts/voice-eval.ts", "voice/**", ".github/workflows/voice.yml"]
+
+# Speaks every test-set sentence in several voices, runs the SAME speech model the
+# app ships (Parakeet TDT 0.6B q4, via whisper.cpp) on a free Linux runner, then
+# checks whether what was heard still produces the right list.
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci --ignore-scripts && npm i --no-save tsx
+      - name: Tools
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq espeak-ng ffmpeg cmake build-essential
+          pip install -q piper-tts || true
+      - name: Build parakeet-cli
+        run: |
+          git clone -q --depth 1 https://github.com/ggml-org/whisper.cpp /tmp/wcpp
+          cmake -S /tmp/wcpp -B /tmp/wcpp/build -DCMAKE_BUILD_TYPE=Release > /dev/null
+          cmake --build /tmp/wcpp/build --target parakeet-cli -j 4 | tail -2
+      - name: Model
+        run: curl -sL -o /tmp/parakeet.bin https://huggingface.co/ggml-org/parakeet-GGUF/resolve/main/ggml-parakeet-tdt-0.6b-v3-q4_0.bin && ls -la /tmp/parakeet.bin
+      - name: Speak the test set
+        run: |
+          mkdir -p /tmp/wav /tmp/piper
+          npx tsx scripts/voice-eval.ts list > /tmp/cases.tsv
+          PIPER=""
+          for v in en_US-lessac-medium en_GB-alan-medium; do
+            python3 -m piper.download_voices "$v" --data-dir /tmp/piper 2>/dev/null && PIPER="$PIPER $v" || true
+          done
+          echo "piper voices:$PIPER"
+          while IFS=$'\t' read -r id say; do
+            espeak-ng -v en-us -s 165 -w /tmp/raw.wav "$say" && ffmpeg -loglevel error -y -i /tmp/raw.wav -ar 16000 -ac 1 "/tmp/wav/${id}__espeak-us.wav"
+            espeak-ng -v en-029 -s 185 -w /tmp/raw.wav "$say" && ffmpeg -loglevel error -y -i /tmp/raw.wav -ar 16000 -ac 1 "/tmp/wav/${id}__espeak-fast-caribbean.wav"
+            for v in $PIPER; do
+              python3 -m piper -m "$v" --data-dir /tmp/piper -f /tmp/raw.wav -- "$say" 2>/dev/null && ffmpeg -loglevel error -y -i /tmp/raw.wav -ar 16000 -ac 1 "/tmp/wav/${id}__piper-${v}.wav" || true
+            done
+          done < /tmp/cases.tsv
+          # noisy copy of the clearest voice: café-level pink noise
+          for f in /tmp/wav/*__espeak-us.wav; do
+            ffmpeg -loglevel error -y -i "$f" -filter_complex "anoisesrc=color=pink:amplitude=0.05[n];[0:a][n]amix=inputs=2:duration=first" -ar 16000 -ac 1 "${f/espeak-us/espeak-us-noisy}"
+          done
+          # real recordings, if any were committed
+          for f in voice/clips/*.wav; do [ -e "$f" ] && ffmpeg -loglevel error -y -i "$f" -ar 16000 -ac 1 "/tmp/wav/$(basename "$f")" || true; done
+          ls /tmp/wav | wc -l
+      - name: Transcribe
+        run: |
+          : > /tmp/heard.tsv
+          for f in /tmp/wav/*.wav; do
+            b=$(basename "$f" .wav); id="${b%%__*}"; voice="${b#*__}"
+            t0=$(date +%s.%N)
+            text=$(/tmp/wcpp/build/bin/parakeet-cli -m /tmp/parakeet.bin -t 4 -f "$f" 2>/dev/null | grep -v -E "^(Processing|parakeet_)" | tr '\n\t' '  ')
+            t1=$(date +%s.%N)
+            printf "%s\t%s\t%s\t%s\n" "$id" "$voice" "$(echo "$t1 - $t0" | bc)" "$text" >> /tmp/heard.tsv
+          done
+          wc -l /tmp/heard.tsv; head -5 /tmp/heard.tsv
+      - name: Score
+        run: npx tsx scripts/voice-eval.ts score /tmp/heard.tsv | tee /tmp/report.md >> $GITHUB_STEP_SUMMARY; cat /tmp/report.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: voice-eval
+          path: |
+            /tmp/report.md
+            /tmp/heard.tsv
