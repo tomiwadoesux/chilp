@@ -60,6 +60,21 @@ function concrete(items: string[]): boolean {
   return items.length > 0 && items.every((i) => !VAGUE.test(i));
 }
 
+/** Things that are never a shopping item: fillers, commands said alone, half sentences. */
+const NOT_AN_ITEM = /^(?:um+|uh+|er+|hmm+|so|yes|yeah|yep|no|nope|ok|okay|hello|hi|hey|what|huh|wait|done|and|then|or|a|an|the|it|that|this|them|i|i have|i dont know|i don'?t know|chilp|chup|chop|add|put|get|buy|tick|check|remove|delete|take|take off|sort|sort it|sort by|clear|undo|move|rename|uncheck|nothing|everything|something|anything)$/i;
+function sane(items: { name: string }[]): boolean {
+  return items.length > 0 && items.every((i) => {
+    const n = i.name.trim();
+    if (!n || n.length > 60 || NOT_AN_ITEM.test(n)) return false;
+    if (/^[\d\s.-]+$/.test(n) || /^-/.test(n)) return false;                 // only numbers
+    if (/\b(?:and|then|or)$/i.test(n)) return false;                          // trailing half sentence
+    if (/^(?:take|undo|clear|sort|tick|remove|delete|check)\b/i.test(n)) return false; // a command, misheard
+    const w = n.toLowerCase().split(/\s+/);
+    if (w.length > 1 && new Set(w).size === 1) return false;                  // "milk milk milk"
+    return true;
+  });
+}
+
 function parseClause(raw: string): Op | null {
   let s = stripLead(raw.trim().replace(/[.!?]+$/, '')).replace(STRIP_TAIL, '').trim();
   if (!s) return null;
@@ -99,14 +114,16 @@ function parseClause(raw: string): Op | null {
   if ((m = lower.match(/^(?:add|put|get|buy|grab|pick up|include|i need|we need|need|i want|we want|let me get|don'?t forget|remember)\s+(.+)$/))) {
     const rest = m[1].replace(/^(?:me|us)\s+/, '').replace(/^(?:some|the)\s+/, '').replace(/^(?:a|an)\s+(?!dozen|couple|few)/, '');
     if (HANDS_OFF.test(rest) || CORRECTION.test(rest)) return null;
-    return { op: 'add', items: splitItems(rest).map(parseItem) };
+    const added = splitItems(rest).map(parseItem);
+    return sane(added) ? { op: 'add', items: added } : null;
   }
 
   // bare list of things: "milk, eggs and bananas"
   if (HANDS_OFF.test(lower) || CORRECTION.test(lower)) return null;
   const items = splitItems(s);
   if (items.length === 0 || items.some((i) => i.split(' ').length > 5)) return null;
-  return { op: 'add', items: items.map(parseItem) };
+  const bare = items.map(parseItem);
+  return sane(bare) ? { op: 'add', items: bare } : null;
 }
 
 /** Split an utterance into clauses the router can take one at a time. */
