@@ -10,7 +10,7 @@ import re,sys,subprocess
 x=open('/tmp/ui.xml',encoding='utf8',errors='ignore').read()
 m=re.search(r'text="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'%re.escape(sys.argv[1]),x,re.I)
 if not m: print("no node:",sys.argv[1]); sys.exit(1)
-a,b,c,d=map(int,m.groups()); subprocess.run(['adb','shell','input','tap',str((a+c)//2),str((b+d)//2)]); print("tapped",sys.argv[1])
+a,b,c,d=map(int,m.groups()); x,y=str((a+c)//2),str((b+d)//2); subprocess.run(['adb','shell','input','swipe',x,y,x,y,'150']); print("tapped",sys.argv[1])
 PY
 }
 texts() { adb shell uiautomator dump /sdcard/ui.xml >/dev/null 2>&1; adb shell cat /sdcard/ui.xml | grep -o 'text="[^"]\+"' | sort -u | tr '\n' ' '; echo; }
@@ -37,7 +37,7 @@ shot 3-after-setup; texts | tee shots/3-texts.txt
 # a confused person: tap everything, rotate, background and return
 tap_text "hold to talk"; sleep 2; shot 4-tap-talk
 adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.sgops.chilp -c android.intent.category.LAUNCHER 1; sleep 8; shot 5-back-from-background
-adb shell monkey -p com.sgops.chilp --pct-touch 70 --pct-motion 30 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 6-after-300-random-taps
+adb shell monkey -p com.sgops.chilp --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 6-after-300-random-taps
 
 adb shell dumpsys meminfo com.sgops.chilp | grep -E "TOTAL PSS|TOTAL:" | head -2 | tee shots/memory.txt
 adb logcat -d | grep -E "FATAL EXCEPTION| E AndroidRuntime|ReactNativeJS.*(Error|error)|SIGSEGV|SIGABRT|Process com.sgops.chilp .*died" | tail -40 > shots/crashes.txt

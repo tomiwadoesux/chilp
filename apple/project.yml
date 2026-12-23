@@ -1,0 +1,50 @@
+name: Chilp
+options:
+  bundleIdPrefix: com.sgops
+  deploymentTarget:
+    iOS: "26.0"
+  createIntermediateGroups: true
+packages:
+  ChilpCore:
+    path: Packages/ChilpCore
+targets:
+  Chilp:
+    type: application
+    platform: iOS
+    sources:
+      - path: Chilp
+    dependencies:
+      - package: ChilpCore
+    info:
+      path: Chilp/Info.plist
+      properties:
+        CFBundleDisplayName: Chilp
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        NSMicrophoneUsageDescription: Chilp listens only while you hold the button. Audio never leaves your phone.
+        NSSpeechRecognitionUsageDescription: Speech is turned into text on this phone, never sent anywhere.
+        UILaunchScreen: {}
+        UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
+        ITSAppUsesNonExemptEncryption: false
+        UIApplicationSceneManifest:
+          UIApplicationSupportsMultipleScenes: false
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.sgops.chilp
+        MARKETING_VERSION: 0.1.0
+        CURRENT_PROJECT_VERSION: 1
+        SWIFT_VERSION: "5.0"
+        SWIFT_STRICT_CONCURRENCY: minimal
+        TARGETED_DEVICE_FAMILY: "1"
+        GENERATE_INFOPLIST_FILE: NO
+        CODE_SIGN_STYLE: Automatic
+        ENABLE_USER_SCRIPT_SANDBOXING: YES
+schemes:
+  Chilp:
+    build:
+      targets:
+        Chilp: all
+    run:
+      config: Debug
+    archive:
+      config: Release
