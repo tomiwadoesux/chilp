@@ -36,6 +36,16 @@ function levenshtein(a: string, b: string): number {
   return d[n];
 }
 
+/** Consonant skeleton: how a word survives a speech model mishearing it ("gary" ~ "garri", "brid" ~ "bread"). */
+function skeleton(w: string): string {
+  return w[0] + w.slice(1).replace(/[aeiouy]/g, '').replace(/(.)\1+/g, '$1');
+}
+function soundsLike(t: string, u: string): boolean {
+  if (t.length < 4 || u.length < 4 || t[0] !== u[0] || Math.abs(t.length - u.length) > 2) return false;
+  const a = skeleton(t), b = skeleton(u);
+  return a.length >= 2 && a === b;
+}
+
 /** 0..1 similarity between a spoken phrase and an item name. */
 export function similarity(spoken: string, name: string): number {
   const a = tokens(spoken);
@@ -44,7 +54,7 @@ export function similarity(spoken: string, name: string): number {
   if (a.join(' ') === b.join(' ')) return 1;
   let hits = 0;
   for (const t of a) {
-    if (b.some((u) => u === t || (t.length > 3 && u.length > 3 && levenshtein(t, u) <= 1))) hits++;
+    if (b.some((u) => u === t || (t.length > 3 && u.length > 3 && levenshtein(t, u) <= 1) || soundsLike(t, u))) hits++;
   }
   const precision = hits / a.length;
   const recall = hits / b.length;

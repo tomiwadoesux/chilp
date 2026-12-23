@@ -83,7 +83,7 @@ function parseClause(raw: string): Op | null {
   if (/^(undo|undo that|put (it|that) back|never ?mind|cancel|scratch that|go back)$/.test(lower)) return { op: 'undo' };
   if (/^(clear|empty|wipe|reset)( the| my)?( whole)?( list)?$|^start (over|again|fresh)$|^delete everything$/.test(lower)) return { op: 'clear' };
 
-  if (/(separate|group|sort|organi[sz]e|split|arrange|break)\b.*\b(section|aisle|categor(y|ies)|store|shop|department)/.test(lower)) return { op: 'regroup', by: 'section' };
+  if (/(separate|group|sort|organi[sz]e|split|arrange|break)\b.*\b(section|aisle|isle|categor(y|ies)|store|shop|department)/.test(lower)) return { op: 'regroup', by: 'section' };
   if (/^(ungroup|flatten|no (more )?(groups|sections)|remove (the )?(groups|sections)|one list)/.test(lower)) return { op: 'regroup', by: 'none' };
 
   let m: RegExpMatchArray | null;
