@@ -529,7 +529,7 @@ struct AllFoldersView: View {
     func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
         let front = model.notesIn(name).first
         return VStack(spacing: 2) {
-            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size, empty: count == 0 ? "No notes yet" : nil, selected: model.editing && model.selectedFolders.contains(name))
+            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size, selected: model.editing && model.selectedFolders.contains(name))
             VStack(spacing: 1) {
                 Text(name).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
                 Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)

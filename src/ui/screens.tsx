@@ -285,7 +285,7 @@ export function FoldersScreen() {
             const front = frontPage(newest.find((n) => n.folder === f.name));
             return (
               <Press key={f.name} scale={0.97} label={`${f.name}, ${f.count} notes`} onPress={() => { if (editing) { void Haptics.selectionAsync(); st.toggleSelected(f.name); } else push({ name: 'folder', folder: f.name }); }} outer={{ width: W / 2 }} style={{ alignItems: 'center', gap: 2, width: size, marginLeft: i % 2 === 0 ? 20 - 24 * u : W / 2 - 20 - 136 * u }}>
-                <Stack title={front.title} lines={front.lines} empty={f.count ? undefined : 'No notes yet'} count={f.count} band={st.bandOf(f.name)} size={size} selected={editing && selected.includes(f.name)} />
+                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} selected={editing && selected.includes(f.name)} />
                 <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 0 }}>
                   <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 16, lineHeight: 19, color: colors.text }}>{f.name}</Text>
                   <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>
