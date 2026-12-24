@@ -369,7 +369,7 @@ function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () =>
       <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>New folder</Text>
       <Text style={[SUB, { marginTop: 6, lineHeight: 18 }]}>The name goes on the front page as you type.</Text>
       {/* The typed name is written on the front page of the stack as it is typed. */}
-      <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 4, opacity: name.trim() ? 1 : 0.55 }}>
+      <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 4 }}>
         <Stack title={shown} lines={[]} empty="No notes yet" band={96} size={160} />
       </View>
       <Text style={[SUB, { marginLeft: 4, marginBottom: 6 }]}>Name</Text>

@@ -54,7 +54,7 @@ struct HomeView: View {
                 }
                 .scrollIndicators(.hidden)
 
-                BottomFade().frame(height: 158).ignoresSafeArea(edges: .bottom)
+                BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
                 BottomBar()
             }
             .overlay(alignment: .top) {
@@ -353,7 +353,7 @@ struct ListScreen<Content: View, T: View>: View {
                     .padding(.top, top).padding(.bottom, 150)
             }
             .scrollIndicators(.hidden)
-            BottomFade().frame(height: 158).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+            BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
             BottomBar()
         }
         .overlay(alignment: .top) {
@@ -584,18 +584,23 @@ struct NoteRowCard: View {
                 }
                 .frame(height: 22)
                 HStack(spacing: 10) {
-                    HStack(spacing: 12) {
-                        ForEach(note.list.items.prefix(4)) { it in
-                            HStack(spacing: 6) {
-                                Tick(done: it.checked, size: 11, on: on)
-                                Text(it.name).font(Face.serif(14)).strikethrough(it.checked).lineLimit(1).fixedSize()
-                                    .foregroundStyle(it.checked ? soft : fg)
+                    // The first items run along one line and fade out where they meet the count.
+                    Color.clear.frame(maxWidth: .infinity).frame(height: 20)
+                        .overlay(alignment: .leading) {
+                            HStack(spacing: 12) {
+                                ForEach(note.list.items.prefix(4)) { it in
+                                    HStack(spacing: 6) {
+                                        Tick(done: it.checked, size: 11, on: on)
+                                        Text(it.name).font(Face.serif(14)).strikethrough(it.checked).lineLimit(1)
+                                            .foregroundStyle(it.checked ? soft : fg)
+                                    }
+                                }
+                                if total == 0 { Text("Empty").font(Face.serif(14)).foregroundStyle(soft) }
                             }
+                            .fixedSize()
                         }
-                        if total == 0 { Text("Empty").font(Face.serif(14)).foregroundStyle(soft) }
-                    }
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .clipped()
+                        .clipped()
+                        .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.88), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
                     if total > 0 {
                         Track(part: Double(note.done) / Double(total)).frame(width: 28)
                         Text("\(note.done) of \(total)").font(Face.ui(11)).monospacedDigit().foregroundStyle(soft)
