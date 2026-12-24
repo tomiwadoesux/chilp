@@ -133,6 +133,19 @@ final class AppModel {
         save()
     }
 
+    /// A tap on a row ticks or unticks it, and can be undone like a spoken change.
+    func toggleItem(_ noteId: String, _ itemId: String) {
+        guard let i = notes.firstIndex(where: { $0.id == noteId }), let j = notes[i].list.items.firstIndex(where: { $0.id == itemId }) else { return }
+        var h = history[noteId] ?? []
+        h.append(notes[i].list)
+        if h.count > 50 { h.removeFirst(h.count - 50) }
+        history[noteId] = h
+        notes[i].list.items[j].checked.toggle()
+        notes[i].updatedAt = .now
+        save()
+        tick += 1
+    }
+
     func undoLast(_ id: String) {
         guard let i = notes.firstIndex(where: { $0.id == id }), var h = history[id], let prev = h.popLast() else { warn += 1; return }
         notes[i].list = prev

@@ -13,6 +13,7 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var showSettings = false
     @State private var showNewFolder = false
+    @Namespace private var zoom
 
     var body: some View {
         @Bindable var model = model
@@ -22,28 +23,29 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if !model.pinned.isEmpty {
-                            SectionHeading(icon: "pin", text: "Pinned").padding(.leading, 4).frame(minHeight: 36)
-                            NoteRows(notes: model.pinned)
+                            SectionHeading(icon: "pin", text: "Pinned").padding(.leading, 4).frame(minHeight: 36).riseIn(0)
+                            NoteRows(notes: model.pinned).riseIn(0)
                         }
                         HStack {
                             SectionHeading(icon: "clock", text: "Recent")
                             Spacer()
-                            NavigationLink(value: Route.recent) { SeeAll() }
+                            NavigationLink(value: Route.recent) { SeeAll() }.buttonStyle(Press())
                         }
                         .padding(.leading, 4).padding(.top, 6).frame(minHeight: 36)
+                        .riseIn(1)
                         if model.recent.isEmpty {
                             Text("Nothing yet. Hold the talk button and say it.")
                                 .font(Face.ui(14)).foregroundStyle(Ink.soft).padding(16)
                                 .frame(maxWidth: .infinity, alignment: .leading).frost(20)
                         } else {
-                            NoteRows(notes: Array(model.recent.prefix(6)))
+                            NoteRows(notes: Array(model.recent.prefix(6))).riseIn(1)
                         }
                         HStack {
                             SectionHeading(icon: "folder", text: "Folders (\(model.folders.count))")
                             Spacer()
                         }
                         .padding(.leading, 4).padding(.top, 10).frame(minHeight: 36)
-                        FolderGrid(folders: Array(model.folders.prefix(5)))
+                        FolderGrid(folders: Array(model.folders.prefix(5)), zoom: zoom).riseIn(2)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 52)
@@ -60,9 +62,11 @@ struct HomeView: View {
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
                     Button { showSettings = true } label: { ChipIcon(systemName: "gearshape") }
+                        .buttonStyle(Press())
                         .accessibilityLabel("Settings")
                     Spacer()
                     Button { showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
+                        .buttonStyle(Press())
                         .accessibilityLabel("New folder")
                 }
                 .padding(.horizontal, 16).padding(.top, 4)
@@ -71,7 +75,7 @@ struct HomeView: View {
             .navigationDestination(for: Route.self) { r in
                 switch r {
                 case .note(let id): NoteView(noteId: id)
-                case .folder(let name): FolderView(name: name)
+                case .folder(let name): FolderView(name: name).navigationTransition(.zoom(sourceID: name, in: zoom))
                 case .recent: RecentView()
                 case .search: SearchView()
                 }
@@ -114,13 +118,14 @@ struct NoteRows: View {
                     .frame(minHeight: 46)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(.plain)
+                .buttonStyle(RowPress())
                 if i < notes.count - 1 {
                     Rectangle().fill(Ink.ink.opacity(0.08)).frame(height: 1)
                 }
             }
         }
         .frost(20)
+        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
     }
 }
 
@@ -128,6 +133,7 @@ struct NoteRows: View {
 struct FolderGrid: View {
     @Environment(AppModel.self) private var model
     let folders: [(name: String, count: Int)]
+    let zoom: Namespace.ID
 
     var body: some View {
         VStack(spacing: 10) {
@@ -150,19 +156,28 @@ struct FolderGrid: View {
     }
 
     func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
-        NavigationLink(value: Route.folder(name)) {
-            VStack(spacing: 6) {
-                FolderGlyph(cards: model.notesIn(name).prefix(3).map { (title: $0.title, snippet: $0.preview) }, count: count, size: size)
-                Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.ink).lineLimit(1)
-            }
-        }
-        .buttonStyle(FolderPress())
+        NavigationLink(value: Route.folder(name)) { EmptyView() }
+            .buttonStyle(FolderTile(name: name, count: count, size: size,
+                                    cards: model.notesIn(name).prefix(3).map { (title: $0.title, snippet: $0.preview) }))
+            .matchedTransitionSource(id: name, in: zoom)
     }
 }
 
-struct FolderPress: ButtonStyle {
+/// The folder opens under the finger and settles when let go.
+struct FolderTile: ButtonStyle {
+    let name: String
+    let count: Int
+    let size: CGFloat
+    let cards: [(title: String, snippet: String)]
+
     func makeBody(configuration: Configuration) -> some View {
-        configuration.label.scaleEffect(configuration.isPressed ? 0.96 : 1).animation(.spring(duration: 0.25), value: configuration.isPressed)
+        VStack(spacing: 6) {
+            FolderGlyph(cards: cards, count: count, size: size, open: configuration.isPressed)
+            Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.ink).lineLimit(1)
+        }
+        .scaleEffect(configuration.isPressed ? 0.97 : 1)
+        .animation(.spring(duration: 0.3, bounce: 0.3), value: configuration.isPressed)
+        .sensoryFeedback(.selection, trigger: configuration.isPressed) { _, pressed in pressed }
     }
 }
 
@@ -186,14 +201,18 @@ struct HomeBar: View {
                 .padding(.horizontal, 16).frame(height: 44)
                 .frost(22)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(Press(scale: 0.98))
 
             Image(systemName: listening ? "waveform" : "mic.fill").font(.system(size: 21, weight: .medium))
                 .foregroundStyle(Ink.paper)
                 .frame(width: 56, height: 56)
                 .background(listening ? Ink.live : Ink.ink.opacity(0.94), in: Circle())
-                .scaleEffect(pressing ? 1.08 : 1)
-                .animation(.snappy(duration: 0.2), value: pressing)
+                .contentTransition(.symbolEffect(.replace))
+                .scaleEffect(pressing ? 1.14 : 1)
+                .shadow(color: (listening ? Ink.live : Ink.ink).opacity(pressing ? 0.35 : 0.18), radius: pressing ? 16 : 8, y: 4)
+                .animation(.spring(duration: 0.3, bounce: 0.35), value: pressing)
+                .animation(.spring(duration: 0.3), value: listening)
+                .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
                 .opacity(model.phase == .idle || listening ? 1 : 0.55)
                 .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
                     pressing = down
@@ -237,11 +256,12 @@ struct FolderView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }
+                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }.buttonStyle(Press())
                 Spacer()
                 Button {
-                    model.addNote(in: name)
+                    withAnimation(.house) { _ = model.addNote(in: name) }
                 } label: { ChipIcon(systemName: "plus") }
+                    .buttonStyle(Press())
                     .accessibilityLabel("New list in this folder")
             }
             .padding(.horizontal, 16).padding(.top, 4)
@@ -269,7 +289,7 @@ struct RecentView: View {
                     if grid {
                         LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
                             ForEach(all) { n in
-                                NavigationLink(value: Route.note(n.id)) { NoteBox(note: n) }.buttonStyle(.plain)
+                                NavigationLink(value: Route.note(n.id)) { NoteBox(note: n) }.buttonStyle(Press(scale: 0.97))
                             }
                         }
                     } else {
@@ -282,17 +302,18 @@ struct RecentView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }
+                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }.buttonStyle(Press())
                 Spacer()
                 VStack(spacing: 0) {
-                    viewToggle("list.bullet", on: !grid) { grid = false }
-                    viewToggle("square.grid.2x2", on: grid) { grid = true }
+                    viewToggle("list.bullet", on: !grid) { withAnimation(.house) { grid = false } }
+                    viewToggle("square.grid.2x2", on: grid) { withAnimation(.house) { grid = true } }
                 }
                 .frost(14)
             }
             .padding(.horizontal, 16).padding(.top, 4)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sensoryFeedback(.selection, trigger: grid)
     }
 
     func viewToggle(_ icon: String, on: Bool, _ action: @escaping () -> Void) -> some View {

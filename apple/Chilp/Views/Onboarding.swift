@@ -46,7 +46,8 @@ struct Onboarding: View {
                 }
             }
         }
-        .animation(.easeInOut(duration: 0.25), value: page)
+        .animation(.spring(duration: 0.45, bounce: 0.1), value: page)
+        .sensoryFeedback(.selection, trigger: page)
     }
 }
 
@@ -98,10 +99,12 @@ struct OnboardPage: View {
                 .padding(.horizontal, 38).frame(height: 54)
                 .background(Ink.ink.opacity(enabled ? 1 : 0.35), in: Capsule())
             }
-            .buttonStyle(.plain)
+            .buttonStyle(Press())
             .disabled(!enabled)
             Text(foot).font(Face.ui(12.5)).foregroundStyle(Ink.soft).padding(.top, 14).padding(.bottom, 18)
         }
         .padding(.horizontal, 30)
+        .transition(.blurReplace)
+        .id(headline)
     }
 }

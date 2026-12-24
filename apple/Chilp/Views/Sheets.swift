@@ -11,7 +11,7 @@ struct SettingsSheet: View {
             HStack {
                 Text("Settings").font(Face.serif(26, bold: true)).foregroundStyle(Ink.ink)
                 Spacer()
-                Button { dismiss() } label: { ChipIcon(systemName: "xmark") }.accessibilityLabel("Close")
+                Button { dismiss() } label: { ChipIcon(systemName: "xmark") }.buttonStyle(Press()).accessibilityLabel("Close")
             }
             .padding(.bottom, 14)
 
@@ -52,6 +52,8 @@ struct SettingsSheet: View {
         .background(Ink.paper)
         .presentationDetents([.medium, .large])
         .presentationCornerRadius(28)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Ink.paper)
         .alert("Delete every note?", isPresented: $confirmDelete) {
             Button("Delete all", role: .destructive) { model.deleteAll(); dismiss() }
             Button("Cancel", role: .cancel) {}
@@ -94,7 +96,7 @@ struct NewFolderSheet: View {
             HStack {
                 Text("New folder").font(Face.serif(26, bold: true)).foregroundStyle(Ink.ink)
                 Spacer()
-                Button { dismiss() } label: { ChipIcon(systemName: "xmark") }.accessibilityLabel("Close")
+                Button { dismiss() } label: { ChipIcon(systemName: "xmark") }.buttonStyle(Press()).accessibilityLabel("Close")
             }
             FolderGlyph(cards: [], count: 0, size: 120, open: opened).padding(.top, 10)
             VStack(alignment: .leading, spacing: 6) {
@@ -120,7 +122,7 @@ struct NewFolderSheet: View {
                 }
                 .disabled(trimmed.isEmpty)
             }
-            .buttonStyle(.plain)
+            .buttonStyle(Press(scale: 0.97))
             .padding(.top, 18)
             Spacer(minLength: 0)
         }
@@ -129,6 +131,8 @@ struct NewFolderSheet: View {
         .background(Ink.paper)
         .presentationDetents([.height(420)])
         .presentationCornerRadius(28)
+        .presentationDragIndicator(.visible)
+        .presentationBackground(Ink.paper)
         .onAppear { opened = true; focused = true }
     }
 

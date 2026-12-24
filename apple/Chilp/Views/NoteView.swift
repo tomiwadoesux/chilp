@@ -42,6 +42,8 @@ struct NoteView: View {
                                 HStack(spacing: 12) {
                                     Image(systemName: item.checked ? "checkmark.circle.fill" : "circle")
                                         .font(.system(size: 21, weight: .light)).foregroundStyle(item.checked ? Ink.soft : Ink.ink)
+                                        .contentTransition(.symbolEffect(.replace))
+                                        .symbolEffect(.bounce, value: item.checked)
                                     Text(item.name)
                                         .font(Face.serif(19))
                                         .strikethrough(item.checked)
@@ -50,6 +52,9 @@ struct NoteView: View {
                                     if let q = item.qty, !q.isEmpty { Text(q).font(Face.ui(13)).foregroundStyle(Ink.soft).monospacedDigit() }
                                 }
                                 .frame(minHeight: 46)
+                                .contentShape(Rectangle())
+                                .onTapGesture { model.toggleItem(noteId, item.id) }
+                                .transition(.blurReplace.combined(with: .offset(y: 6)))
                                 if i < g.items.count - 1 { Rectangle().fill(Ink.rule).frame(height: 1) }
                             }
                         }
@@ -57,7 +62,7 @@ struct NoteView: View {
                     .padding(.horizontal, 22)
                     .padding(.top, 58)
                     .padding(.bottom, 230)
-                    .animation(.snappy, value: note.list)
+                    .animation(.house, value: note.list)
                 }
             }
             .scrollIndicators(.hidden)
@@ -67,7 +72,7 @@ struct NoteView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipText(text: note?.folder ?? "Home", leading: "chevron.left") }
+                Button { dismiss() } label: { ChipText(text: note?.folder ?? "Home", leading: "chevron.left") }.buttonStyle(Press())
                 Spacer()
                 Menu {
                     Button(note?.pinned == true ? "Unpin note" : "Pin note", systemImage: "pin") { model.togglePin(noteId) }
@@ -106,19 +111,24 @@ struct NoteView: View {
             HStack(spacing: 5) {
                 if sorting { ProgressView().controlSize(.mini).tint(Ink.ink) }
                 else { Image(systemName: sorted ? "checkmark" : "arrow.up.arrow.down").font(.system(size: 11, weight: .semibold)) }
-                Text(sorting ? "Sorting" : (sorted ? "Sorted" : "Sort")).font(Face.ui(13, .semibold))
+                Text(sorting ? "Sorting" : (sorted ? "Sorted" : "Sort")).font(Face.ui(13, .semibold)).contentTransition(.interpolate)
             }
             .foregroundStyle(sorted ? Ink.paper : Ink.ink)
             .padding(.horizontal, 12).frame(height: 30)
             .background(sorted ? Ink.ink : Color.white.opacity(0.55), in: Capsule())
             .overlay(Capsule().stroke(sorted ? Color.clear : Ink.ink.opacity(0.18), lineWidth: 1))
+            .animation(.house, value: sorted)
+            .animation(.house, value: sorting)
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Press())
+        .sensoryFeedback(.selection, trigger: sorted)
     }
 
     var bottomBar: some View {
         VStack(spacing: 10) {
             TranscriptStrip(noteId: noteId)
+                .animation(.house, value: model.phase)
+                .animation(.house, value: model.transcript)
             HStack(spacing: 10) {
                 Text("aa").font(Face.ui(16, .semibold)).foregroundStyle(Ink.ink.opacity(0.45))
                     .frame(width: 50, height: 50).frost(25)
@@ -224,8 +234,12 @@ struct TalkButton: View {
         .foregroundStyle(Ink.paper)
         .frame(maxWidth: .infinity).frame(height: 60)
         .background(listening ? Ink.live : Ink.ink, in: Capsule())
-        .scaleEffect(pressing ? 0.98 : 1)
-        .animation(.snappy(duration: 0.2), value: listening)
+        .scaleEffect(pressing ? 1.03 : 1)
+        .shadow(color: (listening ? Ink.live : Ink.ink).opacity(pressing ? 0.32 : 0.14), radius: pressing ? 18 : 8, y: 5)
+        .contentTransition(.interpolate)
+        .animation(.spring(duration: 0.3, bounce: 0.3), value: pressing)
+        .animation(.spring(duration: 0.3), value: listening)
+        .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
         .opacity(enabled ? 1 : 0.55)
         .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
             pressing = down

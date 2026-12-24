@@ -49,10 +49,12 @@ struct SearchView: View {
                             .padding(14)
                             .frost(18)
                         }
-                        .buttonStyle(.plain)
+                        .buttonStyle(Press(scale: 0.98))
+                        .transition(.blurReplace)
                     }
                 }
                 .padding(.horizontal, 20).padding(.top, 58).padding(.bottom, 120)
+                .animation(.house, value: query)
             }
             .scrollIndicators(.hidden)
 
@@ -70,7 +72,7 @@ struct SearchView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }
+                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }.buttonStyle(Press())
                 Spacer()
             }
             .padding(.horizontal, 16).padding(.top, 4)

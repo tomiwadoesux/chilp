@@ -197,3 +197,49 @@ struct BottomFade: View {
         .allowsHitTesting(false)
     }
 }
+
+// MARK: interaction
+
+/// Every tappable thing answers the finger at once: a small, fast, interruptible scale.
+struct Press: ButtonStyle {
+    var scale: CGFloat = 0.96
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .scaleEffect(configuration.isPressed ? scale : 1)
+            .opacity(configuration.isPressed ? 0.86 : 1)
+            .animation(.spring(duration: 0.22, bounce: 0.25), value: configuration.isPressed)
+    }
+}
+
+/// Rows do not shrink; they tint under the finger, like a system list.
+struct RowPress: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label
+            .background(Ink.ink.opacity(configuration.isPressed ? 0.07 : 0))
+            .animation(.easeOut(duration: configuration.isPressed ? 0.05 : 0.3), value: configuration.isPressed)
+    }
+}
+
+/// The house spring: quick, a touch of bounce, never linear.
+extension Animation {
+    static let house = Animation.spring(duration: 0.38, bounce: 0.18)
+}
+
+/// Content that rises into place the first time a screen appears, one piece after another.
+struct RiseIn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    let order: Int
+    @State private var shown = false
+    func body(content: Content) -> some View {
+        content
+            .opacity(shown ? 1 : 0)
+            .offset(y: shown || calm ? 0 : 10)
+            .onAppear {
+                withAnimation(.spring(duration: 0.5, bounce: 0.1).delay(Double(order) * 0.05)) { shown = true }
+            }
+    }
+}
+
+extension View {
+    func riseIn(_ order: Int) -> some View { modifier(RiseIn(order: order)) }
+}
