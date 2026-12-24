@@ -137,11 +137,13 @@ struct FolderGrid: View {
 
     var body: some View {
         VStack(spacing: 10) {
-            HStack {
+            // Three spread edge to edge; one or two sit together from the left.
+            HStack(spacing: folders.count >= 3 ? 0 : 26) {
                 ForEach(Array(folders.prefix(3).enumerated()), id: \.offset) { i, f in
                     tile(f.name, f.count, 96)
-                    if i < min(folders.count, 3) - 1 { Spacer(minLength: 0) }
+                    if folders.count >= 3 && i < 2 { Spacer(minLength: 0) }
                 }
+                if folders.count < 3 { Spacer(minLength: 0) }
             }
             .padding(.horizontal, 12)
             if folders.count > 3 {

@@ -144,8 +144,7 @@ struct FolderGlyph: View {
                 .offset(x: x[i] * u, y: (y[i] - (open ? lift[i] : 0)) * u)
             }
             RoundedRectangle(cornerRadius: 10.5 * u, style: .continuous)
-                .fill(LinearGradient(colors: [Color.white.opacity(0.52), Color.white.opacity(0.26)], startPoint: .top, endPoint: .bottom))
-                .background(.ultraThinMaterial, in: RoundedRectangle(cornerRadius: 10.5 * u, style: .continuous))
+                .fill(LinearGradient(colors: [Color.white.opacity(0.50), Color.white.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing))
                 .overlay(RoundedRectangle(cornerRadius: 10.5 * u, style: .continuous).stroke(Color.white.opacity(0.6), lineWidth: 1))
                 .overlay(alignment: .bottomTrailing) {
                     Text("\(count)")
