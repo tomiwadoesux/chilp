@@ -22,7 +22,7 @@ targets:
         CFBundleIconName: AppIcon
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
-        NSMicrophoneUsageDescription: Xchilp listens only while you hold the button.
+        NSMicrophoneUsageDescription: Xchilp listens only while the mic is on.
         NSSpeechRecognitionUsageDescription: Xchilp turns what you say into text.
         UILaunchScreen: {}
         UIAppFonts: [Geist-Regular.ttf, Geist-Medium.ttf, Geist-SemiBold.ttf, Newsreader-Regular.ttf, Newsreader-SemiBold.ttf, Newsreader-Italic.ttf]

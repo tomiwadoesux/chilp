@@ -9,6 +9,9 @@ struct NoteView: View {
     @State private var showLog = false
     @State private var sorting = false
     @State private var confirmDelete = false
+    @State private var typing = false
+    @State private var draft = ""
+    @FocusState private var keyboard: Bool
 
     var note: Note? { model.notes.first { $0.id == noteId } }
 
@@ -41,7 +44,7 @@ struct NoteView: View {
 
                         if note.list.items.isEmpty && note.body.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Hold the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
+                                Text("Tap the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
                                 Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
                             }
                             .padding(.top, 40)
@@ -71,6 +74,17 @@ struct NoteView: View {
                                 if i < g.items.count - 1 { Rectangle().fill(Ink.rule).frame(height: 1) }
                             }
                         }
+                        if model.phase == .listening {
+                            HStack(alignment: .firstTextBaseline, spacing: 10) {
+                                Circle().fill(Ink.live).frame(width: 7, height: 7)
+                                Text(model.liveTranscript.isEmpty ? "Listening" : model.liveTranscript)
+                                    .font(note.kind == "poem" ? Face.italic(19) : Face.serif(19)).foregroundStyle(Ink.soft)
+                                    .contentTransition(.interpolate)
+                            }
+                            .frame(minHeight: 46, alignment: .leading)
+                            .padding(.top, 4)
+                            .animation(.house, value: model.liveTranscript)
+                        }
                     }
                     .padding(.horizontal, 22)
                     .padding(.top, 58)
@@ -99,6 +113,7 @@ struct NoteView: View {
             .padding(.horizontal, 16).padding(.top, 4)
         }
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear { if model.wantsKeyboard { model.wantsKeyboard = false; typing = true; keyboard = true } }
         .sheet(isPresented: $showLog) { LogSheet(text: model.logText()) }
         .alert("Delete this note?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { model.delete(noteId); dismiss() }
@@ -143,10 +158,23 @@ struct NoteView: View {
             TranscriptStrip(noteId: noteId)
                 .animation(.house, value: model.phase)
                 .animation(.house, value: model.transcript)
+            if typing {
+                TextField("Type a line, then return", text: $draft)
+                    .font(Face.serif(18)).foregroundStyle(Ink.text)
+                    .padding(.horizontal, 16).frame(height: 50)
+                    .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
+                    .focused($keyboard)
+                    .submitLabel(.done)
+                    .onSubmit { let t = draft; draft = ""; model.heard(t); keyboard = true }
+            }
             HStack(spacing: 10) {
-                Text("aa").font(Face.ui(16, .semibold)).foregroundStyle(Ink.ink.opacity(0.45))
-                    .frame(width: 50, height: 50).frost(25)
-                    .accessibilityLabel("Type instead, coming later")
+                Button { typing.toggle(); keyboard = typing } label: {
+                    Image(systemName: typing ? "keyboard.chevron.compact.down" : "pencil").font(.system(size: 17, weight: .medium)).foregroundStyle(Ink.ink)
+                        .frame(width: 50, height: 50).frost(25)
+                }
+                .buttonStyle(Press())
+                .accessibilityLabel(typing ? "Hide the keyboard" : "Type instead")
                 TalkButton()
             }
         }
@@ -255,17 +283,15 @@ struct TalkButton: View {
         .animation(.spring(duration: 0.3), value: listening)
         .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
         .opacity(enabled ? 1 : 0.55)
-        .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
-            pressing = down
-            if down { model.pressDown() } else { model.pressUp() }
-        })
+        .contentShape(Capsule())
+        .onTapGesture { pressing.toggle(); model.micTap() }
         .accessibilityLabel(label)
     }
 
     var label: String {
         switch model.phase {
-        case .idle: return "Hold to talk"
-        case .listening: return "Release when done"
+        case .idle: return "Tap to talk"
+        case .listening: return "Tap to stop"
         case .booting: return "Getting ready"
         case .error: return "Speech is not ready"
         default: return "One moment"

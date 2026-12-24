@@ -34,7 +34,7 @@ struct HomeView: View {
                         .padding(.leading, 4).padding(.top, 6).frame(minHeight: 36)
                         .riseIn(1)
                         if model.recent.isEmpty {
-                            Text("Nothing yet. Hold the talk button and say it.")
+                            Text("Nothing yet. Tap New note and say it.")
                                 .font(Face.ui(14)).foregroundStyle(Ink.soft).padding(16)
                                 .frame(maxWidth: .infinity, alignment: .leading).frost(20)
                         } else {
@@ -46,7 +46,7 @@ struct HomeView: View {
                             NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
                         }
                         .padding(.leading, 4).padding(.top, 10).frame(minHeight: 36)
-                        FolderGrid(folders: Array(model.folders.prefix(5)), zoom: zoom).riseIn(2)
+                        FolderGrid(folders: Array(model.folders.prefix(4)), zoom: zoom).riseIn(2)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 52)
@@ -142,32 +142,35 @@ struct FolderGrid: View {
     let zoom: Namespace.ID
 
     var body: some View {
-        VStack(spacing: 10) {
-            // Three spread edge to edge; one or two sit together from the left.
-            HStack(spacing: folders.count >= 3 ? 0 : 26) {
-                ForEach(Array(folders.prefix(3).enumerated()), id: \.offset) { i, f in
-                    tile(f.name, f.count, 96)
-                    if folders.count >= 3 && i < 2 { Spacer(minLength: 0) }
+        GeometryReader { g in
+            let w = g.size.width
+            let u = min(1.5, (w - 8 - 36) / 224)
+            let size = 160 * u
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(folders.prefix(4).enumerated()), id: \.offset) { i, f in
+                    Button { model.path.append(.folder(f.name)) } label: { tile(f.name, f.count, size) }
+                        .buttonStyle(Press(scale: 0.97))
+                        .matchedTransitionSource(id: f.name, in: zoom)
+                        .offset(x: i % 2 == 0 ? 4 - 24 * u : w - 4 - 136 * u, y: CGFloat(i / 2) * (size + 58))
                 }
-                if folders.count < 3 { Spacer(minLength: 0) }
-            }
-            .padding(.horizontal, 12)
-            if folders.count > 3 {
-                HStack(spacing: 28) {
-                    ForEach(Array(folders.dropFirst(3).prefix(2).enumerated()), id: \.offset) { _, f in
-                        tile(f.name, f.count, 100)
-                    }
-                }
-                .frame(maxWidth: .infinity)
             }
         }
+        .frame(height: CGFloat((min(folders.count, 4) + 1) / 2) * (160 * min(1.5, (UIScreen.main.bounds.width - 32 - 8 - 36) / 224) + 58))
     }
 
     func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
-        NavigationLink(value: Route.folder(name)) { EmptyView() }
-            .buttonStyle(FolderTile(name: name, count: count, size: size,
-                                    cards: model.notesIn(name).prefix(3).map { (title: $0.title, snippet: $0.preview) }))
-            .matchedTransitionSource(id: name, in: zoom)
+        let front = model.notesIn(name).first
+        return VStack(spacing: 2) {
+            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size)
+            VStack(spacing: 1) {
+                Text(name).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
+                Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)
+            }
+            .padding(.top, 2)
+        }
+        .frame(width: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name), \(count) notes")
     }
 }
 
@@ -249,7 +252,7 @@ struct ViewSwitch: View {
         }
         .padding(.vertical, 4)
         .frame(width: 36)
-        .glassEffect(.regular.interactive(), in: .capsule)
+        .glassEffect(.regular, in: .capsule)
         .sensoryFeedback(.selection, trigger: grid)
     }
 
@@ -368,25 +371,11 @@ struct BottomBar: View {
                     }
                     .foregroundStyle(Ink.soft)
                     .padding(.horizontal, 16).frame(height: 44)
-                    .glassEffect(.regular.interactive(), in: .capsule)
+                    .glassEffect(.regular, in: .capsule)
                 }
                 .buttonStyle(Press(scale: 0.98))
 
-                Image(systemName: listening ? "waveform" : "mic.fill").font(.system(size: 21, weight: .medium))
-                    .foregroundStyle(Ink.paper)
-                    .frame(width: 56, height: 56)
-                    .glassEffect(.regular.tint(listening ? Ink.live : Ink.ink).interactive(), in: .circle)
-                    .contentTransition(.symbolEffect(.replace))
-                    .scaleEffect(pressing ? 1.14 : 1)
-                    .animation(.spring(duration: 0.3, bounce: 0.35), value: pressing)
-                    .animation(.spring(duration: 0.3), value: listening)
-                    .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
-                    .opacity(model.phase == .idle || listening ? 1 : 0.55)
-                    .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
-                        pressing = down
-                        if down { model.pressDown() } else { model.pressUp() }
-                    })
-                    .accessibilityLabel("Hold to talk")
+                NewNoteControl()
             }
         }
         .padding(.horizontal, 16).padding(.bottom, 10)
@@ -698,5 +687,57 @@ struct NoteRowCard: View {
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Ink.ink : Ink.cardRule, lineWidth: 1))
             .shadow(color: Ink.ink.opacity(0.05), radius: 8, y: 6)
         }
+    }
+}
+
+
+/// Bottom right on every list page. It starts as New note. Tapped, it opens into two:
+/// the pen above (type the note) and the mic in its place (say the note). While listening it is the stop button.
+struct NewNoteControl: View {
+    @Environment(AppModel.self) private var model
+    @State private var open = false
+    @Namespace private var glass
+
+    var listening: Bool { model.phase == .listening }
+    var busy: Bool { model.phase != .idle && !listening }
+
+    var body: some View {
+        GlassEffectContainer(spacing: 12) {
+            VStack(spacing: 12) {
+                if open && !listening {
+                    Button { open = false; model.newNote(typing: true) } label: {
+                        Image(systemName: "pencil").font(.system(size: 19, weight: .medium)).foregroundStyle(Ink.ink)
+                            .frame(width: 56, height: 56)
+                            .glassEffect(.regular, in: .circle)
+                            .glassEffectID("pen", in: glass)
+                    }
+                    .buttonStyle(Press())
+                    .accessibilityLabel("Type a new note")
+                    .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
+                }
+                Button {
+                    if listening { model.stopListening() }
+                    else if open { open = false; model.newNote(typing: false) }
+                    else { open = true }
+                } label: {
+                    Image(systemName: listening ? "stop.fill" : open ? "mic.fill" : "square.and.pencil")
+                        .font(.system(size: 21, weight: .medium))
+                        .foregroundStyle(Ink.paper)
+                        .frame(width: 56, height: 56)
+                        .glassEffect(.regular.tint(listening ? Ink.live : Ink.ink), in: .circle)
+                        .glassEffectID("main", in: glass)
+                        .contentTransition(.symbolEffect(.replace))
+                }
+                .buttonStyle(Press(scale: 0.92))
+                .disabled(busy)
+                .opacity(busy ? 0.55 : 1)
+                .accessibilityLabel(listening ? "Stop listening" : open ? "Say a new note" : "New note")
+            }
+        }
+        .frame(width: 56, height: 56, alignment: .bottom)
+        .animation(.spring(duration: 0.35, bounce: 0.3), value: open)
+        .animation(.spring(duration: 0.3), value: listening)
+        .sensoryFeedback(.impact(weight: .medium), trigger: open)
+        .onChange(of: model.path) { open = false }
     }
 }

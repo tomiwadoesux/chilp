@@ -104,7 +104,7 @@ struct ChipIcon: View {
             .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(Ink.ink)
             .frame(width: 36, height: 36)
-            .glassEffect(.regular.interactive(), in: .circle)
+            .glassEffect(.regular, in: .circle)
     }
 }
 
@@ -120,7 +120,7 @@ struct ChipText: View {
         .foregroundStyle(filled ? Ink.paper : Ink.ink)
         .padding(.horizontal, 14)
         .frame(height: 36)
-        .glassEffect(filled ? .regular.tint(Ink.ink).interactive() : .regular.interactive(), in: .capsule)
+        .glassEffect(filled ? .regular.tint(Ink.ink) : .regular, in: .capsule)
     }
 }
 

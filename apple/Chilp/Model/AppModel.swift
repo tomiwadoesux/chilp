@@ -95,6 +95,8 @@ final class AppModel {
     var phase: Phase = .booting
     var transcript = ""
     var liveTranscript = ""
+    /// The step the app was on if it closed unexpectedly last time. Shown in Settings.
+    var lastCrash = ""
     var lastTiming: Timing?
     var lastNote = ""
     var tick = 0
@@ -384,6 +386,7 @@ final class AppModel {
             save()
         }
         applyLaunchScreen()
+        if let c = UserDefaults.standard.string(forKey: "crumb"), !c.isEmpty { lastCrash = c; crumb("") }
         // The language model is checked even when speech setup fails, so one
         // problem never hides the other.
         modelStatus = await intent.prepare()
@@ -408,21 +411,79 @@ final class AppModel {
 
     // MARK: the loop
 
-    func pressDown() {
+    /// The mic is a switch: tap to start, tap again to stop. Words are written while the person is still talking.
+    func micTap() {
+        switch phase {
+        case .idle: startListening()
+        case .listening: stopListening()
+        default: break
+        }
+    }
+
+    // Kept for the hold gesture on older call sites.
+    func pressDown() { if phase == .idle { startListening() } }
+    func pressUp() { if phase == .listening { stopListening() } }
+
+    private var startTask: Task<Void, Never>?
+    private var queue: [String] = []
+    private var draining = false
+
+    func startListening() {
         guard phase == .idle else { return }
         transcript = ""; liveTranscript = ""; lastNote = ""
-        Task {
+        phase = .listening
+        crumb("listen-start")
+        tick += 1
+        startTask = Task {
             do {
-                try await speech.start { [weak self] live in self?.liveTranscript = live }
-                phase = .listening
-                tick += 1
+                try await speech.start(
+                    onLive: { [weak self] live in self?.liveTranscript = live },
+                    onSegment: { [weak self] said in self?.heard(said) })
+                crumb("listening:\(speech.engineName)")
             } catch {
+                crumb("")
                 phase = .error("Mic: \(error.localizedDescription)")
-                try? await Task.sleep(for: .seconds(2))
-                phase = .idle
+                try? await Task.sleep(for: .seconds(3))
+                if case .error = phase { phase = .idle }
             }
         }
     }
+
+    func stopListening() {
+        guard phase == .listening else { return }
+        phase = .transcribing
+        Task {
+            await startTask?.value
+            guard phase == .transcribing else { return }
+            crumb("listen-stop")
+            let rest = await speech.stop()
+            liveTranscript = ""
+            if !rest.isEmpty { heard(rest) }
+            while draining || !queue.isEmpty { try? await Task.sleep(for: .milliseconds(40)) }
+            crumb("")
+            phase = .idle
+        }
+    }
+
+    /// A finished phrase, spoken or typed. Phrases are handled one at a time, in order.
+    func heard(_ said: String) {
+        let t = said.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty else { return }
+        queue.append(t)
+        guard !draining else { return }
+        draining = true
+        Task {
+            while !queue.isEmpty {
+                let next = queue.removeFirst()
+                crumb("handle")
+                await handle(next)
+            }
+            draining = false
+        }
+    }
+
+    /// A last-step note kept on disk. If the app dies mid-step, the next launch can say where.
+    func crumb(_ step: String) { UserDefaults.standard.set(step, forKey: "crumb") }
 
     /// The note on screen, if the top of the stack is a note.
     var currentNoteId: String? {
@@ -511,60 +572,57 @@ final class AppModel {
         }
     }
 
-    func pressUp() {
-        guard phase == .listening else { return }
-        phase = .transcribing
-        Task {
-            let t0 = Date()
-            let said = await speech.stop()
-            let sttMs = Int(Date().timeIntervalSince(t0) * 1000)
-            transcript = said
-            guard !said.isEmpty else { phase = .idle; return }
-
-            // App commands first: "open lists", "pin this", "move this to work".
-            if let cmd = AppCommands.parse(said) {
-                let outcome = perform(cmd)
-                lastNote = outcome.note
-                lastTiming = nil
-                if outcome.ok { tick += 1 } else { warn += 1 }
-                phase = .idle
-                return
-            }
-
-            // Anything else is written into a note: the one on screen, or a fresh one.
-            let noteId: String
-            if let id = currentNoteId { noteId = id }
-            else {
-                let fresh = addNote(in: currentFolder ?? "Inbox")
-                noteId = fresh.id
-                path.append(.note(fresh.id))
-            }
-            guard let idx = notes.firstIndex(where: { $0.id == noteId }) else { phase = .idle; return }
-            let note = notes[idx]
-            // A text note or a poem takes the words as they are; only lists go through the list brain.
-            if note.isWritten {
-                lastNote = say(note.id, said)
-                lastTiming = Timing(sttMs: sttMs, totalMs: sttMs, source: .code)
-                turns += 1
-                tick += 1
-                phase = .idle
-                return
-            }
-            phase = .thinking
-            let before = note.list
-            let hist = history[note.id] ?? []
-            let result = await Pipeline.handle(said, state: before, history: hist, intent: intent, sttMs: sttMs)
-            notes[idx].list = result.result.state
-            notes[idx].updatedAt = .now
-            history[note.id] = result.result.history
-            lastTiming = result.timing
-            lastNote = result.note
-            turns += 1
-            save()
-            log(before: before, result: result, said: said)
-            if result.result.applied.contains(where: { $0.kind != "noop" }) { tick += 1 } else { warn += 1 }
-            phase = .idle
+    /// Carry out one phrase: an app command, or words for the note on screen (or a fresh note).
+    func handle(_ said: String) async {
+        transcript = said
+        if let cmd = AppCommands.parse(said) {
+            let outcome = perform(cmd)
+            lastNote = outcome.note
+            lastTiming = nil
+            if outcome.ok { tick += 1 } else { warn += 1 }
+            return
         }
+        let noteId: String
+        if let id = currentNoteId { noteId = id }
+        else {
+            let fresh = addNote(in: currentFolder ?? "Inbox")
+            noteId = fresh.id
+            path.append(.note(fresh.id))
+        }
+        guard let idx = notes.firstIndex(where: { $0.id == noteId }) else { return }
+        let note = notes[idx]
+        if note.isWritten {
+            lastNote = say(note.id, said)
+            lastTiming = Timing(sttMs: 0, totalMs: 0, source: .code)
+            turns += 1
+            tick += 1
+            return
+        }
+        let before = note.list
+        let hist = history[note.id] ?? []
+        crumb("pipeline")
+        let result = await Pipeline.handle(said, state: before, history: hist, intent: intent, sttMs: 0)
+        crumb("apply")
+        // The list may have moved while the model was thinking; find the note again.
+        guard let at = notes.firstIndex(where: { $0.id == noteId }) else { return }
+        notes[at].list = result.result.state
+        notes[at].updatedAt = .now
+        history[note.id] = result.result.history
+        lastTiming = result.timing
+        lastNote = result.note
+        turns += 1
+        save()
+        log(before: before, result: result, said: said)
+        if result.result.applied.contains(where: { $0.kind != "noop" }) { tick += 1 } else { warn += 1 }
+        crumb("listening")
+    }
+
+    /// New note from Home: by voice (starts listening in it) or by typing.
+    var wantsKeyboard = false
+    func newNote(typing: Bool) {
+        let fresh = addNote(in: currentFolder ?? "Inbox")
+        path.append(.note(fresh.id))
+        if typing { wantsKeyboard = true } else { startListening() }
     }
 
     func log(before: ListState, result: Pipeline.Outcome, said: String) {

@@ -22,6 +22,10 @@ struct SettingsSheet: View {
                 row("Speech", speechStatus)
                 divider
                 row("Language model", model.modelStatus)
+                if !model.lastCrash.isEmpty {
+                    divider
+                    row("Last run stopped at", model.lastCrash)
+                }
             }
             .frost(18)
 
@@ -109,7 +113,7 @@ struct NewFolderSheet: View {
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
             HStack(spacing: 8) {
                 Image(systemName: "mic").font(.system(size: 13, weight: .regular))
-                Text("Or hold the talk button and say “\(trimmed.isEmpty ? "new folder" : trimmed)”.").font(Face.ui(13))
+                Text("Or tap the mic and say “\(trimmed.isEmpty ? "new folder" : trimmed)”.").font(Face.ui(13))
             }
             .foregroundStyle(Ink.soft)
             .padding(.leading, 4).padding(.top, 12)
@@ -117,7 +121,7 @@ struct NewFolderSheet: View {
                 Button { dismiss() } label: {
                     Text("Cancel").font(Face.ui(16, .semibold)).foregroundStyle(Ink.ink)
                         .frame(maxWidth: .infinity).frame(height: 52)
-                        .glassEffect(.regular.interactive(), in: .capsule)
+                        .glassEffect(.regular, in: .capsule)
                 }
                 Button(action: create) {
                     Text("Create").font(Face.ui(16, .semibold)).foregroundStyle(Ink.paper)
