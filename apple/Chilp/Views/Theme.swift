@@ -156,7 +156,7 @@ struct StackView: View {
                 Rectangle().fill(Ink.paper).frame(width: 92 * u, height: 124 * u).offset(x: 34 * u, y: 16 * u)
                 Image(systemName: "checkmark").font(.system(size: 24 * u, weight: .semibold)).foregroundStyle(Ink.ink)
                     .frame(width: 92 * u, height: 34 * u)
-                    .offset(x: 34 * u, y: CGFloat(band > 90 ? 42 : band + 38) * u)
+                    .offset(x: 34 * u, y: (band > 90 ? CGFloat(20 + band - 12) / 2 : CGFloat(band + 12 + 144) / 2) * u - 17 * u)
             }
             Rectangle().fill(Ink.paper).frame(width: 112 * u, height: 24 * u).offset(x: 24 * u, y: CGFloat(band - 12) * u)
             Image("stack-band-\(band)").interpolation(.none).resizable().frame(width: size, height: size)

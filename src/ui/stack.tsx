@@ -27,7 +27,7 @@ export function Stack({ title, lines, count, band = 96, size = 160, empty, selec
       <Image source={PAGES[by]} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
       {selected && (
         // Selected in edit mode: the writing gives way to a plain light page with a tick.
-        <View style={{ position: 'absolute', left: 34 * u, top: 16 * u, width: 92 * u, height: 124 * u, backgroundColor: colors.paper, alignItems: 'center', paddingTop: (by > 90 ? 26 : by + 22) * u }}>
+        <View style={{ position: 'absolute', left: 34 * u, top: 16 * u, width: 92 * u, height: 124 * u, backgroundColor: colors.paper, alignItems: 'center', paddingTop: ((by > 90 ? (4 + by - 12) / 2 : (by + 12 + 128) / 2) - 16 - 17) * u }}>
           <Svg width={34 * u} height={34 * u} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
         </View>
       )}

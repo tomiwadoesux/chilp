@@ -170,7 +170,7 @@ export function BottomBar({ folders, onRename }: { folders?: boolean; onRename?:
     );
     return (
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 8, paddingHorizontal: 16 }}>
-        <Text style={{ textAlign: 'center', fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>{count === 0 ? `Tap ${what}s to select them` : `${count} ${what}${count === 1 ? '' : 's'} selected`}</Text>
+        <Text style={{ alignSelf: 'center', fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft, backgroundColor: colors.paper, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' }}>{count === 0 ? `Tap ${what}s to select them` : `${count} ${what}${count === 1 ? '' : 's'} selected`}</Text>
         <View style={[frost, { borderRadius: 22, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }]}>
           {folders && action('pencil', 'Rename', colors.ink, count === 1, () => onRename?.(selected[0]))}
           {action('trash', 'Delete', colors.live, count > 0, askDelete)}
