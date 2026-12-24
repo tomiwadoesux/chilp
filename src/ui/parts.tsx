@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle, Keyboard } from 'react-native';
+import { Animated, Dimensions, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle, Keyboard } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -349,7 +349,12 @@ function Bars() {
 export function useKeyboard(): number {
   const [h, setH] = React.useState(0);
   React.useEffect(() => {
-    const a = Keyboard.addListener('keyboardDidShow', (e) => setH(e.endCoordinates?.height ?? 0));
+    // Measured from the bottom of the whole screen: the reported height alone leaves out the system navigation bar.
+    const a = Keyboard.addListener('keyboardDidShow', (e) => {
+      const c = e.endCoordinates;
+      const fromTop = c?.screenY ? Dimensions.get('screen').height - c.screenY : 0;
+      setH(Math.max(c?.height ?? 0, fromTop));
+    });
     const b = Keyboard.addListener('keyboardDidHide', () => setH(0));
     return () => { a.remove(); b.remove(); };
   }, []);
