@@ -7,10 +7,17 @@ import { colors, fontFiles } from './src/ui/theme';
 import { VoiceProvider } from './src/engine/voice';
 import { Onboarding } from './src/ui/Onboarding';
 import { Home, NoteScreen, FolderScreen, RecentScreen, SearchScreen } from './src/ui/screens';
-import { Screen } from './src/ui/parts';
+import { Screen, setInsets } from './src/ui/parts';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { modelsOnPhone, startDeviceSetup } from './src/engine/setup';
 
 export default function App() {
+  return <SafeAreaProvider><Root /></SafeAreaProvider>;
+}
+
+function Root() {
+  const insets = useSafeAreaInsets();
+  setInsets(insets.top, insets.bottom);
   const hydrated = useStore((s) => s.hydrated);
   const onboarded = useStore((s) => s.onboarded);
   const path = useStore((s) => s.path);
@@ -40,8 +47,8 @@ export default function App() {
   return (
     <VoiceProvider>
       <StatusBar style="dark" />
-      {!onboarded ? <Onboarding /> : (
-        <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      {!onboarded ? <Onboarding key={`i${insets.top}:${insets.bottom}`} /> : (
+        <View key={`i${insets.top}:${insets.bottom}`} style={{ flex: 1, backgroundColor: colors.paper }}>
           <Home />
           {top && (
             <Screen key={path.length + ':' + JSON.stringify(top)}>

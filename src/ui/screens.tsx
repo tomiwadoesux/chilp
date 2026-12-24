@@ -206,9 +206,13 @@ export function FolderScreen({ name }: { name: string }) {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 52, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM, alignItems: 'center' }}>
-        <FolderGlyph cards={inside.slice(0, 3).map((n) => ({ title: n.title, snippet: preview(n) }))} count={inside.length} size={150} open={open} />
-        <Text style={[H1, { fontSize: 30, marginTop: 10 }]}>{name}</Text>
-        <Text style={[SUB, { marginTop: 2, marginBottom: 16 }]}>{inside.length ? `${inside.length} note${inside.length === 1 ? '' : 's'} · last changed ${shortWhen(inside[0].updatedAt).toLowerCase()}` : 'No notes yet'}</Text>
+        <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 4, marginBottom: 18 }}>
+          <FolderGlyph cards={inside.slice(0, 3).map((n) => ({ title: n.title, snippet: preview(n) }))} count={inside.length} size={88} open={open} />
+          <View style={{ flex: 1, paddingTop: 12 }}>
+            <Text numberOfLines={1} style={[H1, { fontSize: 34, lineHeight: 40, textAlign: 'left' }]}>{name}</Text>
+            <Text style={[SUB, { marginTop: 2, textAlign: 'left' }]}>{inside.length ? `${inside.length} note${inside.length === 1 ? '' : 's'} · last changed ${shortWhen(inside[0].updatedAt).toLowerCase()}` : 'No notes yet'}</Text>
+          </View>
+        </View>
         <View style={{ alignSelf: 'stretch' }}>
           {inside.length ? <NoteRows notes={inside} /> : <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft, textAlign: 'center', marginTop: 16 }}>Say “new list” to add one here.</Text>}
         </View>

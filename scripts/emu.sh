@@ -8,7 +8,7 @@ tap_text() { # tap the centre of the first node whose text contains $1
   python3 - "$1" <<'PY'
 import re,sys,subprocess
 x=open('/tmp/ui.xml',encoding='utf8',errors='ignore').read()
-m=re.search(r'text="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'%re.escape(sys.argv[1]),x,re.I)
+m=re.search(r'(?:text|content-desc)="[^"]*%s[^"]*"[^>]*bounds="\[(\d+),(\d+)\]\[(\d+),(\d+)\]"'%re.escape(sys.argv[1]),x,re.I)
 if not m: print("no node:",sys.argv[1]); sys.exit(1)
 a,b,c,d=map(int,m.groups()); x,y=str((a+c)//2),str((b+d)//2); subprocess.run(['adb','shell','input','swipe',x,y,x,y,'150']); print("tapped",sys.argv[1])
 PY
@@ -34,6 +34,9 @@ shot 5-home; texts | tee shots/5-texts.txt
 # around the app: new folder sheet, settings sheet, search, then a note
 tap_text "Search anything"; sleep 3; shot 6-search; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
 tap_text "Inbox"; sleep 3; shot 7-folder; texts | tee shots/7-texts.txt
+# add a list in this folder so the folder shows a note card, then come back out
+tap_text "New list in this folder"; sleep 3; shot 7b-new-note; texts | tee shots/7b-texts.txt
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot 7c-folder-with-note
 adb shell input keyevent KEYCODE_BACK; sleep 2; shot 8-home-again
 
 # a confused person: background and return, then 300 random taps

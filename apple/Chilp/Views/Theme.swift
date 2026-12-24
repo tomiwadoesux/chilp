@@ -144,7 +144,30 @@ struct FolderGlyph: View {
                 .offset(x: x[i] * u, y: (y[i] - (open ? lift[i] : 0)) * u)
             }
             RoundedRectangle(cornerRadius: 10.5 * u, style: .continuous)
-                .fill(LinearGradient(colors: [Color.white.opacity(0.50), Color.white.opacity(0.22)], startPoint: .topLeading, endPoint: .bottomTrailing))
+                .fill(LinearGradient(stops: [
+                    .init(color: Color.white.opacity(0.80), location: 0),
+                    .init(color: Color.white.opacity(0.42), location: 0.46),
+                    .init(color: Color.white.opacity(0.20), location: 1),
+                ], startPoint: .top, endPoint: .bottom))
+                .overlay {
+                    // Fine dot pattern, stronger toward the bottom of the folder front.
+                    Canvas { ctx, sz in
+                        var y: CGFloat = 1
+                        while y < sz.height {
+                            let t = (y / sz.height - 0.48) / 0.52
+                            if t > 0 {
+                                var x: CGFloat = 1
+                                while x < sz.width {
+                                    ctx.fill(Path(ellipseIn: CGRect(x: x - 0.55, y: y - 0.55, width: 1.1, height: 1.1)), with: .color(.white.opacity(0.6 * t)))
+                                    x += 4
+                                }
+                            }
+                            y += 4
+                        }
+                    }
+                    .clipShape(RoundedRectangle(cornerRadius: 10.5 * u, style: .continuous))
+                    .allowsHitTesting(false)
+                }
                 .overlay(RoundedRectangle(cornerRadius: 10.5 * u, style: .continuous).stroke(Color.white.opacity(0.6), lineWidth: 1))
                 .overlay(alignment: .bottomTrailing) {
                     Text("\(count)")

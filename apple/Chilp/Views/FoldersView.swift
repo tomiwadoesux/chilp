@@ -241,11 +241,17 @@ struct FolderView: View {
             Ink.paper.ignoresSafeArea()
             ScrollView {
                 VStack(spacing: 0) {
-                    FolderGlyph(cards: notes.prefix(3).map { (title: $0.title, snippet: $0.preview) }, count: notes.count, size: 150, open: opened)
-                        .padding(.top, 56)
-                    Text(name).font(Face.serif(30, bold: true)).foregroundStyle(Ink.ink).padding(.top, 10)
-                    Text(notes.isEmpty ? "No notes yet" : "\(notes.count) note\(notes.count == 1 ? "" : "s") · last changed \(notes[0].updatedAt.shortWhen.lowercased())")
-                        .font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 2).padding(.bottom, 16)
+                    HStack(alignment: .center, spacing: 14) {
+                        FolderGlyph(cards: notes.prefix(3).map { (title: $0.title, snippet: $0.preview) }, count: notes.count, size: 88, open: opened)
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(name).font(Face.serif(34, bold: true)).foregroundStyle(Ink.ink).lineLimit(1).minimumScaleFactor(0.7)
+                            Text(notes.isEmpty ? "No notes yet" : "\(notes.count) note\(notes.count == 1 ? "" : "s") · last changed \(notes[0].updatedAt.shortWhen.lowercased())")
+                                .font(Face.ui(13)).foregroundStyle(Ink.soft)
+                        }
+                        .padding(.top, 12)
+                        Spacer(minLength: 0)
+                    }
+                    .padding(.horizontal, 4).padding(.top, 56).padding(.bottom, 18)
                     if notes.isEmpty {
                         Text("Tap the plus to start a list here.").font(Face.ui(14)).foregroundStyle(Ink.soft).padding(.top, 20)
                     } else {

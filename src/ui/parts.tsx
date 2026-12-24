@@ -9,9 +9,15 @@ import { useVoice } from '../engine/voice';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 
 // The app draws edge to edge, so everything keeps clear of the status bar and the system navigation.
+// The first reading can be missing or zero when the window is not attached yet, so App keeps these
+// up to date from the live safe-area insets and redraws when they change.
 const inset = initialWindowMetrics?.insets;
-export const TOP = Math.max(inset?.top ?? 0, StatusBar.currentHeight ?? 0, 24) + 8;
-export const BOTTOM = (inset?.bottom ?? 0) + 14;
+export let TOP = Math.max(inset?.top ?? 0, StatusBar.currentHeight ?? 0, 24) + 8;
+export let BOTTOM = (inset?.bottom ?? 0) + 14;
+export function setInsets(top: number, bottom: number) {
+  TOP = Math.max(top, StatusBar.currentHeight ?? 0, 24) + 8;
+  BOTTOM = bottom + 14;
+}
 
 // ---------- icons (drawn, so no icon font is needed)
 
@@ -171,6 +177,17 @@ export function NoteRows({ notes }: { notes: Note[] }) {
   );
 }
 
+/** Dots on a 4 pt grid over the lower half of the folder front, stronger toward the bottom. */
+function dotRows(w: number, h: number): { x: number; y: number; o: number }[] {
+  const out: { x: number; y: number; o: number }[] = [];
+  for (let y = 1; y < h; y += 4) {
+    const t = (y / h - 0.48) / 0.52;
+    if (t <= 0) continue;
+    for (let x = 1; x < w; x += 4) out.push({ x, y, o: 0.6 * t });
+  }
+  return out;
+}
+
 /** The drawn folder: accent back, up to three note cards, frosted front with the count. It opens under the finger. */
 export function FolderGlyph({ cards, count, size = 96, open }: { cards: { title: string; snippet: string }[]; count: number; size?: number; open: Animated.Value }) {
   const u = size / 100;
@@ -198,13 +215,17 @@ export function FolderGlyph({ cards, count, size = 96, open }: { cards: { title:
       ))}
       <Animated.View
         style={{
-          position: 'absolute', left: 3 * u, right: 3 * u, top: 44 * u, bottom: 6 * u, borderRadius: 10.5 * u,
-          backgroundColor: 'rgba(238,241,250,0.72)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.7)',
-          alignItems: 'flex-end', justifyContent: 'flex-end', padding: 6 * u,
+          position: 'absolute', left: 3 * u, right: 3 * u, top: 44 * u, bottom: 6 * u, borderRadius: 10.5 * u, overflow: 'hidden',
+          borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)',
           transform: [{ perspective: 300 }, { translateY: 25 * u }, { rotateX: open.interpolate({ inputRange: [0, 1], outputRange: ['-16deg', '-38deg'] }) }, { translateY: -25 * u }],
         }}
       >
-        <View style={{ minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 7, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
+        {/* Frosted front: pale at the top edge, see-through lower down, with a fine dot pattern toward the bottom. */}
+        <LinearGradient colors={['rgba(255,255,255,0.80)', 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.20)']} locations={[0, 0.46, 1]} style={StyleSheet.absoluteFill} />
+        <Svg width={94 * u} height={50 * u} style={StyleSheet.absoluteFill}>
+          {dotRows(94 * u, 50 * u).map((d, i) => <Circle key={i} cx={d.x} cy={d.y} r={0.55} fill="#FFFFFF" opacity={d.o} />)}
+        </Svg>
+        <View style={{ position: 'absolute', right: 6 * u, bottom: 6 * u, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 7, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
           <Text style={{ fontFamily: fonts.sansBold, fontSize: 12, color: colors.ink }}>{count}</Text>
         </View>
       </Animated.View>
