@@ -1,0 +1,1 @@
+text="Download for this phone · 1.1 GB" text="Getting ready" text="Start now through the cloud, or download once so it runs on this phone with no connection." text="Start with the cloud" text="Xchilp" text="You can switch any time in Settings." 

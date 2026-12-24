@@ -1,0 +1,1 @@
+text="0" text="Edit" text="Folders (1)" text="Inbox" text="Nothing yet. Hold the talk button and say it." text="Recent" text="Search anything" text="See all" 

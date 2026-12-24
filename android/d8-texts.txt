@@ -1,0 +1,1 @@
+text="Cancel" text="Create" text="Name" text="New folder" text="No notes yet" text="Or hold the talk button and say “Recipes”." text="Recipes" text="The name goes on the front page as you type." 

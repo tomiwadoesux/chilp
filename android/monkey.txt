@@ -1,0 +1,239 @@
+  bash arg: -p
+  bash arg: com.xchilp.app
+  bash arg: --pct-touch
+  bash arg: 70
+  bash arg: --pct-motion
+  bash arg: 30
+  bash arg: --pct-syskeys
+  bash arg: 0
+  bash arg: --throttle
+  bash arg: 150
+  bash arg: -v
+  bash arg: 300
+args: [-p, com.xchilp.app, --pct-touch, 70, --pct-motion, 30, --pct-syskeys, 0, --throttle, 150, -v, 300]
+ arg: "-p"
+ arg: "com.xchilp.app"
+ arg: "--pct-touch"
+ arg: "70"
+ arg: "--pct-motion"
+ arg: "30"
+ arg: "--pct-syskeys"
+ arg: "0"
+ arg: "--throttle"
+ arg: "150"
+ arg: "-v"
+ arg: "300"
+data="com.xchilp.app"
+arg="--pct-touch" mCurArgData="null" mNextArg=3 argwas="--pct-touch" nextarg="70"
+data="70"
+arg="--pct-motion" mCurArgData="null" mNextArg=5 argwas="--pct-motion" nextarg="30"
+data="30"
+arg="--pct-syskeys" mCurArgData="null" mNextArg=7 argwas="--pct-syskeys" nextarg="0"
+data="0"
+arg="--throttle" mCurArgData="null" mNextArg=9 argwas="--throttle" nextarg="150"
+data="150"
+:Monkey: seed=1798238947186 count=300
+:AllowPackage: com.xchilp.app
+:IncludeCategory: android.intent.category.LAUNCHER
+:IncludeCategory: android.intent.category.MONKEY
+// Event percentages:
+//   0: 70.0%
+//   1: 30.0%
+//   2: 0.0%
+//   3: 0.0%
+//   4: -0.0%
+//   5: -0.0%
+//   6: 0.0%
+//   7: 0.0%
+//   8: -0.0%
+//   9: 0.0%
+//   10: 0.0%
+//   11: 0.0%
+:Switch: #Intent;action=android.intent.action.MAIN;category=android.intent.category.LAUNCHER;launchFlags=0x10200000;component=com.xchilp.app/.MainActivity;end
+    // Allowing start of Intent { act=android.intent.action.MAIN cat=[android.intent.category.LAUNCHER] cmp=com.xchilp.app/.MainActivity } in package com.xchilp.app
+:Sending Touch (ACTION_DOWN): 0:(999.0,1518.0)
+:Sending Touch (ACTION_UP): 0:(982.0176,1519.5645)
+:Sending Touch (ACTION_DOWN): 0:(292.0,693.0)
+:Sending Touch (ACTION_UP): 0:(284.2588,696.583)
+:Sending Touch (ACTION_DOWN): 0:(677.0,2020.0)
+:Sending Touch (ACTION_UP): 0:(672.5029,2007.2588)
+:Sending Touch (ACTION_DOWN): 0:(1018.0,1656.0)
+:Sending Touch (ACTION_UP): 0:(1019.80566,1662.0576)
+:Sending Touch (ACTION_DOWN): 0:(880.0,219.0)
+:Sending Touch (ACTION_UP): 0:(890.5039,214.58496)
+:Sending Touch (ACTION_DOWN): 0:(417.0,741.0)
+:Sending Touch (ACTION_UP): 0:(428.042,730.792)
+:Sending Touch (ACTION_DOWN): 0:(825.0,890.0)
+:Sending Touch (ACTION_UP): 0:(777.0381,929.02637)
+:Sending Touch (ACTION_DOWN): 0:(477.0,1176.0)
+:Sending Touch (ACTION_UP): 0:(476.45117,1174.96)
+:Sending Touch (ACTION_DOWN): 0:(379.0,1758.0)
+:Sending Touch (ACTION_UP): 0:(382.19043,1773.293)
+:Sending Touch (ACTION_DOWN): 0:(267.0,1103.0)
+:Sending Touch (ACTION_UP): 0:(275.83398,1086.5596)
+:Sending Touch (ACTION_DOWN): 0:(363.0,1476.0)
+:Sending Touch (ACTION_UP): 0:(348.1748,1444.292)
+:Sending Touch (ACTION_DOWN): 0:(119.0,1853.0)
+:Sending Touch (ACTION_UP): 0:(120.81055,1852.2129)
+:Sending Touch (ACTION_DOWN): 0:(693.0,918.0)
+:Sending Touch (ACTION_UP): 0:(700.1123,925.4072)
+:Sending Touch (ACTION_DOWN): 0:(447.0,339.0)
+:Sending Touch (ACTION_UP): 0:(360.23633,411.45508)
+:Sending Touch (ACTION_DOWN): 0:(746.0,728.0)
+:Sending Touch (ACTION_UP): 0:(871.39355,853.5928)
+:Sending Touch (ACTION_DOWN): 0:(303.0,1491.0)
+:Sending Touch (ACTION_UP): 0:(327.45117,1515.7607)
+:Sending Touch (ACTION_DOWN): 0:(963.0,1003.0)
+:Sending Touch (ACTION_UP): 0:(852.3877,1067.3672)
+:Sending Touch (ACTION_DOWN): 0:(37.0,558.0)
+:Sending Touch (ACTION_UP): 0:(53.103516,559.7129)
+:Sending Touch (ACTION_DOWN): 0:(795.0,317.0)
+:Sending Touch (ACTION_UP): 0:(792.1123,317.99805)
+:Sending Touch (ACTION_DOWN): 0:(156.0,905.0)
+:Sending Touch (ACTION_UP): 0:(174.30957,923.80664)
+:Sending Touch (ACTION_DOWN): 0:(913.0,263.0)
+:Sending Touch (ACTION_UP): 0:(859.21484,284.71777)
+:Sending Touch (ACTION_DOWN): 0:(59.0,187.0)
+:Sending Touch (ACTION_UP): 0:(73.072266,177.92773)
+:Sending Touch (ACTION_DOWN): 0:(156.0,682.0)
+:Sending Touch (ACTION_UP): 0:(140.20215,669.26855)
+:Sending Touch (ACTION_DOWN): 0:(312.0,2005.0)
+    //[calendar_time:2026-12-24 19:17:10.141  system_uptime:319508]
+    // Sending event #100
+:Sending Touch (ACTION_UP): 0:(277.01465,1937.5576)
+:Sending Touch (ACTION_DOWN): 0:(373.0,1141.0)
+:Sending Touch (ACTION_UP): 0:(383.38574,1140.8428)
+:Sending Touch (ACTION_DOWN): 0:(441.0,539.0)
+:Sending Touch (ACTION_UP): 0:(460.0625,541.792)
+:Sending Touch (ACTION_DOWN): 0:(271.0,1370.0)
+:Sending Touch (ACTION_UP): 0:(275.07227,1377.6348)
+:Sending Touch (ACTION_DOWN): 0:(235.0,898.0)
+:Sending Touch (ACTION_UP): 0:(245.61719,897.2959)
+:Sending Touch (ACTION_DOWN): 0:(855.0,1776.0)
+:Sending Touch (ACTION_UP): 0:(733.4756,1742.2168)
+:Sending Touch (ACTION_DOWN): 0:(102.0,2004.0)
+:Sending Touch (ACTION_UP): 0:(97.203125,1998.8535)
+:Sending Touch (ACTION_DOWN): 0:(479.0,501.0)
+:Sending Touch (ACTION_UP): 0:(481.96484,489.39648)
+:Sending Touch (ACTION_DOWN): 0:(741.0,1963.0)
+:Sending Touch (ACTION_UP): 0:(734.5293,1946.7744)
+:Sending Touch (ACTION_DOWN): 0:(858.0,1516.0)
+:Sending Touch (ACTION_UP): 0:(862.2031,1516.4375)
+:Sending Touch (ACTION_DOWN): 0:(540.0,2096.0)
+:Sending Touch (ACTION_UP): 0:(536.376,2097.1348)
+:Sending Touch (ACTION_DOWN): 0:(1018.0,184.0)
+:Sending Touch (ACTION_UP): 0:(1016.0508,177.51074)
+:Sending Touch (ACTION_DOWN): 0:(900.0,1744.0)
+:Sending Touch (ACTION_UP): 0:(904.2197,1736.9678)
+:Sending Touch (ACTION_DOWN): 0:(311.0,894.0)
+:Sending Touch (ACTION_UP): 0:(327.78906,875.75)
+:Sending Touch (ACTION_DOWN): 0:(317.0,972.0)
+:Sending Touch (ACTION_UP): 0:(322.5537,964.7002)
+:Sending Touch (ACTION_DOWN): 0:(795.0,1721.0)
+:Sending Touch (ACTION_UP): 0:(800.0762,1715.9463)
+:Sending Touch (ACTION_DOWN): 0:(706.0,1536.0)
+:Sending Touch (ACTION_UP): 0:(706.4248,1535.958)
+:Sending Touch (ACTION_DOWN): 0:(962.0,1895.0)
+:Sending Touch (ACTION_UP): 0:(974.8779,1900.6074)
+:Sending Touch (ACTION_DOWN): 0:(329.0,303.0)
+:Sending Touch (ACTION_UP): 0:(330.41797,301.39355)
+:Sending Touch (ACTION_DOWN): 0:(933.0,186.0)
+:Sending Touch (ACTION_UP): 0:(936.7412,185.25098)
+:Sending Touch (ACTION_DOWN): 0:(42.0,458.0)
+:Sending Touch (ACTION_UP): 0:(32.98047,462.06055)
+:Sending Touch (ACTION_DOWN): 0:(172.0,1699.0)
+:Sending Touch (ACTION_UP): 0:(266.3828,1660.9717)
+:Sending Touch (ACTION_DOWN): 0:(259.0,1452.0)
+:Sending Touch (ACTION_UP): 0:(284.43262,1485.206)
+:Sending Touch (ACTION_DOWN): 0:(530.0,525.0)
+:Sending Touch (ACTION_UP): 0:(546.9453,510.7002)
+:Sending Touch (ACTION_DOWN): 0:(309.0,271.0)
+:Sending Touch (ACTION_UP): 0:(338.81445,264.84082)
+:Sending Touch (ACTION_DOWN): 0:(360.0,1740.0)
+:Sending Touch (ACTION_UP): 0:(370.90625,1748.4912)
+:Sending Touch (ACTION_DOWN): 0:(742.0,1224.0)
+:Sending Touch (ACTION_UP): 0:(741.8955,1218.5234)
+:Sending Touch (ACTION_DOWN): 0:(416.0,1585.0)
+:Sending Touch (ACTION_UP): 0:(421.7793,1582.0781)
+:Sending Touch (ACTION_DOWN): 0:(1006.0,2067.0)
+:Sending Touch (ACTION_UP): 0:(1007.59375,2067.6777)
+:Sending Touch (ACTION_DOWN): 0:(989.0,405.0)
+:Sending Touch (ACTION_UP): 0:(978.6758,405.63086)
+:Sending Touch (ACTION_DOWN): 0:(1014.0,1259.0)
+:Sending Touch (ACTION_UP): 0:(1012.15625,1265.2891)
+:Sending Touch (ACTION_DOWN): 0:(1040.0,1849.0)
+:Sending Touch (ACTION_UP): 0:(1042.0957,1829.2666)
+:Sending Touch (ACTION_DOWN): 0:(753.0,1233.0)
+:Sending Touch (ACTION_UP): 0:(754.27637,1225.5166)
+:Sending Touch (ACTION_DOWN): 0:(711.0,1485.0)
+:Sending Touch (ACTION_UP): 0:(711.02734,1482.6641)
+:Sending Touch (ACTION_DOWN): 0:(46.0,533.0)
+    //[calendar_time:2026-12-24 19:17:15.467  system_uptime:324826]
+    // Sending event #200
+:Sending Touch (ACTION_UP): 0:(46.874023,540.376)
+:Sending Touch (ACTION_DOWN): 0:(823.0,708.0)
+:Sending Touch (ACTION_UP): 0:(833.19727,709.5449)
+:Sending Touch (ACTION_DOWN): 0:(50.0,10.0)
+:Sending Touch (ACTION_UP): 0:(48.28125,7.513672)
+:Sending Touch (ACTION_DOWN): 0:(734.0,966.0)
+:Sending Touch (ACTION_UP): 0:(737.75977,972.1094)
+:Sending Touch (ACTION_DOWN): 0:(923.0,215.0)
+:Sending Touch (ACTION_UP): 0:(923.5293,213.7041)
+:Sending Touch (ACTION_DOWN): 0:(579.0,1.0)
+:Sending Touch (ACTION_UP): 0:(589.16113,0.0)
+:Sending Touch (ACTION_DOWN): 0:(352.0,1729.0)
+:Sending Touch (ACTION_UP): 0:(348.9961,1725.3066)
+:Sending Touch (ACTION_DOWN): 0:(54.0,705.0)
+:Sending Touch (ACTION_UP): 0:(65.200195,691.6924)
+:Sending Touch (ACTION_DOWN): 0:(480.0,956.0)
+:Sending Touch (ACTION_UP): 0:(465.4463,939.1094)
+:Sending Touch (ACTION_DOWN): 0:(200.0,1522.0)
+:Sending Touch (ACTION_UP): 0:(214.09473,1540.6807)
+:Sending Touch (ACTION_DOWN): 0:(278.0,1064.0)
+:Sending Touch (ACTION_UP): 0:(303.70117,1042.8623)
+:Sending Touch (ACTION_DOWN): 0:(587.0,1463.0)
+:Sending Touch (ACTION_UP): 0:(579.8828,1457.9912)
+:Sending Touch (ACTION_DOWN): 0:(855.0,2058.0)
+:Sending Touch (ACTION_UP): 0:(880.76953,1989.0254)
+:Sending Touch (ACTION_DOWN): 0:(670.0,1736.0)
+:Sending Touch (ACTION_UP): 0:(677.4092,1736.2686)
+:Sending Touch (ACTION_DOWN): 0:(823.0,567.0)
+:Sending Touch (ACTION_UP): 0:(813.72266,560.1045)
+:Sending Touch (ACTION_DOWN): 0:(158.0,1630.0)
+:Sending Touch (ACTION_UP): 0:(205.70312,1578.3818)
+:Sending Touch (ACTION_DOWN): 0:(196.0,1586.0)
+:Sending Touch (ACTION_UP): 0:(199.19238,1600.0068)
+:Sending Touch (ACTION_DOWN): 0:(245.0,503.0)
+:Sending Touch (ACTION_UP): 0:(241.44336,493.8711)
+:Sending Touch (ACTION_DOWN): 0:(51.0,262.0)
+:Sending Touch (ACTION_UP): 0:(38.89258,263.85352)
+:Sending Touch (ACTION_DOWN): 0:(342.0,500.0)
+:Sending Touch (ACTION_UP): 0:(343.1494,496.19922)
+:Sending Touch (ACTION_DOWN): 0:(900.0,1472.0)
+:Sending Touch (ACTION_UP): 0:(899.8301,1451.9375)
+:Sending Touch (ACTION_DOWN): 0:(223.0,1673.0)
+:Sending Touch (ACTION_UP): 0:(185.42188,1651.7246)
+:Sending Touch (ACTION_DOWN): 0:(156.0,1406.0)
+:Sending Touch (ACTION_UP): 0:(158.07715,1428.7461)
+:Sending Touch (ACTION_DOWN): 0:(207.0,1254.0)
+:Sending Touch (ACTION_UP): 0:(99.075195,1352.2236)
+:Sending Touch (ACTION_DOWN): 0:(368.0,625.0)
+:Sending Touch (ACTION_UP): 0:(367.8789,622.5166)
+:Sending Touch (ACTION_DOWN): 0:(787.0,1513.0)
+:Sending Touch (ACTION_UP): 0:(750.3447,1503.749)
+:Sending Touch (ACTION_DOWN): 0:(255.0,934.0)
+:Sending Touch (ACTION_UP): 0:(314.28516,977.5879)
+:Sending Touch (ACTION_DOWN): 0:(976.0,714.0)
+:Sending Touch (ACTION_UP): 0:(991.72363,718.4834)
+:Sending Touch (ACTION_DOWN): 0:(750.0,2037.0)
+:Sending Touch (ACTION_UP): 0:(742.791,2037.5723)
+:Sending Touch (ACTION_DOWN): 0:(476.0,1162.0)
+:Sending Touch (ACTION_UP): 0:(484.0078,1157.8105)
+:Sending Touch (ACTION_DOWN): 0:(84.0,1434.0)
+:Sending Touch (ACTION_UP): 0:(84.43555,1419.8018)
+:Sending Touch (ACTION_DOWN): 0:(887.0,1044.0)
+Events injected: 300
+:Sending rotation degree=0, persist=false
+:Dropped: keys=0 pointers=0 trackballs=0 flips=0 rotations=0
+## Network stats: elapsed time=13880ms (0ms mobile, 0ms wifi, 13880ms not connected)
+// Monkey finished

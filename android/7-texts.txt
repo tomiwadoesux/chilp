@@ -1,0 +1,1 @@
+text="0" text="Edit" text="Folders (1)" text="Inbox" text="No notes yet" text="Nothing yet. Hold the talk button and say it." text="Recent" text="Say “new list” to add one here." text="Search anything" text="See all" 

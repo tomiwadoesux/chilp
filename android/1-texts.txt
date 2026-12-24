@@ -1,0 +1,1 @@
+text="A notebook&#10;you talk to." text="Continue" text="Hold one button and speak. Xchilp writes it down." text="Works straight away. A download is optional." text="Xchilp" 
