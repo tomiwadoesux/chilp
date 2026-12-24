@@ -35,8 +35,7 @@ shot 5-home; texts | tee shots/5-texts.txt
 tap_text "Search anything"; sleep 3; shot 6-search; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
 tap_text "Inbox"; sleep 3; shot 7-folder; texts | tee shots/7-texts.txt
 # add a list in this folder so the folder shows a note card, then come back out
-tap_text "New list in this folder"; sleep 3; shot 7b-new-note; texts | tee shots/7b-texts.txt
-adb shell input keyevent KEYCODE_BACK; sleep 2; shot 7c-folder-with-note
+tap_text "New list in this folder"; sleep 3; shot 7b-folder-with-note; texts | tee shots/7b-texts.txt
 adb shell input keyevent KEYCODE_BACK; sleep 2; shot 8-home-again
 
 # a confused person: background and return, then 300 random taps
