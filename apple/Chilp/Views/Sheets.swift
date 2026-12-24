@@ -9,7 +9,7 @@ struct SettingsSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                Text("Settings").font(Face.serif(26, bold: true)).foregroundStyle(Ink.ink)
+                Text("Settings").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
                 Spacer()
                 Button { dismiss() } label: { ChipIcon(systemName: "xmark") }.buttonStyle(Press()).accessibilityLabel("Close")
             }
@@ -29,7 +29,7 @@ struct SettingsSheet: View {
             VStack(spacing: 0) {
                 ShareLink(item: exportText) {
                     HStack {
-                        Text("Export all notes").font(Face.ui(15)).foregroundStyle(Ink.ink)
+                        Text("Export all notes").font(Face.ui(15)).foregroundStyle(Ink.text)
                         Spacer()
                         Image(systemName: "square.and.arrow.up").font(.system(size: 13, weight: .medium)).foregroundStyle(Ink.chevron)
                     }
@@ -75,7 +75,7 @@ struct SettingsSheet: View {
 
     func row(_ title: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(title).font(Face.ui(15)).foregroundStyle(Ink.ink)
+            Text(title).font(Face.ui(15)).foregroundStyle(Ink.text)
             Spacer()
             Text(value).font(Face.ui(13.5)).foregroundStyle(Ink.soft).multilineTextAlignment(.trailing)
         }
@@ -83,37 +83,43 @@ struct SettingsSheet: View {
     }
 }
 
-/// New folder: the drawn folder opens as the sheet comes up and stays open.
+/// New folder: the name is written on the front page of the stack as it is typed.
 struct NewFolderSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
-    @State private var opened = false
     @FocusState private var focused: Bool
 
     var body: some View {
-        VStack(spacing: 0) {
-            HStack {
-                Text("New folder").font(Face.serif(26, bold: true)).foregroundStyle(Ink.ink)
-                Spacer()
-                Button { dismiss() } label: { ChipIcon(systemName: "xmark") }.buttonStyle(Press()).accessibilityLabel("Close")
+        VStack(alignment: .leading, spacing: 0) {
+            Text("New folder").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
+            Text("The name goes on the front page as you type.")
+                .font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 6)
+            StackView(title: shown, lines: [], empty: "No notes yet")
+                .opacity(trimmed.isEmpty ? 0.55 : 1)
+                .frame(maxWidth: .infinity)
+                .padding(.top, 2).padding(.bottom, 4)
+                .animation(.house, value: trimmed.isEmpty)
+            Text("Name").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.leading, 4).padding(.bottom, 6)
+            TextField("Recipes", text: $name)
+                .font(Face.ui(17)).foregroundStyle(Ink.text)
+                .focused($focused)
+                .submitLabel(.done)
+                .onSubmit(create)
+                .padding(.horizontal, 16).frame(height: 50)
+                .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
+            HStack(spacing: 8) {
+                Image(systemName: "mic").font(.system(size: 13, weight: .regular))
+                Text("Or hold the talk button and say “new folder, \(shown)”.").font(Face.ui(13))
             }
-            FolderGlyph(cards: [], count: 0, size: 120, open: opened).padding(.top, 10)
-            VStack(alignment: .leading, spacing: 6) {
-                Text("Name").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.leading, 4)
-                TextField("Recipes", text: $name)
-                    .font(Face.ui(17)).foregroundStyle(Ink.ink)
-                    .focused($focused)
-                    .submitLabel(.done)
-                    .onSubmit(create)
-                    .padding(.horizontal, 16).frame(height: 50)
-                    .frost(16)
-            }
-            .padding(.top, 14)
+            .foregroundStyle(Ink.soft)
+            .padding(.leading, 4).padding(.top, 12)
             HStack(spacing: 10) {
                 Button { dismiss() } label: {
                     Text("Cancel").font(Face.ui(16, .semibold)).foregroundStyle(Ink.ink)
-                        .frame(maxWidth: .infinity).frame(height: 52).frost(26)
+                        .frame(maxWidth: .infinity).frame(height: 52)
+                        .glassEffect(.regular.interactive(), in: .capsule)
                 }
                 Button(action: create) {
                     Text("Create").font(Face.ui(16, .semibold)).foregroundStyle(Ink.paper)
@@ -126,17 +132,18 @@ struct NewFolderSheet: View {
             .padding(.top, 18)
             Spacer(minLength: 0)
         }
-        .padding(.horizontal, 20).padding(.top, 22)
-        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
-        .background(Ink.paper)
-        .presentationDetents([.height(420)])
-        .presentationCornerRadius(28)
+        .padding(.horizontal, 20).padding(.top, 26)
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .presentationDetents([.height(480)])
+        .presentationCornerRadius(38)
         .presentationDragIndicator(.visible)
-        .presentationBackground(Ink.paper)
-        .onAppear { opened = true; focused = true }
+        .presentationBackground(Ink.sheet)
+        .sensoryFeedback(.success, trigger: model.folders.count)
+        .onAppear { focused = true }
     }
 
     var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }
+    var shown: String { trimmed.isEmpty ? "Recipes" : trimmed }
 
     func create() {
         guard !trimmed.isEmpty else { return }

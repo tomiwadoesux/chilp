@@ -9,6 +9,11 @@ enum Ink {
     static let card = Color(red: 1, green: 254 / 255, blue: 251 / 255)            // #FFFEFB
     static let chevron = Color(red: 154 / 255, green: 149 / 255, blue: 139 / 255) // #9A958B
     static let live = Color(red: 217 / 255, green: 72 / 255, blue: 43 / 255)      // #D9482B
+    /// Cool black for what is read: titles, names, note text. Blue stays for what is touched or looked at.
+    static let text = Color(red: 22 / 255, green: 24 / 255, blue: 29 / 255)       // #16181D
+    static let note = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)       // #2B2A26
+    static let cardRule = Color(red: 232 / 255, green: 227 / 255, blue: 216 / 255) // #E8E3D8
+    static let sheet = Color(red: 251 / 255, green: 250 / 255, blue: 246 / 255)   // #FBFAF6
 }
 
 /// Geist for the interface, Newsreader for headings and note text.
@@ -89,30 +94,125 @@ extension View {
     func frost(_ radius: CGFloat) -> some View { modifier(Frost(radius: radius)) }
 }
 
-/// Round 36pt chip button used in the top corners.
+/// Round 36pt Liquid Glass button used in the top corners.
 struct ChipIcon: View {
     let systemName: String
     var body: some View {
         Image(systemName: systemName)
-            .font(.system(size: 15, weight: .medium))
+            .font(.system(size: 15, weight: .semibold))
             .foregroundStyle(Ink.ink)
             .frame(width: 36, height: 36)
-            .frost(18)
+            .glassEffect(.regular.interactive(), in: .circle)
     }
 }
 
 struct ChipText: View {
     let text: String
     var leading: String? = nil
+    var filled = false
     var body: some View {
         HStack(spacing: 5) {
             if let leading { Image(systemName: leading).font(.system(size: 13, weight: .semibold)) }
             Text(text).font(Face.ui(15, .semibold))
         }
-        .foregroundStyle(Ink.ink)
+        .foregroundStyle(filled ? Ink.paper : Ink.ink)
         .padding(.horizontal, 14)
         .frame(height: 36)
-        .frost(18)
+        .glassEffect(filled ? .regular.tint(Ink.ink).interactive() : .regular.interactive(), in: .capsule)
+    }
+}
+
+/// A folder as a banded stack of pages, in three layers: the blank dithered pages, the newest
+/// note's title and lines written on the front page, then the band with the count in a square box.
+struct StackView: View {
+    let title: String
+    let lines: [String]
+    var count: Int? = nil
+    var band: Int = 96
+    var size: CGFloat = 160
+    var empty: String? = nil
+
+    var body: some View {
+        let u = size / 160
+        let shown = lines.isEmpty ? (empty.map { [$0] } ?? []) : Array(lines.prefix(8))
+        ZStack(alignment: .topLeading) {
+            Image("stack-pages-\(band)").interpolation(.none).resizable().frame(width: size, height: size)
+            VStack(alignment: .leading, spacing: 0) {
+                Text(title).font(Face.serif(12 * u, bold: true)).foregroundStyle(Ink.ink).lineLimit(1)
+                    .frame(height: 14 * u, alignment: .leading).padding(.bottom, 5 * u)
+                ForEach(Array(shown.enumerated()), id: \.offset) { _, l in
+                    Text(l).font(Face.ui(8 * u)).foregroundStyle(Ink.soft).lineLimit(1).frame(height: 11 * u, alignment: .leading)
+                }
+            }
+            .frame(width: 80 * u, height: 114 * u, alignment: .topLeading)
+            .clipped()
+            .offset(x: 40 * u, y: 21 * u)
+            Rectangle().fill(Ink.paper).frame(width: 112 * u, height: 24 * u).offset(x: 24 * u, y: CGFloat(band - 12) * u)
+            Image("stack-band-\(band)").interpolation(.none).resizable().frame(width: size, height: size)
+            if let count {
+                Text("\(count)").font(Face.ui(8 * u, .semibold)).monospacedDigit().foregroundStyle(Ink.ink)
+                    .padding(.horizontal, 3 * u).frame(minWidth: 12 * u).frame(height: 12 * u)
+                    .background(Ink.paper)
+                    .frame(width: 130 * u, alignment: .trailing)
+                    .offset(y: CGFloat(band - 6) * u)
+            }
+        }
+        .frame(width: size, height: size, alignment: .topLeading)
+        .accessibilityHidden(true)
+    }
+}
+
+/// The stack opening on the folder page: five frames, played once in under half a second.
+struct StackSprite: View {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    @State private var frame = 0
+    var body: some View {
+        Image("stack-open-\(frame)").interpolation(.none).resizable().frame(width: 54, height: 64)
+            .accessibilityHidden(true)
+            .task {
+                if calm { frame = 4; return }
+                try? await Task.sleep(for: .milliseconds(220))
+                for f in 1...4 {
+                    frame = f
+                    try? await Task.sleep(for: .milliseconds(112))
+                }
+            }
+    }
+}
+
+/// The small dithered square that stands for a note's folder; a tick when the note is selected.
+struct Cover: View {
+    var on = false
+    var body: some View {
+        if on {
+            Image(systemName: "checkmark").font(.system(size: 8, weight: .heavy)).foregroundStyle(Ink.ink)
+                .frame(width: 14, height: 14).background(Ink.paper, in: RoundedRectangle(cornerRadius: 4))
+        } else {
+            Canvas { ctx, _ in
+                for y in stride(from: 2.5, to: 14.0, by: 3.0) {
+                    for x in stride(from: 2.5, to: 14.0, by: 3.0) {
+                        ctx.fill(Path(ellipseIn: CGRect(x: x - 0.55, y: y - 0.55, width: 1.1, height: 1.1)), with: .color(Ink.ink))
+                    }
+                }
+            }
+            .frame(width: 14, height: 14)
+            .background(Ink.paper, in: RoundedRectangle(cornerRadius: 4))
+            .overlay(RoundedRectangle(cornerRadius: 4).stroke(Ink.ink, lineWidth: 1.2))
+        }
+    }
+}
+
+/// A slim progress track: how much of a list is done.
+struct Track: View {
+    let part: Double
+    var body: some View {
+        GeometryReader { g in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Ink.ink.opacity(0.16))
+                Capsule().fill(Ink.ink).frame(width: g.size.width * part)
+            }
+        }
+        .frame(height: 5)
     }
 }
 

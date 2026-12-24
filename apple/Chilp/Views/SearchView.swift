@@ -27,10 +27,10 @@ struct SearchView: View {
             ScrollView {
                 VStack(alignment: .leading, spacing: 10) {
                     if query.isEmpty {
-                        Text("What are you looking for?").font(Face.serif(28, bold: true)).foregroundStyle(Ink.ink)
+                        Text("What are you looking for?").font(Face.serif(28, bold: true)).foregroundStyle(Ink.text)
                         Text("Type a word you remember saying.").font(Face.ui(14)).foregroundStyle(Ink.soft)
                     } else {
-                        Text("“\(query)”").font(Face.serif(28, bold: true)).foregroundStyle(Ink.ink)
+                        Text("“\(query)”").font(Face.serif(28, bold: true)).foregroundStyle(Ink.text)
                         Text(hits.isEmpty ? "No lines found" : "\(hits.count) line\(hits.count == 1 ? "" : "s") found")
                             .font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.bottom, 8)
                     }
@@ -42,7 +42,7 @@ struct SearchView: View {
                                     Spacer()
                                     Text(h.note.updatedAt.shortWhen).font(Face.ui(12.5)).foregroundStyle(Ink.soft)
                                 }
-                                Text(h.line).font(Face.serif(18)).foregroundStyle(Ink.ink)
+                                Text(h.line).font(Face.serif(18)).foregroundStyle(Ink.text)
                                 Text(h.note.title).font(Face.ui(12.5)).foregroundStyle(Ink.soft)
                             }
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -61,7 +61,7 @@ struct SearchView: View {
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium)).foregroundStyle(Ink.soft)
                 TextField("Search anything", text: $query)
-                    .font(Face.ui(16)).foregroundStyle(Ink.ink)
+                    .font(Face.ui(16)).foregroundStyle(Ink.text)
                     .focused($focused)
                     .submitLabel(.search)
                     .autocorrectionDisabled()
@@ -72,7 +72,7 @@ struct SearchView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }.buttonStyle(Press())
+                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press()).accessibilityLabel("Back")
                 Spacer()
             }
             .padding(.horizontal, 16).padding(.top, 4)

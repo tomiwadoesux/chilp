@@ -38,6 +38,20 @@ tap_text "Inbox"; sleep 3; shot 7-folder; texts | tee shots/7-texts.txt
 tap_text "New list in this folder"; sleep 3; shot 7b-folder-with-note; texts | tee shots/7b-texts.txt
 adb shell input keyevent KEYCODE_BACK; sleep 2; shot 8-home-again
 
+# every designed screen, with the sample notes, one screenshot each
+open() { adb shell am start -W -a android.intent.action.VIEW -d "xchilp://demo/$1" com.xchilp.app >/dev/null 2>&1; sleep 5; dismiss; shot "$2"; }
+open home d1-home; texts | tee shots/d1-texts.txt
+open folders d2-all-folders; texts | tee shots/d2-texts.txt
+adb shell input swipe 540 1700 540 700 400; sleep 2; shot d2b-all-folders-scrolled
+open folder d3-folder-boxes; texts | tee shots/d3-texts.txt
+open folderList d4-folder-list
+open recent d5-recent-boxes
+open recentList d6-recent-list
+open edit d7-home-edit
+open newFolder d8-new-folder; adb shell input text "Recipes"; sleep 2; shot d8b-new-folder-typed
+adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
+open home d9-home-after
+
 # a confused person: background and return, then 300 random taps
 adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1; sleep 8; shot 9-back-from-background
 adb shell monkey -p com.xchilp.app --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 10-after-300-random-taps

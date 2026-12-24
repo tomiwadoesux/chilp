@@ -98,6 +98,92 @@ final class AppModel {
         guard !n.isEmpty, !folders.contains(where: { $0.name.lowercased() == n.lowercased() }) else { return }
         extraFolders.append(n)
         saveFolders()
+        // The band on a folder's stack sits in one of five places, picked at random once and kept.
+        bands[n] = Int.random(in: 0..<Self.bandPositions.count)
+        UserDefaults.standard.set(bands, forKey: "bands")
+    }
+
+    // MARK: folders as banded stacks
+
+    static let bandPositions = [56, 76, 96, 116, 128]
+    var bands: [String: Int] = (UserDefaults.standard.dictionary(forKey: "bands") as? [String: Int]) ?? [:]
+
+    /// Where the band sits for this folder, in points from the top of the 160pt drawing.
+    func bandOf(_ name: String) -> Int {
+        if let b = bands[name] { return Self.bandPositions[abs(b) % Self.bandPositions.count] }
+        var h: UInt32 = 0
+        for u in name.unicodeScalars { h = h &* 31 &+ u.value }
+        return Self.bandPositions[Int(h % UInt32(Self.bandPositions.count))]
+    }
+
+    /// The day a folder last changed, or nil when it is empty.
+    func lastChanged(_ folder: String) -> Date? { notesIn(folder).first?.updatedAt }
+
+    // MARK: edit mode
+
+    var editing = false
+    var selected: Set<String> = []
+    var showNewFolder = false
+
+    func toggleSelected(_ id: String) {
+        if selected.contains(id) { selected.remove(id) } else { selected.insert(id) }
+    }
+
+    func deleteSelected() {
+        notes.removeAll { selected.contains($0.id) }
+        for id in selected { history[id] = nil }
+        selected = []
+        editing = false
+        save()
+    }
+
+    // MARK: sample notes and test launches
+
+    /// Sample notes that match the design boards, for screenshots and first looks.
+    func seedDemo() {
+        func mk(_ title: String, _ folder: String, _ daysAgo: Double, _ items: [(String, Bool)], pinned: Bool = false) -> Note {
+            var n = Note(title: title, folder: folder, list: ListState(title: title, items: items.map { Item(name: $0.0, checked: $0.1) }))
+            n.updatedAt = Date.now.addingTimeInterval(-daysAgo * 86400)
+            n.pinned = pinned
+            return n
+        }
+        notes = [
+            mk("Grocery list", "Lists", 0, [("Milk", false), ("Eggs", false), ("Bananas", true), ("Bread", true), ("Coffee", false), ("Greek yogurt", false), ("Plantain", false), ("Charger", false)], pinned: true),
+            mk("Dinner for six", "Lists", 1, [("Jollof base", false), ("Two chickens", true), ("Plantain", false), ("Pepper mix", false), ("Soft drinks", false), ("Ice", false), ("Paper plates", false)]),
+            mk("Packing list", "Lists", 5, [("Charger", false), ("Passport", false), ("Two shirts", false), ("Toothbrush", false), ("Notebook", false), ("Umbrella", false)]),
+            mk("Things to return", "Lists", 8, [("The charger", false), ("The blue folder", false), ("The borrowed book", false)]),
+            mk("Showroom follow-ups", "Hungkee", 1.2, [("Call the Ibadan dealer about the March order", true), ("Send the new price list", false), ("Book the truck for Thursday", false), ("Confirm spare parts", false), ("Update the client group", false)], pinned: true),
+            mk("Price list questions", "Hungkee", 12, [("Ask about the new model", false), ("Delivery dates for January", false)]),
+            mk("Morning pages", "Journal", 3, [("Woke early", false), ("Wrote before the house was up", false), ("Quiet until seven", false)]),
+            mk("Rain on the roof", "Poems", 5.5, [("First two lines", false), ("And a rhyme still to fix", false)]),
+            mk("Things to sort", "Inbox", 8.5, [("Charger", false), ("The blue folder", false), ("The borrowed book", false), ("And the spare key", false)]),
+            mk("Jollof base", "Recipes", 12.5, [("Tomato", false), ("Pepper", false), ("Onion", false), ("Thyme", false), ("Stock", false)]),
+            mk("Doorbell", "Ideas", 24, [("A quieter doorbell for the afternoon nap", false)]),
+            mk("Schedule", "Work", 33, [("Draft the delivery schedule for the first week", false), ("Order the display stands", false)]),
+        ]
+        let order = ["Lists": 2, "Hungkee": 0, "Journal": 3, "Poems": 1, "Inbox": 4, "Recipes": 2, "Ideas": 0, "Work": 3]
+        bands = order
+        UserDefaults.standard.set(bands, forKey: "bands")
+        history = [:]
+        save()
+    }
+
+    /// Test launches: "-screen allFolders" (or folder, folderList, recent, recentList, newFolder, edit, home)
+    /// loads the sample notes and opens that screen, so each one can be photographed.
+    func applyLaunchScreen() {
+        guard let screen = UserDefaults.standard.string(forKey: "screen") else { return }
+        if !notes.contains(where: { $0.title == "Showroom follow-ups" }) { seedDemo() }
+        let d = UserDefaults.standard
+        switch screen {
+        case "allFolders": path = [.folders]
+        case "folder": d.set(true, forKey: "folderAsGrid"); path = [.folder("Lists")]
+        case "folderList": d.set(false, forKey: "folderAsGrid"); path = [.folder("Lists")]
+        case "recent": d.set(true, forKey: "recentAsGrid"); path = [.recent]
+        case "recentList": d.set(false, forKey: "recentAsGrid"); path = [.recent]
+        case "newFolder": path = []; showNewFolder = true
+        case "edit": path = []; editing = true
+        default: path = []
+        }
     }
 
     @discardableResult
@@ -166,6 +252,7 @@ final class AppModel {
             if extraFolders.isEmpty { extraFolders = ["Inbox"]; saveFolders() }
             save()
         }
+        applyLaunchScreen()
         // The language model is checked even when speech setup fails, so one
         // problem never hides the other.
         modelStatus = await intent.prepare()

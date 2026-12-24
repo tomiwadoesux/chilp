@@ -1,9 +1,11 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, UIManager, View } from 'react-native';
+import { Alert, Animated, Dimensions, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, UIManager, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, preview, shortWhen, type Mode, type Note } from '../store';
-import { BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
+import { Stack, StackSprite } from './stack';
+import { BottomBar, EditChip, NoteGrid, ViewSwitch } from './cards';
+import { BackChip, BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
 import { SECTION_ORDER, sectionFor } from '../core/sections';
 import { tokens } from '../core/fuzzy';
 import { startDeviceSetup, totalMb } from '../engine/setup';
@@ -13,7 +15,10 @@ import type { Item } from '../core/types';
 if (Platform.OS === 'android' && UIManager.setLayoutAnimationEnabledExperimental) UIManager.setLayoutAnimationEnabledExperimental(true);
 const ease = () => LayoutAnimation.configureNext(LayoutAnimation.create(280, 'easeInEaseOut', 'opacity'));
 
-const H1 = { fontFamily: fonts.serifBold, fontSize: 32, lineHeight: 38, color: colors.ink } as const;
+const H1 = { fontFamily: fonts.serifBold, fontSize: 32, lineHeight: 38, color: colors.text } as const;
+const lower = (s: string) => (/^(Today|Yesterday)$/.test(s) ? s.toLowerCase() : s);
+/** The newest note's own lines, for the front page of a folder's stack. */
+const frontPage = (n?: Note) => ({ title: n?.title ?? '', lines: n ? n.list.items.slice(0, 8).map((i) => i.name) : [] });
 const SUB = { fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft } as const;
 const gb = (mb: number) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`);
 
@@ -24,8 +29,9 @@ export function Home() {
   const push = useStore((s) => s.push);
   const folderList = useStore((s) => s.folderList);
   const folderNames = useStore((s) => s.folders);
+  const newFolder = useStore((s) => s.newFolderOpen);
+  const setNewFolder = (v: boolean) => useStore.getState().set({ newFolderOpen: v });
   const [settings, setSettings] = useState(false);
-  const [newFolder, setNewFolder] = useState(false);
 
   const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
   const pinned = newest.filter((n) => n.pinned).slice(0, 3);
@@ -52,7 +58,7 @@ export function Home() {
           )}
         </Rise>
         <Rise order={2} style={{ marginTop: 10 }}>
-          <SectionHeading icon="folder" text={`Folders (${allFolders.length})`} />
+          <SectionHeading icon="folder" text={`Folders (${allFolders.length})`} right={<SeeAll onPress={() => push({ name: 'folders' })} />} />
           <View style={{ flexDirection: 'row', justifyContent: folders.length >= 3 ? 'space-between' : 'flex-start', gap: folders.length >= 3 ? 0 : 26, paddingHorizontal: 12 }}>
             {folders.slice(0, 3).map((f) => <FolderTile key={f.name} name={f.name} count={f.count} cards={cardsFor(f.name)} size={96} onPress={() => push({ name: 'folder', folder: f.name })} />)}
           </View>
@@ -65,20 +71,11 @@ export function Home() {
       </ScrollView>
 
       <BottomFade />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
-        <TranscriptStrip />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
-          <Press onPress={() => { useStore.getState().set({ searchQuery: '' }); push({ name: 'search' }); }} scale={0.98} label="Search anything" outer={{ flex: 1 }} style={[frost, { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }]}>
-            <Icon name="search" size={18} color={colors.inkSoft} />
-            <Text style={{ fontFamily: fonts.sans, fontSize: 16, color: colors.inkSoft }}>Search anything</Text>
-          </Press>
-          <TalkButton />
-        </View>
-      </View>
+      <BottomBar />
 
       <TopBar
         left={<ChipIcon name="gear" label="Settings" onPress={() => setSettings(true)} />}
-        right={<ChipIcon name="folderPlus" label="New folder" onPress={() => setNewFolder(true)} />}
+        right={<><EditChip /><ChipIcon name="folderPlus" label="New folder" onPress={() => setNewFolder(true)} /></>}
       />
       <SettingsSheet visible={settings} onClose={() => setSettings(false)} />
       <NewFolderSheet visible={newFolder} onClose={() => setNewFolder(false)} />
@@ -126,7 +123,7 @@ export function NoteScreen({ id }: { id: string }) {
 
         {items.length === 0 && (
           <View style={{ marginTop: 40, gap: 4 }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.ink }}>Hold the button and say it.</Text>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.text }}>Hold the button and say it.</Text>
             <Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.inkSoft }}>A list, a line, a whole poem.</Text>
           </View>
         )}
@@ -139,7 +136,7 @@ export function NoteScreen({ id }: { id: string }) {
                 <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: it.checked ? colors.inkSoft : colors.ink, backgroundColor: it.checked ? colors.inkSoft : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   {it.checked && <Icon name="check" size={13} width={2.8} color={colors.paper} />}
                 </View>
-                <Text style={{ flex: 1, fontFamily: fonts.serif, fontSize: 19, color: it.checked ? colors.inkSoft : colors.ink, textDecorationLine: it.checked ? 'line-through' : 'none' }}>{it.name}</Text>
+                <Text style={{ flex: 1, fontFamily: fonts.serif, fontSize: 19, color: it.checked ? colors.inkSoft : colors.text, textDecorationLine: it.checked ? 'line-through' : 'none' }}>{it.name}</Text>
                 {!!it.qty && <Text style={SUB}>{it.qty}</Text>}
               </Pressable>
             ))}
@@ -158,7 +155,7 @@ export function NoteScreen({ id }: { id: string }) {
         </View>
       </View>
 
-      <TopBar left={<ChipText back text={note.folder} onPress={pop} />} right={<ChipIcon name="more" label="Note menu" onPress={() => setMenu(true)} />} />
+      <TopBar left={<BackChip onPress={pop} />} right={<ChipIcon name="more" label="Note menu" onPress={() => setMenu(true)} />} />
       <NoteMenu note={note} visible={menu} onClose={() => setMenu(false)} />
     </View>
   );
@@ -197,84 +194,105 @@ function NoteMenu({ note, visible, onClose }: { note: Note; visible: boolean; on
 
 // ---------- Folder, Recent, Search
 
-export function FolderScreen({ name }: { name: string }) {
-  const notes = useStore((s) => s.notes);
-  const pop = useStore((s) => s.pop);
-  const inside = useMemo(() => notes.filter((n) => n.folder === name).sort((a, b) => b.updatedAt - a.updatedAt), [notes, name]);
-  const open = useRef(new Animated.Value(0)).current;
-  useEffect(() => { Animated.spring(open, { toValue: 1, tension: 120, friction: 12, delay: 120, useNativeDriver: true }).start(); }, []);
+/** Large Newsreader title in cool black with a grey line under it, about 94pt from the top of the screen. */
+function PageTitle({ title, sub }: { title: string; sub: string }) {
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 52, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM, alignItems: 'center' }}>
-        <View style={{ alignSelf: 'stretch', flexDirection: 'row', alignItems: 'center', gap: 14, paddingHorizontal: 4, marginBottom: 18 }}>
-          <FolderGlyph cards={inside.slice(0, 3).map((n) => ({ title: n.title, snippet: preview(n) }))} count={inside.length} size={88} open={open} />
-          <View style={{ flex: 1, paddingTop: 12 }}>
-            <Text numberOfLines={1} style={[H1, { fontSize: 34, lineHeight: 40, textAlign: 'left' }]}>{name}</Text>
-            <Text style={[SUB, { marginTop: 2, textAlign: 'left' }]}>{inside.length ? `${inside.length} note${inside.length === 1 ? '' : 's'} · last changed ${shortWhen(inside[0].updatedAt).toLowerCase()}` : 'No notes yet'}</Text>
-          </View>
-        </View>
-        <View style={{ alignSelf: 'stretch' }}>
-          {inside.length ? <NoteRows notes={inside} /> : <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft, textAlign: 'center', marginTop: 16 }}>Say “new list” to add one here.</Text>}
-        </View>
-      </ScrollView>
-      <BottomFade />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
-        <TranscriptStrip />
-        <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 }}><TalkButton /></View>
-      </View>
-      <TopBar left={<ChipText back text="Home" onPress={pop} />} right={<ChipIcon name="plus" label="New list in this folder" onPress={() => { ease(); useStore.getState().addNote(name); }} />} />
+    <View style={{ paddingHorizontal: 4, paddingBottom: 20 }}>
+      <Text numberOfLines={1} style={[H1, { fontSize: 34, lineHeight: 40 }]}>{title}</Text>
+      <Text style={{ fontFamily: fonts.sans, fontSize: 15, lineHeight: 20, color: colors.inkSoft, marginTop: 2 }}>{sub}</Text>
     </View>
   );
 }
 
+/** One folder: the stack opening beside its name, then its notes as boxes or as a list. */
+export function FolderScreen({ name }: { name: string }) {
+  const notes = useStore((s) => s.notes);
+  const pop = useStore((s) => s.pop);
+  const view = useStore((s) => s.folderView);
+  const inside = useMemo(() => notes.filter((n) => n.folder === name).sort((a, b) => b.updatedAt - a.updatedAt), [notes, name]);
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, paddingBottom: 16 }}>
+          <StackSprite />
+          <View style={{ width: 1, height: 30, backgroundColor: colors.rule }} />
+          <View style={{ flex: 1 }}>
+            <Text numberOfLines={1} style={[H1, { fontSize: 30, lineHeight: 34 }]}>{name}</Text>
+            <Text style={[SUB, { marginTop: 2 }]}>{inside.length ? `${inside.length} note${inside.length === 1 ? '' : 's'} · last changed ${lower(shortWhen(inside[0].updatedAt))}` : 'No notes yet'}</Text>
+          </View>
+        </View>
+        {inside.length ? <NoteGrid notes={inside} view={view} /> : <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft, textAlign: 'center', marginTop: 16 }}>Say “new list” to add one here.</Text>}
+      </ScrollView>
+      <BottomFade />
+      <BottomBar />
+      <TopBar left={<BackChip onPress={pop} />} right={<><EditChip /><ViewSwitch view={view} onChange={(v) => { ease(); useStore.getState().set({ folderView: v }); }} /></>} />
+    </View>
+  );
+}
+
+/** Every note, newest first, as boxes two to a row or as a list. */
 export function RecentScreen() {
   const notes = useStore((s) => s.notes);
   const pop = useStore((s) => s.pop);
-  const push = useStore((s) => s.push);
-  const [grid, setGrid] = useState(true);
+  const view = useStore((s) => s.recentView);
   const all = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
-  const toggle = (g: boolean) => { void Haptics.selectionAsync(); ease(); setGrid(g); };
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 56, paddingHorizontal: 16, paddingBottom: 60 + BOTTOM }}>
-        <Text style={[H1, { fontSize: 30 }]}>Recent</Text>
-        <Text style={[SUB, { marginBottom: 14 }]}>Every note, newest first</Text>
-        {grid ? (
-          <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
-            {all.map((n) => (
-              <Press key={n.id} scale={0.97} onPress={() => push({ name: 'note', id: n.id })} outer={{ width: '48.5%' }}>
-                <View style={{ minHeight: 170, padding: 12, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.rule, gap: 5 }}>
-                  <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
-                    <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.inkSoft }}>{n.folder}</Text>
-                    <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.inkSoft }}>{shortWhen(n.updatedAt)}</Text>
-                  </View>
-                  <Text numberOfLines={1} style={{ fontFamily: fonts.serifBold, fontSize: 15, color: colors.ink }}>{n.title}</Text>
-                  <View style={{ flex: 1, gap: 2 }}>
-                    {n.list.items.slice(0, 9).map((it) => (
-                      <Text key={it.id} numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 10, color: it.checked ? colors.inkSoft : colors.ink, textDecorationLine: it.checked ? 'line-through' : 'none' }}>{it.checked ? '●' : '○'}  {it.name}</Text>
-                    ))}
-                  </View>
-                  <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.inkSoft }}>{n.list.items.length ? `${doneCount(n)} of ${n.list.items.length}` : 'Empty'}</Text>
-                </View>
-              </Press>
-            ))}
-          </View>
-        ) : <NoteRows notes={all} />}
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
+        <PageTitle title="Recent" sub="Every note, newest first" />
+        <NoteGrid notes={all} view={view} />
       </ScrollView>
-      <TopBar
-        left={<ChipText back text="Home" onPress={pop} />}
-        right={
-          <View style={[frost, { borderRadius: 14, padding: 2 }]}>
-            {([['list', false], ['grid', true]] as const).map(([icon, g]) => (
-              <Pressable key={icon} onPress={() => toggle(g)} accessibilityLabel={g ? 'Box view' : 'List view'} style={{ width: 32, height: 26, borderRadius: 10, alignItems: 'center', justifyContent: 'center', backgroundColor: grid === g ? colors.ink : 'transparent' }}>
-                <Icon name={icon} size={13} width={2.2} color={grid === g ? colors.paper : colors.ink} />
-              </Pressable>
-            ))}
-          </View>
-        }
-      />
+      <BottomFade />
+      <BottomBar />
+      <TopBar left={<BackChip onPress={pop} />} right={<><EditChip /><ViewSwitch view={view} onChange={(v) => { ease(); useStore.getState().set({ recentView: v }); }} /></>} />
     </View>
   );
+}
+
+/** Every folder as a banded stack, two to a row, with its name and the day it last changed. */
+export function FoldersScreen() {
+  const notes = useStore((s) => s.notes);
+  const folderNames = useStore((s) => s.folders);
+  const pop = useStore((s) => s.pop);
+  const push = useStore((s) => s.push);
+  const st = useStore.getState();
+  const folders = useMemo(() => st.folderList(), [notes, folderNames]);
+  const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
+  // The band is 112 of the drawing's 160 points wide and starts 24 in. Two stacks are sized
+  // so the left band starts on the left page margin and the right band ends on the right one.
+  const W = Dimensions.get('window').width;
+  const u = Math.min(1.5, (W - 40 - 36) / 224);
+  const size = 160 * u;
+  return (
+    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingBottom: 170 + BOTTOM }}>
+        <View style={{ paddingHorizontal: 16 }}><PageTitle title="Folders" sub={`${folders.length} folder${folders.length === 1 ? '' : 's'}`} /></View>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
+          {folders.map((f, i) => {
+            const front = frontPage(newest.find((n) => n.folder === f.name));
+            return (
+              <Press key={f.name} scale={0.97} label={`${f.name}, ${f.count} notes`} onPress={() => push({ name: 'folder', folder: f.name })} outer={{ width: W / 2 }} style={{ alignItems: 'center', gap: 2, width: size, marginLeft: i % 2 === 0 ? 20 - 24 * u : W / 2 - 20 - 136 * u }}>
+                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} />
+                <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 0 }}>
+                  <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 16, lineHeight: 19, color: colors.text }}>{f.name}</Text>
+                  <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>
+                </View>
+              </Press>
+            );
+          })}
+        </View>
+      </ScrollView>
+      <BottomFade />
+      <BottomBar />
+      <TopBar left={<BackChip onPress={pop} />} right={<ChipIcon name="folderPlus" label="New folder" onPress={() => st.set({ newFolderOpen: true })} />} />
+      <NewFolderSheetHost />
+    </View>
+  );
+}
+
+function NewFolderSheetHost() {
+  const open = useStore((s) => s.newFolderOpen);
+  return <NewFolderSheet visible={open} onClose={() => useStore.getState().set({ newFolderOpen: false })} />;
 }
 
 export function SearchScreen() {
@@ -301,7 +319,7 @@ export function SearchScreen() {
               <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.inkSoft }}>{h.note.folder}</Text>
               <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.inkSoft }}>{shortWhen(h.note.updatedAt)}</Text>
             </View>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.ink }}>{h.line}</Text>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 18, color: colors.text }}>{h.line}</Text>
             <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.inkSoft }}>{h.note.title}</Text>
           </Press>
         ))}
@@ -316,7 +334,7 @@ export function SearchScreen() {
           <TalkButton />
         </View>
       </View>
-      <TopBar left={<ChipText back text="Home" onPress={pop} />} />
+      <TopBar left={<BackChip onPress={pop} />} />
     </View>
   );
 }
@@ -333,7 +351,7 @@ function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () =
       <Animated.View style={{ flex: 1, backgroundColor: 'rgba(18,30,66,0.28)', opacity: v }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
       </Animated.View>
-      <Animated.View style={{ position: 'absolute', left: 10, right: 10, bottom: kb, backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, paddingBottom: BOTTOM + 16, elevation: 24, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
+      <Animated.View style={{ position: 'absolute', left: 8, right: 8, bottom: kb, backgroundColor: '#FBFAF6', borderTopLeftRadius: 38, borderTopRightRadius: 38, paddingHorizontal: 20, paddingTop: 10, paddingBottom: BOTTOM + 16, elevation: 24, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
         <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(25,56,130,0.2)', marginBottom: 12 }} />
         {children}
       </Animated.View>
@@ -343,18 +361,25 @@ function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () =
 
 function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
-  const open = useRef(new Animated.Value(0)).current;
-  useEffect(() => { if (visible) { setName(''); open.setValue(0); Animated.spring(open, { toValue: 1, tension: 120, friction: 11, delay: 150, useNativeDriver: true }).start(); } }, [visible]);
+  useEffect(() => { if (visible) setName(''); }, [visible]);
   const create = () => { if (!name.trim()) return; ease(); useStore.getState().addFolder(name); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onClose(); };
+  const shown = name.trim() || 'Recipes';
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <Text style={[H1, { fontSize: 26 }]}>New folder</Text>
-      <View style={{ alignItems: 'center', marginTop: 6 }}><FolderGlyph cards={[]} count={0} size={116} open={open} /></View>
-      <Text style={[SUB, { marginTop: 10, marginLeft: 4, marginBottom: 6 }]}>Name</Text>
-      <TextInput value={name} onChangeText={setName} placeholder="Recipes" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} style={[frost, { height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.ink }]} />
-      <Text style={[SUB, { marginTop: 8, marginLeft: 4 }]}>Or hold the talk button and say “new folder, Recipes”.</Text>
-      <View style={{ flexDirection: 'row', gap: 10, marginTop: 16 }}>
-        <View style={{ flex: 1 }}><Press onPress={onClose} scale={0.97} style={[frost, { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }]}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>
+      <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>New folder</Text>
+      <Text style={[SUB, { marginTop: 6, lineHeight: 18 }]}>The name goes on the front page as you type.</Text>
+      {/* The typed name is written on the front page of the stack as it is typed. */}
+      <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 4, opacity: name.trim() ? 1 : 0.55 }}>
+        <Stack title={shown} lines={[]} empty="No notes yet" band={96} size={160} />
+      </View>
+      <Text style={[SUB, { marginLeft: 4, marginBottom: 6 }]}>Name</Text>
+      <TextInput value={name} onChangeText={setName} placeholder="Recipes" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginLeft: 4 }}>
+        <Icon name="mic" size={16} width={1.8} color={colors.inkSoft} />
+        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or hold the talk button and say “new folder, {shown}”.</Text>
+      </View>
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+        <View style={{ flex: 1 }}><Press onPress={onClose} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>
         <View style={{ flex: 1 }}><Press onPress={create} scale={0.97} disabled={!name.trim()} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.paper }}>Create</Text></Press></View>
       </View>
     </Sheet>
@@ -380,7 +405,7 @@ function SettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => 
     <Pressable onPress={() => choose(m)} android_ripple={{ color: 'rgba(25,56,130,0.08)' }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, paddingHorizontal: 16, paddingVertical: 12, minHeight: 60, borderBottomWidth: m === 'cloud' ? 1 : 0, borderColor: 'rgba(25,56,130,0.08)' }}>
       <Icon name={icon} size={20} width={1.8} />
       <View style={{ flex: 1 }}>
-        <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.ink }}>{title}</Text>
+        <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.text }}>{title}</Text>
         <Text style={{ fontFamily: fonts.sans, fontSize: 12.5, color: colors.inkSoft, marginTop: 1 }}>{line}</Text>
       </View>
       <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', backgroundColor: mode === m ? colors.ink : 'transparent' }}>
@@ -401,7 +426,7 @@ function SettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => 
       <View style={{ height: 16 }} />
       <SectionHeading icon="folder" text="Your notes" />
       <View style={[frost, { borderRadius: 18, overflow: 'hidden' }]}>
-        <Pressable onPress={exportAll} android_ripple={{ color: 'rgba(25,56,130,0.08)' }} style={{ minHeight: 50, paddingHorizontal: 16, justifyContent: 'center', borderBottomWidth: 1, borderColor: 'rgba(25,56,130,0.08)' }}><Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.ink }}>Export all notes</Text></Pressable>
+        <Pressable onPress={exportAll} android_ripple={{ color: 'rgba(25,56,130,0.08)' }} style={{ minHeight: 50, paddingHorizontal: 16, justifyContent: 'center', borderBottomWidth: 1, borderColor: 'rgba(25,56,130,0.08)' }}><Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.text }}>Export all notes</Text></Pressable>
         <Pressable onPress={() => Alert.alert('Delete every note?', 'This removes all notes from this phone and cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete all', style: 'destructive', onPress: () => { st.deleteAll(); onClose(); } }])} android_ripple={{ color: 'rgba(217,72,43,0.1)' }} style={{ minHeight: 50, paddingHorizontal: 16, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.live }}>Delete all notes</Text></Pressable>
       </View>
     </Sheet>

@@ -72,7 +72,12 @@ jobs:
           xcrun simctl terminate "$DEV" com.xchilp.app || true
           xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES
           sleep 20; xcrun simctl io "$DEV" screenshot shots/2-home.png
-          sleep 25; xcrun simctl io "$DEV" screenshot shots/3-home-after-45s.png
+          # Every designed screen with the sample notes: one launch and one screenshot each.
+          for S in home allFolders folder folderList recent recentList edit newFolder; do
+            xcrun simctl terminate "$DEV" com.xchilp.app || true
+            xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES -screen "$S"
+            sleep 9; xcrun simctl io "$DEV" screenshot "shots/d-$S.png"
+          done
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "Chilp"' --style compact 2>/dev/null | tail -40 > shots/app-log.txt || true
           xcrun simctl spawn "$DEV" launchctl list | grep -i chilp && echo "still running" > shots/alive.txt || echo "NOT RUNNING (crashed?)" > shots/alive.txt
           cat shots/alive.txt

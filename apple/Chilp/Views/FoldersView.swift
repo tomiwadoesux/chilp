@@ -4,6 +4,7 @@ import ChilpCore
 enum Route: Hashable {
     case note(String)
     case folder(String)
+    case folders
     case recent
     case search
 }
@@ -12,7 +13,6 @@ enum Route: Hashable {
 struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var showSettings = false
-    @State private var showNewFolder = false
     @Namespace private var zoom
 
     var body: some View {
@@ -43,6 +43,7 @@ struct HomeView: View {
                         HStack {
                             SectionHeading(icon: "folder", text: "Folders (\(model.folders.count))")
                             Spacer()
+                            NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
                         }
                         .padding(.leading, 4).padding(.top, 10).frame(minHeight: 36)
                         FolderGrid(folders: Array(model.folders.prefix(5)), zoom: zoom).riseIn(2)
@@ -54,34 +55,32 @@ struct HomeView: View {
                 .scrollIndicators(.hidden)
 
                 BottomFade().frame(height: 158).ignoresSafeArea(edges: .bottom)
-                VStack(spacing: 10) {
-                    TranscriptStrip(noteId: "").padding(.horizontal, 16)
-                    HomeBar()
-                }
+                BottomBar()
             }
             .overlay(alignment: .top) {
-                HStack(spacing: 8) {
+                TopBar {
                     Button { showSettings = true } label: { ChipIcon(systemName: "gearshape") }
                         .buttonStyle(Press())
                         .accessibilityLabel("Settings")
-                    Spacer()
-                    Button { showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
+                } trailing: {
+                    EditChip()
+                    Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
                         .buttonStyle(Press())
                         .accessibilityLabel("New folder")
                 }
-                .padding(.horizontal, 16).padding(.top, 4)
             }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { r in
                 switch r {
                 case .note(let id): NoteView(noteId: id)
                 case .folder(let name): FolderView(name: name).navigationTransition(.zoom(sourceID: name, in: zoom))
+                case .folders: AllFoldersView()
                 case .recent: RecentView()
                 case .search: SearchView()
                 }
             }
             .sheet(isPresented: $showSettings) { SettingsSheet() }
-            .sheet(isPresented: $showNewFolder) { NewFolderSheet() }
+            .sheet(isPresented: $model.showNewFolder) { NewFolderSheet() }
         }
         .tint(Ink.ink)
     }
@@ -99,23 +98,29 @@ struct SeeAll: View {
 }
 
 /// A frosted card of slim note rows: title, one-line preview, day, chevron.
+/// In edit mode a tap selects the row, and a selected row inverts.
 struct NoteRows: View {
+    @Environment(AppModel.self) private var model
     let notes: [Note]
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(notes.enumerated()), id: \.element.id) { i, n in
-                NavigationLink(value: Route.note(n.id)) {
+                let on = model.editing && model.selected.contains(n.id)
+                Button {
+                    if model.editing { model.toggleSelected(n.id) } else { model.path.append(.note(n.id)) }
+                } label: {
                     HStack(spacing: 10) {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(n.title).font(Face.ui(15, .semibold)).foregroundStyle(Ink.ink).lineLimit(1)
-                            Text(n.preview).font(Face.ui(13)).foregroundStyle(Ink.soft).lineLimit(1)
+                            Text(n.title).font(Face.ui(15, .semibold)).foregroundStyle(on ? Ink.paper : Ink.text).lineLimit(1)
+                            Text(n.preview).font(Face.ui(13)).foregroundStyle(on ? Ink.paper.opacity(0.75) : Ink.soft).lineLimit(1)
                         }
                         Spacer(minLength: 8)
-                        Text(n.updatedAt.shortWhen).font(Face.ui(13)).foregroundStyle(Ink.soft)
-                        Image(systemName: "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(Ink.chevron)
+                        Text(n.updatedAt.shortWhen).font(Face.ui(13)).foregroundStyle(on ? Ink.paper.opacity(0.75) : Ink.soft)
+                        Image(systemName: on ? "checkmark" : "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(on ? Ink.paper : Ink.chevron)
                     }
                     .padding(.horizontal, 16).padding(.vertical, 5)
                     .frame(minHeight: 46)
+                    .background(on ? Ink.ink : Color.clear)
                     .contentShape(Rectangle())
                 }
                 .buttonStyle(RowPress())
@@ -126,6 +131,7 @@ struct NoteRows: View {
         }
         .frost(20)
         .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .sensoryFeedback(.selection, trigger: model.selected)
     }
 }
 
@@ -175,7 +181,7 @@ struct FolderTile: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         VStack(spacing: 6) {
             FolderGlyph(cards: cards, count: count, size: size, open: configuration.isPressed)
-            Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.ink).lineLimit(1)
+            Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
         }
         .scaleEffect(configuration.isPressed ? 0.97 : 1)
         .animation(.spring(duration: 0.3, bounce: 0.3), value: configuration.isPressed)
@@ -183,44 +189,148 @@ struct FolderTile: ButtonStyle {
     }
 }
 
-/// Search field and talk button. The talk button is the larger of the two.
-/// Hold it anywhere on Home: "open lists", "new folder recipes", or just start a list.
-struct HomeBar: View {
+/// The two top corners of every screen, in Liquid Glass.
+struct TopBar<L: View, T: View>: View {
+    @ViewBuilder var leading: L
+    @ViewBuilder var trailing: T
+    var body: some View {
+        GlassEffectContainer(spacing: 8) {
+            HStack(alignment: .top, spacing: 8) {
+                leading
+                Spacer()
+                trailing
+            }
+        }
+        .padding(.horizontal, 16).padding(.top, 4)
+    }
+}
+
+/// Back is a round glass button with only the arrow.
+struct BackChip: View {
+    @Environment(\.dismiss) private var dismiss
+    var body: some View {
+        Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }
+            .buttonStyle(Press())
+            .accessibilityLabel("Back")
+    }
+}
+
+/// Edit, or Done while editing.
+struct EditChip: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        Button {
+            withAnimation(.house) { model.editing.toggle(); model.selected = [] }
+        } label: { ChipText(text: model.editing ? "Done" : "Edit", filled: model.editing) }
+            .buttonStyle(Press())
+            .sensoryFeedback(.selection, trigger: model.editing)
+    }
+}
+
+/// The upright switch between list view and box view.
+struct ViewSwitch: View {
+    @Binding var grid: Bool
+    var body: some View {
+        VStack(spacing: 2) {
+            seg("list.bullet", on: !grid, label: "List view") { grid = false }
+            seg("square.grid.2x2", on: grid, label: "Box view") { grid = true }
+        }
+        .padding(.vertical, 4)
+        .frame(width: 36)
+        .glassEffect(.regular.interactive(), in: .capsule)
+        .sensoryFeedback(.selection, trigger: grid)
+    }
+
+    func seg(_ icon: String, on: Bool, label: String, _ action: @escaping () -> Void) -> some View {
+        Button { withAnimation(.house) { action() } } label: {
+            Image(systemName: icon).font(.system(size: 12, weight: .semibold))
+                .foregroundStyle(on ? Ink.paper : Ink.ink)
+                .frame(width: 28, height: 28)
+                .background(on ? Ink.ink : Color.clear, in: Circle())
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel(label)
+        .accessibilityAddTraits(on ? .isSelected : [])
+    }
+}
+
+/// Large Newsreader title in cool black with a grey line under it.
+struct PageTitle: View {
+    let title: String
+    let sub: String
+    var body: some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(title).font(Face.serif(34, bold: true)).foregroundStyle(Ink.text).lineLimit(1)
+            Text(sub).font(Face.ui(15)).foregroundStyle(Ink.soft)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 4).padding(.bottom, 20)
+    }
+}
+
+/// Search field and talk button in Liquid Glass, the same on every list screen.
+/// Hold the button anywhere: "open lists", "new folder recipes", or just start a list.
+/// In edit mode the bar becomes the delete bar.
+struct BottomBar: View {
     @Environment(AppModel.self) private var model
     @State private var pressing = false
 
     var listening: Bool { model.phase == .listening }
 
     var body: some View {
-        HStack(spacing: 10) {
-            Button { model.searchQuery = ""; model.path.append(.search) } label: {
-                HStack(spacing: 10) {
-                    Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
-                    Text("Search anything").font(Face.ui(16))
-                    Spacer()
+        if model.editing {
+            VStack(spacing: 8) {
+                Text(model.selected.isEmpty ? "Tap notes to select them" : "\(model.selected.count) note\(model.selected.count == 1 ? "" : "s") selected")
+                    .font(Face.ui(13)).foregroundStyle(Ink.soft)
+                Button { withAnimation(.house) { model.deleteSelected() } } label: {
+                    Text("Delete").font(Face.ui(16, .semibold)).foregroundStyle(Ink.live)
+                        .frame(maxWidth: .infinity).frame(height: 52)
+                        .glassEffect(.regular.interactive(), in: .capsule)
                 }
-                .foregroundStyle(Ink.soft)
-                .padding(.horizontal, 16).frame(height: 44)
-                .frost(22)
+                .buttonStyle(Press(scale: 0.98))
+                .disabled(model.selected.isEmpty)
+                .opacity(model.selected.isEmpty ? 0.5 : 1)
             }
-            .buttonStyle(Press(scale: 0.98))
+            .padding(.horizontal, 16).padding(.bottom, 10)
+        } else {
+            VStack(spacing: 10) {
+                TranscriptStrip(noteId: "").padding(.horizontal, 16)
+                bar
+            }
+        }
+    }
 
-            Image(systemName: listening ? "waveform" : "mic.fill").font(.system(size: 21, weight: .medium))
-                .foregroundStyle(Ink.paper)
-                .frame(width: 56, height: 56)
-                .background(listening ? Ink.live : Ink.ink.opacity(0.94), in: Circle())
-                .contentTransition(.symbolEffect(.replace))
-                .scaleEffect(pressing ? 1.14 : 1)
-                .shadow(color: (listening ? Ink.live : Ink.ink).opacity(pressing ? 0.35 : 0.18), radius: pressing ? 16 : 8, y: 4)
-                .animation(.spring(duration: 0.3, bounce: 0.35), value: pressing)
-                .animation(.spring(duration: 0.3), value: listening)
-                .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
-                .opacity(model.phase == .idle || listening ? 1 : 0.55)
-                .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
-                    pressing = down
-                    if down { model.pressDown() } else { model.pressUp() }
-                })
-                .accessibilityLabel("Hold to talk")
+    var bar: some View {
+        GlassEffectContainer(spacing: 10) {
+            HStack(spacing: 10) {
+                Button { model.searchQuery = ""; model.path.append(.search) } label: {
+                    HStack(spacing: 10) {
+                        Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
+                        Text("Search anything").font(Face.ui(16))
+                        Spacer()
+                    }
+                    .foregroundStyle(Ink.soft)
+                    .padding(.horizontal, 16).frame(height: 44)
+                    .glassEffect(.regular.interactive(), in: .capsule)
+                }
+                .buttonStyle(Press(scale: 0.98))
+
+                Image(systemName: listening ? "waveform" : "mic.fill").font(.system(size: 21, weight: .medium))
+                    .foregroundStyle(Ink.paper)
+                    .frame(width: 56, height: 56)
+                    .glassEffect(.regular.tint(listening ? Ink.live : Ink.ink).interactive(), in: .circle)
+                    .contentTransition(.symbolEffect(.replace))
+                    .scaleEffect(pressing ? 1.14 : 1)
+                    .animation(.spring(duration: 0.3, bounce: 0.35), value: pressing)
+                    .animation(.spring(duration: 0.3), value: listening)
+                    .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
+                    .opacity(model.phase == .idle || listening ? 1 : 0.55)
+                    .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
+                        pressing = down
+                        if down { model.pressDown() } else { model.pressUp() }
+                    })
+                    .accessibilityLabel("Hold to talk")
+            }
         }
         .padding(.horizontal, 16).padding(.bottom, 10)
         .sensoryFeedback(.success, trigger: model.tick)
@@ -228,141 +338,276 @@ struct HomeBar: View {
     }
 }
 
-/// One folder: its drawn cover, then every note inside, newest first.
-struct FolderView: View {
+/// The frame every list screen shares: paper, scrolling content, the fade, the bottom bar, the top corners.
+struct ListScreen<Content: View, T: View>: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
-    let name: String
-    @State private var opened = false
+    var top: CGFloat = 64
+    @ViewBuilder var content: Content
+    @ViewBuilder var trailing: T
 
     var body: some View {
-        let notes = model.notesIn(name)
         ZStack(alignment: .bottom) {
             Ink.paper.ignoresSafeArea()
             ScrollView {
-                VStack(spacing: 0) {
-                    HStack(alignment: .center, spacing: 14) {
-                        FolderGlyph(cards: notes.prefix(3).map { (title: $0.title, snippet: $0.preview) }, count: notes.count, size: 88, open: opened)
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(name).font(Face.serif(34, bold: true)).foregroundStyle(Ink.ink).lineLimit(1).minimumScaleFactor(0.7)
-                            Text(notes.isEmpty ? "No notes yet" : "\(notes.count) note\(notes.count == 1 ? "" : "s") · last changed \(notes[0].updatedAt.shortWhen.lowercased())")
-                                .font(Face.ui(13)).foregroundStyle(Ink.soft)
-                        }
-                        .padding(.top, 12)
-                        Spacer(minLength: 0)
-                    }
-                    .padding(.horizontal, 4).padding(.top, 56).padding(.bottom, 18)
-                    if notes.isEmpty {
-                        Text("Tap the plus to start a list here.").font(Face.ui(14)).foregroundStyle(Ink.soft).padding(.top, 20)
-                    } else {
-                        NoteRows(notes: notes)
-                    }
-                }
-                .padding(.horizontal, 16).padding(.bottom, 60)
+                content
+                    .padding(.top, top).padding(.bottom, 150)
             }
             .scrollIndicators(.hidden)
+            BottomFade().frame(height: 158).ignoresSafeArea(edges: .bottom).allowsHitTesting(false)
+            BottomBar()
         }
         .overlay(alignment: .top) {
-            HStack {
-                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }.buttonStyle(Press())
-                Spacer()
-                Button {
-                    withAnimation(.house) { _ = model.addNote(in: name) }
-                } label: { ChipIcon(systemName: "plus") }
-                    .buttonStyle(Press())
-                    .accessibilityLabel("New list in this folder")
-            }
-            .padding(.horizontal, 16).padding(.top, 4)
+            TopBar { BackChip() } trailing: { trailing }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { opened = true }
+        .onDisappear { model.editing = false; model.selected = [] }
     }
 }
 
-/// Every note, newest first, as a list or as small boxes two to a row.
+/// One folder: the stack opening beside its name, then its notes as boxes or as a list.
+struct FolderView: View {
+    @Environment(AppModel.self) private var model
+    let name: String
+    @AppStorage("folderAsGrid") private var grid = true
+
+    var body: some View {
+        let notes = model.notesIn(name)
+        ListScreen(top: 50) {
+            VStack(spacing: 0) {
+                HStack(alignment: .center, spacing: 10) {
+                    StackSprite()
+                    Rectangle().fill(Ink.rule).frame(width: 1, height: 30)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(name).font(Face.serif(30, bold: true)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(notes.isEmpty ? "No notes yet" : "\(notes.count) note\(notes.count == 1 ? "" : "s") · last changed \(lower(notes[0].updatedAt.shortWhen))")
+                            .font(Face.ui(13)).foregroundStyle(Ink.soft)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 4).padding(.bottom, 16)
+                if notes.isEmpty {
+                    Text("Say “new list” to add one here.").font(Face.ui(14)).foregroundStyle(Ink.soft).padding(.top, 16)
+                } else {
+                    NoteGrid(notes: notes, grid: grid)
+                }
+            }
+            .padding(.horizontal, 16)
+        } trailing: {
+            EditChip()
+            ViewSwitch(grid: $grid)
+        }
+    }
+
+    func lower(_ s: String) -> String { s == "Today" || s == "Yesterday" ? s.lowercased() : s }
+}
+
+/// Every note, newest first, as boxes two to a row or as a list.
 struct RecentView: View {
     @Environment(AppModel.self) private var model
-    @Environment(\.dismiss) private var dismiss
     @AppStorage("recentAsGrid") private var grid = true
 
-    var all: [Note] { model.notes.sorted { $0.updatedAt > $1.updatedAt } }
-
     var body: some View {
-        ZStack {
-            Ink.paper.ignoresSafeArea()
-            ScrollView {
-                VStack(alignment: .leading, spacing: 0) {
-                    Text("Recent").font(Face.serif(30, bold: true)).foregroundStyle(Ink.ink)
-                    Text("Every note, newest first").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.bottom, 14)
-                    if grid {
-                        LazyVGrid(columns: [GridItem(.flexible(), spacing: 10), GridItem(.flexible())], spacing: 10) {
-                            ForEach(all) { n in
-                                NavigationLink(value: Route.note(n.id)) { NoteBox(note: n) }.buttonStyle(Press(scale: 0.97))
-                            }
-                        }
-                    } else {
-                        NoteRows(notes: all)
-                    }
-                }
-                .padding(.horizontal, 16).padding(.top, 56).padding(.bottom, 60)
+        ListScreen {
+            VStack(spacing: 0) {
+                PageTitle(title: "Recent", sub: "Every note, newest first")
+                NoteGrid(notes: model.notes.sorted { $0.updatedAt > $1.updatedAt }, grid: grid)
             }
-            .scrollIndicators(.hidden)
+            .padding(.horizontal, 16)
+        } trailing: {
+            EditChip()
+            ViewSwitch(grid: $grid)
         }
-        .overlay(alignment: .top) {
-            HStack {
-                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }.buttonStyle(Press())
-                Spacer()
-                VStack(spacing: 0) {
-                    viewToggle("list.bullet", on: !grid) { withAnimation(.house) { grid = false } }
-                    viewToggle("square.grid.2x2", on: grid) { withAnimation(.house) { grid = true } }
-                }
-                .frost(14)
-            }
-            .padding(.horizontal, 16).padding(.top, 4)
-        }
-        .toolbar(.hidden, for: .navigationBar)
-        .sensoryFeedback(.selection, trigger: grid)
-    }
-
-    func viewToggle(_ icon: String, on: Bool, _ action: @escaping () -> Void) -> some View {
-        Button(action: action) {
-            Image(systemName: icon).font(.system(size: 12, weight: .semibold))
-                .foregroundStyle(on ? Ink.paper : Ink.ink)
-                .frame(width: 30, height: 24)
-                .background(on ? Ink.ink : Color.clear, in: RoundedRectangle(cornerRadius: 10))
-                .padding(2)
-        }
-        .buttonStyle(.plain)
     }
 }
 
-/// A small box that shows almost the whole note in purposely tiny text.
-struct NoteBox: View {
+/// Every folder as a banded stack, two to a row, with its name and the day it last changed.
+struct AllFoldersView: View {
+    @Environment(AppModel.self) private var model
+
+    var body: some View {
+        let folders = model.folders
+        ListScreen {
+            VStack(spacing: 0) {
+                PageTitle(title: "Folders", sub: "\(folders.count) folder\(folders.count == 1 ? "" : "s")").padding(.horizontal, 16)
+                GeometryReader { g in
+                    // The band is 112 of the drawing's 160 points wide and starts 24 in. Two stacks are sized
+                    // so the left band starts on the left page margin and the right band ends on the right one.
+                    let w = g.size.width
+                    let u = min(1.5, (w - 40 - 36) / 224)
+                    let size = 160 * u
+                    let rowH = size + 40 + 18
+                    ZStack(alignment: .topLeading) {
+                        ForEach(Array(folders.enumerated()), id: \.offset) { i, f in
+                            NavigationLink(value: Route.folder(f.name)) { tile(f.name, f.count, size) }
+                                .buttonStyle(Press(scale: 0.97))
+                                .offset(x: i % 2 == 0 ? 20 - 24 * u : w - 20 - 136 * u, y: CGFloat(i / 2) * rowH)
+                        }
+                    }
+                }
+                .frame(height: gridHeight(folders.count))
+            }
+        } trailing: {
+            Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
+                .buttonStyle(Press())
+                .accessibilityLabel("New folder")
+        }
+    }
+
+    func gridHeight(_ n: Int) -> CGFloat {
+        let w = UIScreen.main.bounds.width
+        let u = min(1.5, (w - 40 - 36) / 224)
+        return CGFloat((n + 1) / 2) * (160 * u + 58)
+    }
+
+    func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
+        let front = model.notesIn(name).first
+        return VStack(spacing: 2) {
+            StackView(title: front?.title ?? "", lines: front?.list.items.prefix(8).map { $0.name } ?? [], count: count, band: model.bandOf(name), size: size)
+            VStack(spacing: 1) {
+                Text(name).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
+                Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)
+            }
+            .padding(.top, 2)
+        }
+        .frame(width: size)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(name), \(count) notes")
+    }
+}
+
+/// Notes as boxes two to a row, or as slim cards one to a row.
+struct NoteGrid: View {
+    let notes: [Note]
+    let grid: Bool
+    var body: some View {
+        if grid {
+            LazyVGrid(columns: [GridItem(.flexible(), spacing: 12), GridItem(.flexible())], spacing: 12) {
+                ForEach(notes) { NoteCard(note: $0) }
+            }
+        } else {
+            VStack(spacing: 8) { ForEach(notes) { NoteRowCard(note: $0) } }
+        }
+    }
+}
+
+/// Opens the note, or selects it in edit mode.
+private struct NoteTap<Label: View>: View {
+    @Environment(AppModel.self) private var model
+    let id: String
+    var scale: CGFloat = 0.97
+    @ViewBuilder var label: Label
+    var body: some View {
+        Button {
+            if model.editing { model.toggleSelected(id) } else { model.path.append(.note(id)) }
+        } label: { label }
+            .buttonStyle(Press(scale: scale))
+    }
+}
+
+private struct Tick: View {
+    let done: Bool
+    let size: CGFloat
+    var on = false
+    var body: some View {
+        Image(systemName: done ? "checkmark.circle.fill" : "circle").font(.system(size: size, weight: .regular))
+            .foregroundStyle(on ? Ink.paper : Ink.ink)
+    }
+}
+
+/// Box view: purposely tiny text, so the box shows almost the whole note.
+struct NoteCard: View {
+    @Environment(AppModel.self) private var model
     let note: Note
     var body: some View {
-        VStack(alignment: .leading, spacing: 5) {
-            HStack {
-                Text(note.folder).font(Face.ui(10.5)).foregroundStyle(Ink.soft)
-                Spacer()
-                Text(note.updatedAt.shortWhen).font(Face.ui(10.5)).foregroundStyle(Ink.soft)
-            }
-            Text(note.title).font(Face.serif(15, bold: true)).foregroundStyle(Ink.ink).lineLimit(1)
-            VStack(alignment: .leading, spacing: 2) {
-                ForEach(note.list.items.prefix(9)) { it in
-                    HStack(spacing: 5) {
-                        Image(systemName: it.checked ? "checkmark.circle.fill" : "circle").font(.system(size: 8))
-                        Text(it.name).font(Face.ui(10)).strikethrough(it.checked).lineLimit(1)
+        let on = model.editing && model.selected.contains(note.id)
+        let soft = on ? Ink.paper.opacity(0.75) : Ink.soft
+        let total = note.list.items.count
+        NoteTap(id: note.id) {
+            VStack(alignment: .leading, spacing: 0) {
+                HStack(spacing: 7) {
+                    Cover(on: on)
+                    Text(note.folder).font(Face.ui(12, .medium)).lineLimit(1)
+                    Spacer(minLength: 4)
+                    Text(note.updatedAt.shortWhen).font(Face.ui(12))
+                }
+                .foregroundStyle(soft)
+                .frame(height: 16).padding(.bottom, 12)
+                Text(note.title).font(Face.serif(18, bold: true)).foregroundStyle(on ? Ink.paper : Ink.text)
+                    .lineLimit(2).multilineTextAlignment(.leading).padding(.bottom, 8)
+                VStack(alignment: .leading, spacing: 0) {
+                    ForEach(note.list.items.prefix(10)) { it in
+                        HStack(spacing: 6) {
+                            Tick(done: it.checked, size: 9, on: on)
+                            Text(it.name).font(Face.serif(10)).strikethrough(it.checked).lineLimit(1)
+                                .foregroundStyle(it.checked ? soft : (on ? Ink.paper : Ink.note))
+                        }
+                        .frame(height: 15)
                     }
-                    .foregroundStyle(it.checked ? Ink.soft : Ink.ink)
+                    if total == 0 { Text("Empty").font(Face.serif(10)).foregroundStyle(soft) }
+                }
+                .frame(maxHeight: .infinity, alignment: .top)
+                .clipped()
+                if total > 0 {
+                    HStack(spacing: 10) {
+                        Track(part: Double(note.done) / Double(total))
+                        Text("\(note.done) of \(total)").font(Face.ui(11)).monospacedDigit().foregroundStyle(soft)
+                    }
+                    .frame(height: 14).padding(.top, 12)
                 }
             }
-            Spacer(minLength: 0)
-            Text(note.list.items.isEmpty ? "Empty" : "\(note.done) of \(note.list.items.count)")
-                .font(Face.ui(10.5)).foregroundStyle(Ink.soft)
+            .padding(.horizontal, 16).padding(.top, 16).padding(.bottom, 14)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .frame(height: 248)
+            .background(on ? Ink.ink : Ink.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(on ? Ink.ink : Ink.cardRule, lineWidth: 1))
+            .shadow(color: Ink.ink.opacity(0.06), radius: 12, y: 8)
         }
-        .padding(12)
-        .frame(maxWidth: .infinity, minHeight: 170, alignment: .topLeading)
-        .background(Ink.card, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(Ink.rule, lineWidth: 1))
+    }
+}
+
+/// List view: title and where the note lives on the first line, its first items on the second.
+struct NoteRowCard: View {
+    @Environment(AppModel.self) private var model
+    let note: Note
+    var body: some View {
+        let on = model.editing && model.selected.contains(note.id)
+        let soft = on ? Ink.paper.opacity(0.75) : Ink.soft
+        let fg = on ? Ink.paper : Ink.text
+        let total = note.list.items.count
+        NoteTap(id: note.id, scale: 0.98) {
+            VStack(alignment: .leading, spacing: 3) {
+                HStack(spacing: 8) {
+                    Cover(on: on)
+                    Text(note.title).font(Face.serif(16, bold: true)).foregroundStyle(fg).lineLimit(1)
+                    Spacer(minLength: 6)
+                    Text("\(note.folder) · \(note.updatedAt.shortWhen)").font(Face.ui(12)).foregroundStyle(soft).lineLimit(1).layoutPriority(1)
+                }
+                .frame(height: 22)
+                HStack(spacing: 10) {
+                    HStack(spacing: 12) {
+                        ForEach(note.list.items.prefix(4)) { it in
+                            HStack(spacing: 6) {
+                                Tick(done: it.checked, size: 11, on: on)
+                                Text(it.name).font(Face.serif(14)).strikethrough(it.checked).lineLimit(1).fixedSize()
+                                    .foregroundStyle(it.checked ? soft : fg)
+                            }
+                        }
+                        if total == 0 { Text("Empty").font(Face.serif(14)).foregroundStyle(soft) }
+                    }
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .clipped()
+                    if total > 0 {
+                        Track(part: Double(note.done) / Double(total)).frame(width: 28)
+                        Text("\(note.done) of \(total)").font(Face.ui(11)).monospacedDigit().foregroundStyle(soft)
+                    }
+                }
+                .frame(height: 20).padding(.leading, 22)
+            }
+            .padding(.horizontal, 14).padding(.vertical, 11)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(on ? Ink.ink : Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Ink.ink : Ink.cardRule, lineWidth: 1))
+            .shadow(color: Ink.ink.opacity(0.05), radius: 8, y: 6)
+        }
     }
 }

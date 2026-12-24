@@ -123,11 +123,16 @@ export function ChipText({ text, onPress, back }: { text: string; onPress?: () =
   );
 }
 
+/** Back is a round button with only the arrow. */
+export function BackChip({ onPress }: { onPress?: () => void }) {
+  return <ChipIcon name="chevL" label="Back" onPress={onPress} />;
+}
+
 export function TopBar({ left, right }: { left?: React.ReactNode; right?: React.ReactNode }) {
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', top: TOP, left: 16, right: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', top: TOP, left: 16, right: 16, flexDirection: 'row', alignItems: 'flex-start', justifyContent: 'space-between' }}>
       <View style={{ flexDirection: 'row', gap: 8 }}>{left}</View>
-      <View style={{ flexDirection: 'row', gap: 8 }}>{right}</View>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-start', gap: 8 }}>{right}</View>
     </View>
   );
 }
@@ -156,23 +161,25 @@ export function SeeAll({ onPress }: { onPress: () => void }) {
 /** A frosted card of slim note rows: title, one-line preview, day, chevron. */
 export function NoteRows({ notes }: { notes: Note[] }) {
   const push = useStore((s) => s.push);
+  const editing = useStore((s) => s.editing);
+  const selected = useStore((s) => s.selected);
   return (
     <View style={[frost, { borderRadius: 20, overflow: 'hidden' }]}>
-      {notes.map((n, i) => (
+      {notes.map((n, i) => { const on = editing && selected.includes(n.id); return (
         <Pressable
           key={n.id}
-          onPress={() => push({ name: 'note', id: n.id })}
+          onPress={() => { if (editing) { void Haptics.selectionAsync(); useStore.getState().toggleSelected(n.id); } else push({ name: 'note', id: n.id }); }}
           android_ripple={{ color: 'rgba(25,56,130,0.08)' }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 5, minHeight: 48, borderBottomWidth: i < notes.length - 1 ? 1 : 0, borderColor: 'rgba(25,56,130,0.08)' }}
+          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 5, minHeight: 48, borderBottomWidth: i < notes.length - 1 ? 1 : 0, borderColor: 'rgba(25,56,130,0.08)', backgroundColor: on ? colors.ink : 'transparent' }}
         >
           <View style={{ flex: 1, gap: 2 }}>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.ink }}>{n.title}</Text>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>{preview(n)}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, color: on ? colors.paper : colors.text }}>{n.title}</Text>
+            <Text numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 13, color: on ? 'rgba(244,241,234,0.75)' : colors.inkSoft }}>{preview(n)}</Text>
           </View>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>{shortWhen(n.updatedAt)}</Text>
-          <Icon name="chevR" size={13} color="#9A958B" width={2.3} />
+          <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: on ? 'rgba(244,241,234,0.75)' : colors.inkSoft }}>{shortWhen(n.updatedAt)}</Text>
+          {on ? <Icon name="check" size={14} color={colors.paper} width={2.6} /> : <Icon name="chevR" size={13} color="#9A958B" width={2.3} />}
         </Pressable>
-      ))}
+      ); })}
     </View>
   );
 }
@@ -241,7 +248,7 @@ export function FolderTile({ name, count, cards, size = 96, onPress }: { name: s
       <Animated.View style={{ transform: [{ scale: open.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] }) }] }}>
         <FolderGlyph cards={cards} count={count} size={size} open={open} />
       </Animated.View>
-      <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.ink, maxWidth: size + 8 }}>{name}</Text>
+      <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.text, maxWidth: size + 8 }}>{name}</Text>
     </Pressable>
   );
 }
@@ -282,7 +289,7 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
     <Animated.View style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: live ? 'rgba(217,72,43,0.10)' : 'rgba(255,255,255,0.72)', borderWidth: 1, borderColor: live ? 'rgba(217,72,43,0.25)' : 'rgba(255,255,255,0.8)', opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
       {live && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live, marginTop: 7 }} />}
       <View style={{ flex: 1 }}>
-        <Text numberOfLines={3} style={{ fontFamily: fonts.serif, fontSize: 16, lineHeight: 21, color: colors.ink }}>{line}</Text>
+        <Text numberOfLines={3} style={{ fontFamily: fonts.serif, fontSize: 16, lineHeight: 21, color: colors.text }}>{line}</Text>
         {!!meta && <Text numberOfLines={2} style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 }}>{meta}</Text>}
       </View>
       {!!noteId && phase === 'idle' && !!transcript && !!timing && !error && (

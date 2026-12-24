@@ -18,7 +18,7 @@ struct NoteView: View {
             ScrollView {
                 if let note {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(note.title).font(Face.serif(32, bold: true)).foregroundStyle(Ink.ink)
+                        Text(note.title).font(Face.serif(32, bold: true)).foregroundStyle(Ink.text)
                         HStack(alignment: .center) {
                             Text(subtitle(note)).font(Face.ui(13)).foregroundStyle(Ink.soft)
                             Spacer()
@@ -28,7 +28,7 @@ struct NoteView: View {
 
                         if note.list.items.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Hold the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.ink)
+                                Text("Hold the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
                                 Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
                             }
                             .padding(.top, 40)
@@ -47,7 +47,7 @@ struct NoteView: View {
                                     Text(item.name)
                                         .font(Face.serif(19))
                                         .strikethrough(item.checked)
-                                        .foregroundStyle(item.checked ? Ink.soft : Ink.ink)
+                                        .foregroundStyle(item.checked ? Ink.soft : Ink.text)
                                     Spacer()
                                     if let q = item.qty, !q.isEmpty { Text(q).font(Face.ui(13)).foregroundStyle(Ink.soft).monospacedDigit() }
                                 }
@@ -72,7 +72,7 @@ struct NoteView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipText(text: note?.folder ?? "Home", leading: "chevron.left") }.buttonStyle(Press())
+                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press()).accessibilityLabel("Back")
                 Spacer()
                 Menu {
                     Button(note?.pinned == true ? "Unpin note" : "Pin note", systemImage: "pin") { model.togglePin(noteId) }
@@ -175,7 +175,7 @@ struct TranscriptStrip: View {
             HStack(alignment: .top, spacing: 10) {
                 if listening { Circle().fill(Ink.live).frame(width: 7, height: 7).padding(.top, 6) }
                 VStack(alignment: .leading, spacing: 3) {
-                    Text(line).font(Face.serif(16)).foregroundStyle(Ink.ink).lineLimit(3)
+                    Text(line).font(Face.serif(16)).foregroundStyle(Ink.text).lineLimit(3)
                     if !meta.isEmpty { Text(meta).font(Face.ui(11.5)).foregroundStyle(Ink.soft).monospacedDigit().lineLimit(2) }
                 }
                 Spacer(minLength: 0)
