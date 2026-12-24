@@ -3,7 +3,7 @@ import { Alert, Animated, LayoutAnimation, Modal, Platform, Pressable, ScrollVie
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, preview, shortWhen, type Mode, type Note } from '../store';
-import { BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, TopBar, TranscriptStrip } from './parts';
+import { BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
 import { SECTION_ORDER, sectionFor } from '../core/sections';
 import { tokens } from '../core/fuzzy';
 import { startDeviceSetup, totalMb } from '../engine/setup';
@@ -274,6 +274,7 @@ export function RecentScreen() {
 }
 
 export function SearchScreen() {
+  const kb = useKeyboard();
   const notes = useStore((s) => s.notes);
   const pop = useStore((s) => s.pop);
   const push = useStore((s) => s.push);
@@ -301,7 +302,7 @@ export function SearchScreen() {
           </Press>
         ))}
       </ScrollView>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: kb > 0 ? kb + 10 : BOTTOM, gap: 10 }}>
         <TranscriptStrip />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
           <View style={[frost, { flex: 1, height: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }]}>
@@ -320,6 +321,7 @@ export function SearchScreen() {
 
 /** Rises from the bottom: side gaps, rounded top corners, square bottom corners, no gap below. */
 function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
+  const kb = useKeyboard();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (visible) { v.setValue(0); Animated.spring(v, { toValue: 1, tension: 160, friction: 20, useNativeDriver: true }).start(); } }, [visible]);
   return (
@@ -327,7 +329,7 @@ function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () =
       <Animated.View style={{ flex: 1, backgroundColor: 'rgba(18,30,66,0.28)', opacity: v }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
       </Animated.View>
-      <Animated.View style={{ position: 'absolute', left: 10, right: 10, bottom: 0, backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, paddingBottom: BOTTOM + 16, elevation: 24, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
+      <Animated.View style={{ position: 'absolute', left: 10, right: 10, bottom: kb, backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, paddingBottom: BOTTOM + 16, elevation: 24, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
         <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(25,56,130,0.2)', marginBottom: 12 }} />
         {children}
       </Animated.View>

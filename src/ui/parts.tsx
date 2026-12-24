@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
+import { Animated, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle, Keyboard } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
@@ -322,4 +322,15 @@ function Bars() {
       {v.map((a, i) => <Animated.View key={i} style={{ width: 4, height: 22, borderRadius: 2, backgroundColor: colors.paper, transform: [{ scaleY: a }] }} />)}
     </View>
   );
+}
+
+/** Height of the on-screen keyboard, so bars at the bottom can sit on top of it. */
+export function useKeyboard(): number {
+  const [h, setH] = React.useState(0);
+  React.useEffect(() => {
+    const a = Keyboard.addListener('keyboardDidShow', (e) => setH(e.endCoordinates?.height ?? 0));
+    const b = Keyboard.addListener('keyboardDidHide', () => setH(0));
+    return () => { a.remove(); b.remove(); };
+  }, []);
+  return h;
 }
