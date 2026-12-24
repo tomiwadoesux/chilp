@@ -19,10 +19,11 @@ targets:
       path: Chilp/Info.plist
       properties:
         CFBundleDisplayName: Xchilp
+        CFBundleIconName: AppIcon
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         NSMicrophoneUsageDescription: Xchilp listens only while you hold the button.
-        NSSpeechRecognitionUsageDescription: Speech is turned into text on this phone, never sent anywhere.
+        NSSpeechRecognitionUsageDescription: Xchilp turns what you say into text.
         UILaunchScreen: {}
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
@@ -32,6 +33,7 @@ targets:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.xchilp.app
         MARKETING_VERSION: 0.1.0
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
         CURRENT_PROJECT_VERSION: 1
         SWIFT_VERSION: "5.0"
         SWIFT_STRICT_CONCURRENCY: minimal
