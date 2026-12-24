@@ -103,7 +103,25 @@ jobs:
           mkdir -p ~/.appstoreconnect/private_keys
           KEY=~/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8
           # The key file can be pasted as it is (ASC_KEY_P8) or base64-encoded (ASC_KEY_P8_BASE64).
-          if [ -n "$ASC_KEY_P8" ]; then printf '%s\n' "$ASC_KEY_P8" > "$KEY"; else echo "$ASC_KEY_P8_BASE64" | base64 --decode > "$KEY"; fi
+          # Rebuild a clean key file whatever shape the paste took (lost line breaks,
+          # Windows line endings, missing BEGIN/END lines, or base64 of the whole file).
+          python3 - "$KEY" <<'PY'
+          import os, re, sys, base64
+          raw = os.environ.get("ASC_KEY_P8") or ""
+          if not raw.strip():
+              raw = base64.b64decode(os.environ.get("ASC_KEY_P8_BASE64", "")).decode("utf-8", "ignore")
+          if "BEGIN" not in raw:
+              try:
+                  dec = base64.b64decode(raw.strip()).decode("utf-8")
+                  if "BEGIN" in dec: raw = dec
+              except Exception:
+                  pass
+          body = re.sub(r"-----[A-Z ]+-----", "", raw)
+          body = re.sub(r"[^A-Za-z0-9+/=]", "", body)
+          print("key body length:", len(body))
+          lines = [body[i:i+64] for i in range(0, len(body), 64)]
+          open(sys.argv[1], "w").write("-----BEGIN PRIVATE KEY-----\n" + "\n".join(lines) + "\n-----END PRIVATE KEY-----\n")
+          PY
           BUILD_NO=$GITHUB_RUN_NUMBER
           xcodebuild -project apple/Chilp.xcodeproj -scheme Chilp -configuration Release \
             -destination 'generic/platform=iOS' -archivePath build/Chilp.xcarchive archive \
