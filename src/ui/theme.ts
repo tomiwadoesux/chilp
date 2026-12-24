@@ -17,6 +17,7 @@ export const colors = {
 export const fonts = {
   serif: 'Newsreader-Regular',
   serifBold: 'Newsreader-SemiBold',
+  serifItalic: 'Newsreader-Italic',
   sans: 'Geist-Regular',
   sansMed: 'Geist-Medium',
   sansBold: 'Geist-SemiBold',
@@ -29,4 +30,5 @@ export const fontFiles = {
   'Geist-SemiBold': require('../../brand/fonts/Geist-SemiBold.ttf'),
   'Newsreader-Regular': require('../../brand/fonts/Newsreader-Regular.ttf'),
   'Newsreader-SemiBold': require('../../brand/fonts/Newsreader-SemiBold.ttf'),
+  'Newsreader-Italic': require('../../brand/fonts/Newsreader-Italic.ttf'),
 };

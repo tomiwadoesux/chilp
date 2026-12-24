@@ -69,7 +69,7 @@ struct SettingsSheet: View {
 
     var exportText: String {
         model.notes.map { n in
-            "# " + n.title + " (" + n.folder + ")\n" + n.list.items.map { ($0.checked ? "[x] " : "[ ] ") + $0.name }.joined(separator: "\n")
+            "# " + n.plainText
         }.joined(separator: "\n\n")
     }
 
@@ -109,7 +109,7 @@ struct NewFolderSheet: View {
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
             HStack(spacing: 8) {
                 Image(systemName: "mic").font(.system(size: 13, weight: .regular))
-                Text("Or hold the talk button and say “new folder, \(shown)”.").font(Face.ui(13))
+                Text("Or hold the talk button and say “\(trimmed.isEmpty ? "new folder" : trimmed)”.").font(Face.ui(13))
             }
             .foregroundStyle(Ink.soft)
             .padding(.leading, 4).padding(.top, 12)
@@ -137,7 +137,10 @@ struct NewFolderSheet: View {
         .presentationDragIndicator(.visible)
         .presentationBackground(Ink.sheet)
         .sensoryFeedback(.success, trigger: model.folders.count)
-        .onAppear { focused = true }
+        // The screenshot launch starts with a name and leaves the keyboard down.
+        .onAppear {
+            if model.newFolderName.isEmpty { focused = true } else { name = model.newFolderName; model.newFolderName = "" }
+        }
     }
 
     var trimmed: String { name.trimmingCharacters(in: .whitespacesAndNewlines) }

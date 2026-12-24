@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Image, Text, View } from 'react-native';
+import Svg, { Path } from 'react-native-svg';
 import { colors, fonts } from './theme';
 
 // The dithered banded stack. The drawings are 160 by 160 points; these files are the same
@@ -18,13 +19,19 @@ const SPRITE = require('../../assets/stack/sprite.png');
  * A folder as a banded stack of pages, in three layers: the blank pages, the newest note's
  * title and lines written on the front page, then the band with the count in a small square box.
  */
-export function Stack({ title, lines, count, band = 96, size = 160, empty }: { title: string; lines: string[]; count?: number; band?: number; size?: number; empty?: string }) {
+export function Stack({ title, lines, count, band = 96, size = 160, empty, selected }: { title: string; lines: string[]; count?: number; band?: number; size?: number; empty?: string; selected?: boolean }) {
   const u = size / 160;
   const by = PAGES[band] ? band : 96;
   return (
     <View style={{ width: size, height: size }}>
       <Image source={PAGES[by]} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 0, top: 0, width: size, height: size }} />
-      <View style={{ position: 'absolute', left: 40 * u, top: 21 * u, width: 80 * u, height: 114 * u, overflow: 'hidden' }}>
+      {selected && (
+        // Selected in edit mode: the writing gives way to a plain light page with a tick.
+        <View style={{ position: 'absolute', left: 34 * u, top: 16 * u, width: 92 * u, height: 124 * u, backgroundColor: colors.paper, alignItems: 'center', paddingTop: (by > 90 ? 26 : by + 22) * u }}>
+          <Svg width={34 * u} height={34 * u} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={colors.ink} strokeWidth={2.6} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
+        </View>
+      )}
+      <View style={{ position: 'absolute', left: 40 * u, top: 21 * u, width: 80 * u, height: 114 * u, overflow: 'hidden', opacity: selected ? 0 : 1 }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.serifBold, fontSize: 12 * u, lineHeight: 14 * u, color: colors.ink, marginBottom: 5 * u }}>{title}</Text>
         {(lines.length ? lines : empty ? [empty] : []).slice(0, 8).map((l, i) => (
           <Text key={i} numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 8 * u, lineHeight: 11 * u, color: colors.inkSoft }}>{l}</Text>

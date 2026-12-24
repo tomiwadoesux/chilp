@@ -21,7 +21,7 @@ export function setInsets(top: number, bottom: number) {
 
 // ---------- icons (drawn, so no icon font is needed)
 
-type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'folderPlus' | 'folder' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone';
+type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'folderPlus' | 'folder' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash';
 
 export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name: IconName; size?: number; color?: string; width?: number }) {
   const p = { stroke: color, strokeWidth: width, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
@@ -44,6 +44,8 @@ export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name:
       {name === 'more' && <><Circle cx="5" cy="12" r="1.6" fill={color} /><Circle cx="12" cy="12" r="1.6" fill={color} /><Circle cx="19" cy="12" r="1.6" fill={color} /></>}
       {name === 'list' && <Path d="M5 7h14M5 12h14M5 17h14" {...p} />}
       {name === 'grid' && <><Rect x="4" y="4" width="7" height="7" rx="1.5" {...p} /><Rect x="13" y="4" width="7" height="7" rx="1.5" {...p} /><Rect x="4" y="13" width="7" height="7" rx="1.5" {...p} /><Rect x="13" y="13" width="7" height="7" rx="1.5" {...p} /></>}
+      {name === 'pencil' && <><Path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" {...p} /><Path d="M14.5 6.5l3 3" {...p} /></>}
+      {name === 'trash' && <><Path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6" {...p} /></>}
       {name === 'cloud' && <Path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5 3.8 3.8 0 0 1 17.5 18z" {...p} />}
       {name === 'phone' && <><Rect x="7" y="2.5" width="10" height="19" rx="2.5" {...p} /><Path d="M11 18.5h2" {...p} /></>}
     </Svg>

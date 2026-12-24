@@ -7,7 +7,7 @@ export type AppCommand =
   | { cmd: 'home' }
   | { cmd: 'back' }
   | { cmd: 'recent' }
-  | { cmd: 'newList'; title?: string; folder?: string }
+  | { cmd: 'newList'; title?: string; folder?: string; kind?: 'text' | 'poem' }
   | { cmd: 'newFolder'; name: string }
   | { cmd: 'pin' }
   | { cmd: 'unpin' }
@@ -30,10 +30,13 @@ export function parseAppCommand(text: string): AppCommand | null {
   if (/^(?:show|open)(?: me)?(?: the| my| all)? recent(?: notes)?$|^see all recent$/.test(lower)) return { cmd: 'recent' };
 
   if ((m = lower.match(/^(?:new|create|make|start|add)(?: a| an)?(?: new)? folder(?: called| named| for)? (.+)$/))) return { cmd: 'newFolder', name: cap(m[1]) };
-  if ((m = lower.match(/^(?:new|create|make|start)(?: a| an)?(?: new)? (?:list|note)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$/))) {
+  // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
+  if ((m = lower.match(/^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$/))) {
     const out: AppCommand = { cmd: 'newList' };
-    if (m[1]) out.title = cap(m[1]);
-    if (m[2]) out.folder = cap(m[2]);
+    if (m[2]) out.title = cap(m[2]);
+    if (m[3]) out.folder = cap(m[3]);
+    if (m[1] === 'note') out.kind = 'text';
+    if (m[1] === 'poem') out.kind = 'poem';
     return out;
   }
 

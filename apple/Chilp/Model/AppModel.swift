@@ -9,9 +9,12 @@ struct Note: Codable, Identifiable, Equatable {
     var list: ListState
     var updatedAt: Date = .now
     var pinned: Bool = false
+    /// "list", "text" or "poem". Text keeps paragraphs and a poem keeps its lines, both in `body`.
+    var kind: String = "list"
+    var body: String = ""
 
-    init(title: String, folder: String, list: ListState) {
-        self.title = title; self.folder = folder; self.list = list
+    init(title: String, folder: String, list: ListState, kind: String = "list", body: String = "") {
+        self.title = title; self.folder = folder; self.list = list; self.kind = kind; self.body = body
     }
 
     // Older saved notes have no "pinned" key, so every field is read leniently.
@@ -23,12 +26,52 @@ struct Note: Codable, Identifiable, Equatable {
         list = try c.decode(ListState.self, forKey: .list)
         updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .now
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+        kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "list"
+        body = try c.decodeIfPresent(String.self, forKey: .body) ?? ""
     }
 
     var done: Int { list.items.filter { $0.checked }.count }
     /// One line for cards and rows: the first few item names.
     var preview: String {
-        list.items.isEmpty ? "Empty" : list.items.prefix(6).map { $0.name }.joined(separator: ", ")
+        if kind == "poem" { let l = poemLines.filter { !$0.isEmpty }; return l.isEmpty ? "Empty" : l.prefix(2).joined(separator: " / ") }
+        if kind == "text" { let p = paragraphs.joined(separator: " "); return p.isEmpty ? "Empty" : p }
+        return list.items.isEmpty ? "Empty" : list.items.prefix(6).map { $0.name }.joined(separator: ", ")
+    }
+
+    var isWritten: Bool { kind == "text" || kind == "poem" }
+    /// A text note's paragraphs.
+    var paragraphs: [String] {
+        body.components(separatedBy: "\n\n").map { $0.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+    }
+    /// A poem's lines; an empty string marks the gap between verses.
+    var poemLines: [String] {
+        var out: [String] = []
+        for l in body.components(separatedBy: "\n").map({ $0.trimmingCharacters(in: .whitespaces) }) {
+            if l.isEmpty && (out.last?.isEmpty ?? true) { continue }
+            out.append(l)
+        }
+        return out
+    }
+    /// The lines to show for any kind of note: on a stack's front page, in previews, in search.
+    var lines: [String] {
+        if kind == "poem" { return poemLines.filter { !$0.isEmpty } }
+        if kind == "text" { return paragraphs.flatMap { Note.sentences($0) } }
+        return list.items.map { $0.name }
+    }
+    var words: Int { body.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
+    var plainText: String {
+        if isWritten { return title + "\n" + body }
+        return title + "\n" + list.items.map { ($0.checked ? "[x] " : "[ ] ") + $0.name + ($0.qty.map { " (" + $0 + ")" } ?? "") }.joined(separator: "\n")
+    }
+    static func sentences(_ p: String) -> [String] {
+        var out: [String] = []; var cur = ""
+        for ch in p {
+            cur.append(ch)
+            if ".!?".contains(ch) { out.append(cur.trimmingCharacters(in: .whitespaces)); cur = "" }
+        }
+        let rest = cur.trimmingCharacters(in: .whitespaces)
+        if !rest.isEmpty { out.append(rest) }
+        return out
     }
 }
 
@@ -63,6 +106,7 @@ final class AppModel {
     var searchQuery = ""
 
     private var history: [String: [ListState]] = [:]
+    private var bodyHistory: [String: [String]] = [:]
     let speech = SpeechEngine()
     let intent = IntentEngine()
 
@@ -80,6 +124,8 @@ final class AppModel {
             latest[n.folder] = max(latest[n.folder] ?? .distantPast, n.updatedAt)
         }
         for f in extraFolders where count[f] == nil { count[f] = 0; latest[f] = .distantPast }
+        // A folder just made shows first, even while it is empty.
+        for (f, t) in made where count[f] != nil { latest[f] = max(latest[f] ?? .distantPast, Date(timeIntervalSince1970: t)) }
         return count.keys
             .sorted { a, b in
                 let da = latest[a] ?? Date.distantPast
@@ -101,12 +147,16 @@ final class AppModel {
         // The band on a folder's stack sits in one of five places, picked at random once and kept.
         bands[n] = Int.random(in: 0..<Self.bandPositions.count)
         UserDefaults.standard.set(bands, forKey: "bands")
+        made[n] = Date.now.timeIntervalSince1970
+        UserDefaults.standard.set(made, forKey: "made")
     }
 
     // MARK: folders as banded stacks
 
     static let bandPositions = [56, 76, 96, 116, 128]
     var bands: [String: Int] = (UserDefaults.standard.dictionary(forKey: "bands") as? [String: Int]) ?? [:]
+    /// When each folder was made.
+    var made: [String: Double] = (UserDefaults.standard.dictionary(forKey: "made") as? [String: Double]) ?? [:]
 
     /// Where the band sits for this folder, in points from the top of the 160pt drawing.
     func bandOf(_ name: String) -> Int {
@@ -117,7 +167,7 @@ final class AppModel {
     }
 
     /// The day a folder last changed, or nil when it is empty.
-    func lastChanged(_ folder: String) -> Date? { notesIn(folder).first?.updatedAt }
+    func lastChanged(_ folder: String) -> Date? { notesIn(folder).first?.updatedAt ?? made[folder].map { Date(timeIntervalSince1970: $0) } }
 
     // MARK: edit mode
 
@@ -137,58 +187,131 @@ final class AppModel {
         save()
     }
 
+    /// Folders are selected by name on the All folders page.
+    var selectedFolders: Set<String> = []
+    /// A name to start the New folder sheet with. Only the screenshot launches set it.
+    var newFolderName = ""
+
+    func toggleFolder(_ name: String) {
+        if selectedFolders.contains(name) { selectedFolders.remove(name) } else { selectedFolders.insert(name) }
+    }
+
+    /// Removes folders and every note inside them.
+    func deleteFolders() {
+        notes.removeAll { selectedFolders.contains($0.folder) }
+        extraFolders.removeAll { selectedFolders.contains($0) }
+        for f in selectedFolders { bands[f] = nil; made[f] = nil }
+        saveFolders(); saveFolderFacts()
+        selectedFolders = []
+        editing = false
+        save()
+    }
+
+    @discardableResult
+    func renameFolder(_ from: String, to: String) -> Bool {
+        let name = to.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !name.isEmpty, name != from, !folders.contains(where: { $0.name.lowercased() == name.lowercased() }) else { return false }
+        for i in notes.indices where notes[i].folder == from { notes[i].folder = name }
+        if let i = extraFolders.firstIndex(of: from) { extraFolders[i] = name }
+        if let b = bands[from] { bands[name] = b; bands[from] = nil }
+        if let m = made[from] { made[name] = m; made[from] = nil }
+        saveFolders(); saveFolderFacts()
+        selectedFolders = []
+        editing = false
+        save()
+        return true
+    }
+
+    private func saveFolderFacts() {
+        UserDefaults.standard.set(bands, forKey: "bands")
+        UserDefaults.standard.set(made, forKey: "made")
+    }
+
+    /// What was said goes straight into a text note or a poem: a sentence joins the paragraph, a poem gets a new line.
+    func say(_ noteId: String, _ said: String) -> String {
+        guard let i = notes.firstIndex(where: { $0.id == noteId }) else { return "" }
+        let body = notes[i].body
+        let poem = notes[i].kind == "poem"
+        let t = said.trimmingCharacters(in: .whitespacesAndNewlines)
+        let lower = t.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".!?,"))
+        var h = bodyHistory[noteId] ?? []
+        h.append(body)
+        bodyHistory[noteId] = Array(h.suffix(50))
+        var next = body
+        var note = ""
+        if ["new paragraph", "next paragraph", "new verse", "next verse", "new stanza", "next stanza"].contains(lower) {
+            next = body.isEmpty ? body : body + "\n\n"
+            note = poem ? "New verse" : "New paragraph"
+        } else if ["delete that", "remove that", "scratch that", "undo that", "delete the last line", "remove the last line", "delete the last sentence"].contains(lower) {
+            var parts = poem ? body.components(separatedBy: "\n") : Note.sentences(body.replacingOccurrences(of: "\n\n", with: " "))
+            while let l = parts.last, l.trimmingCharacters(in: .whitespaces).isEmpty { parts.removeLast() }
+            if !parts.isEmpty { parts.removeLast() }
+            next = parts.joined(separator: poem ? "\n" : " ").trimmingCharacters(in: .whitespacesAndNewlines)
+            note = "Removed the last line"
+        } else if poem {
+            next = (body.isEmpty || body.hasSuffix("\n\n")) ? body + t : body + "\n" + t
+            note = "Added “\(t)”"
+        } else {
+            var s = t.prefix(1).uppercased() + t.dropFirst()
+            if let last = s.last, !".!?".contains(last) { s += "." }
+            next = (body.isEmpty || body.hasSuffix("\n\n")) ? body + s : body + " " + s
+            note = "Added"
+        }
+        notes[i].body = next
+        notes[i].updatedAt = .now
+        save()
+        return note
+    }
+
     // MARK: sample notes and test launches
 
     /// Sample notes that match the design boards, for screenshots and first looks.
     func seedDemo() {
-        func mk(_ title: String, _ folder: String, _ daysAgo: Double, _ items: [(String, Bool)], pinned: Bool = false) -> Note {
-            var n = Note(title: title, folder: folder, list: ListState(title: title, items: items.map { Item(name: $0.0, checked: $0.1) }))
-            n.updatedAt = Date.now.addingTimeInterval(-daysAgo * 86400)
-            n.pinned = pinned
+        let noon = Calendar.current.startOfDay(for: .now).addingTimeInterval(12 * 3600)
+        notes = Demo.notes.map { d in
+            var n = Note(title: d.title, folder: d.folder, list: ListState(title: d.title, items: d.items.map { Item(name: $0.0, checked: $0.1) }), kind: d.kind, body: d.body)
+            n.updatedAt = d.days == 0 ? Date.now.addingTimeInterval(Double(d.order - 4) * 60) : noon.addingTimeInterval(-Double(d.days) * 86400 + Double(d.order) * 60)
+            n.pinned = d.pinned
             return n
         }
-        notes = [
-            mk("Grocery list", "Lists", 0, [("Milk", false), ("Eggs", false), ("Bananas", true), ("Bread", true), ("Coffee", false), ("Greek yogurt", false), ("Plantain", false), ("Charger", false)], pinned: true),
-            mk("Dinner for six", "Lists", 1, [("Jollof base", false), ("Two chickens", true), ("Plantain", false), ("Pepper mix", false), ("Soft drinks", false), ("Ice", false), ("Paper plates", false)]),
-            mk("Packing list", "Lists", 5, [("Charger", false), ("Passport", false), ("Two shirts", false), ("Toothbrush", false), ("Notebook", false), ("Umbrella", false)]),
-            mk("Things to return", "Lists", 8, [("The charger", false), ("The blue folder", false), ("The borrowed book", false)]),
-            mk("Showroom follow-ups", "Hungkee", 1.2, [("Call the Ibadan dealer about the March order", true), ("Send the new price list", false), ("Book the truck for Thursday", false), ("Confirm spare parts", false), ("Update the client group", false)], pinned: true),
-            mk("Price list questions", "Hungkee", 12, [("Ask about the new model", false), ("Delivery dates for January", false)]),
-            mk("Morning pages", "Journal", 3, [("Woke early", false), ("Wrote before the house was up", false), ("Quiet until seven", false)]),
-            mk("Rain on the roof", "Poems", 5.5, [("First two lines", false), ("And a rhyme still to fix", false)]),
-            mk("Things to sort", "Inbox", 8.5, [("Charger", false), ("The blue folder", false), ("The borrowed book", false), ("And the spare key", false)]),
-            mk("Jollof base", "Recipes", 12.5, [("Tomato", false), ("Pepper", false), ("Onion", false), ("Thyme", false), ("Stock", false)]),
-            mk("Doorbell", "Ideas", 24, [("A quieter doorbell for the afternoon nap", false)]),
-            mk("Schedule", "Work", 33, [("Draft the delivery schedule for the first week", false), ("Order the display stands", false)]),
-        ]
-        let order = ["Lists": 2, "Hungkee": 0, "Journal": 3, "Poems": 1, "Inbox": 4, "Recipes": 2, "Ideas": 0, "Work": 3]
-        bands = order
-        UserDefaults.standard.set(bands, forKey: "bands")
-        history = [:]
+        extraFolders = Demo.folders.map { $0.0 }
+        bands = Dictionary(uniqueKeysWithValues: Demo.folders.map { ($0.0, $0.1) })
+        made = [:]
+        saveFolders(); saveFolderFacts()
+        history = [:]; bodyHistory = [:]
         save()
     }
 
-    /// Test launches: "-screen allFolders" (or folder, folderList, recent, recentList, newFolder, edit, home)
-    /// loads the sample notes and opens that screen, so each one can be photographed.
+    /// Test launches: "-screen allFolders" (or folder, folderList, recent, recentList, newFolder, edit, home,
+    /// foldersEdit, noteText, notePoem, makeFolder) loads the sample notes and opens that screen, so each one can be photographed.
     func applyLaunchScreen() {
         guard let screen = UserDefaults.standard.string(forKey: "screen") else { return }
-        if !notes.contains(where: { $0.title == "Showroom follow-ups" }) { seedDemo() }
+        if !notes.contains(where: { $0.title == "Evening pages 1" }) { seedDemo() }
         let d = UserDefaults.standard
+        func note(_ title: String) -> [Route] {
+            guard let n = notes.first(where: { $0.title == title }) else { return [] }
+            return [Route.note(n.id)]
+        }
         switch screen {
         case "allFolders": path = [.folders]
         case "folder": d.set(true, forKey: "folderAsGrid"); path = [.folder("Lists")]
         case "folderList": d.set(false, forKey: "folderAsGrid"); path = [.folder("Lists")]
         case "recent": d.set(true, forKey: "recentAsGrid"); path = [.recent]
         case "recentList": d.set(false, forKey: "recentAsGrid"); path = [.recent]
-        case "newFolder": path = []; showNewFolder = true
+        case "newFolder": path = []; newFolderName = "Recipes"; showNewFolder = true
         case "edit": path = []; editing = true
+        case "foldersEdit": path = [.folders]; editing = true; selectedFolders = ["Poems"]
+        case "noteText": path = note("Call notes")
+        case "notePoem": path = note("The walk home")
+        case "makeFolder": addFolder("Garden"); path = [.folders]
         default: path = []
         }
     }
 
     @discardableResult
-    func addNote(in folder: String, title: String = "New list") -> Note {
-        let note = Note(title: title, folder: folder, list: ListState(title: title))
+    func addNote(in folder: String, title: String? = nil, kind: String = "list") -> Note {
+        let title = title ?? (kind == "poem" ? "New poem" : kind == "text" ? "New note" : "New list")
+        let note = Note(title: title, folder: folder, list: ListState(title: title), kind: kind)
         notes.append(note)
         save()
         return note
@@ -233,6 +356,14 @@ final class AppModel {
     }
 
     func undoLast(_ id: String) {
+        if let i = notes.firstIndex(where: { $0.id == id }), notes[i].isWritten {
+            guard var b = bodyHistory[id], let prev = b.popLast() else { warn += 1; return }
+            notes[i].body = prev
+            bodyHistory[id] = b
+            save()
+            tick += 1
+            return
+        }
         guard let i = notes.firstIndex(where: { $0.id == id }), var h = history[id], let prev = h.popLast() else { warn += 1; return }
         notes[i].list = prev
         history[id] = h
@@ -339,9 +470,18 @@ final class AppModel {
                 if let f = AppCommands.resolve(folder, in: folders.map { $0.name }) { target = f }
                 else { addFolder(folder); target = folder }
             }
-            let n = addNote(in: target, title: title ?? "New list")
+            let n = addNote(in: target, title: title)
             path.append(.note(n.id))
             return (true, "New list in \(target)")
+        case .newNote(let kind, let title, let folder):
+            var target = currentFolder ?? "Inbox"
+            if let folder {
+                if let f = AppCommands.resolve(folder, in: folders.map { $0.name }) { target = f }
+                else { addFolder(folder); target = folder }
+            }
+            let n = addNote(in: target, title: title, kind: kind)
+            path.append(.note(n.id))
+            return (true, "New \(kind == "poem" ? "poem" : "note") in \(target)")
         case .pin, .unpin:
             guard let id = currentNoteId, let i = notes.firstIndex(where: { $0.id == id }) else { return (false, "Open a note first") }
             let want = cmd == .pin
@@ -401,6 +541,15 @@ final class AppModel {
             }
             guard let idx = notes.firstIndex(where: { $0.id == noteId }) else { phase = .idle; return }
             let note = notes[idx]
+            // A text note or a poem takes the words as they are; only lists go through the list brain.
+            if note.isWritten {
+                lastNote = say(note.id, said)
+                lastTiming = Timing(sttMs: sttMs, totalMs: sttMs, source: .code)
+                turns += 1
+                tick += 1
+                phase = .idle
+                return
+            }
             phase = .thinking
             let before = note.list
             let hist = history[note.id] ?? []

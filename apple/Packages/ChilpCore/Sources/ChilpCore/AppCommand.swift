@@ -7,6 +7,7 @@ public enum AppCommand: Equatable, Sendable {
     case back
     case recent
     case newList(title: String?, folder: String?)
+    case newNote(kind: String, title: String?, folder: String?)   // kind is "text" or "poem"
     case newFolder(String)
     case pin
     case unpin
@@ -32,8 +33,12 @@ public enum AppCommands {
         if let m = Router.match("^(?:new|create|make|start|add)(?: a| an)?(?: new)? folder(?: called| named| for)? (.+)$", lower) {
             return .newFolder(title(m[1]))
         }
-        if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (?:list|note)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$", lower) {
-            return .newList(title: m[1].isEmpty ? nil : title(m[1]), folder: m[2].isEmpty ? nil : title(m[2]))
+        // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
+        if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$", lower) {
+            let t: String? = m[2].isEmpty ? nil : title(m[2])
+            let f: String? = m[3].isEmpty ? nil : title(m[3])
+            if m[1] == "list" { return .newList(title: t, folder: f) }
+            return .newNote(kind: m[1] == "poem" ? "poem" : "text", title: t, folder: f)
         }
 
         if Router.test("^pin(?: (?:this|that|it))?(?: note| list| one)?$", lower) { return .pin }

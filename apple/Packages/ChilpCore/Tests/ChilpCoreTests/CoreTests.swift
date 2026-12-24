@@ -99,6 +99,8 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(AppCommands.parse("new folder recipes"), .newFolder("Recipes"))
         XCTAssertEqual(AppCommands.parse("create a folder called work stuff"), .newFolder("Work stuff"))
         XCTAssertEqual(AppCommands.parse("new list"), .newList(title: nil, folder: nil))
+        XCTAssertEqual(AppCommands.parse("new note"), .newNote(kind: "text", title: nil, folder: nil))
+        XCTAssertEqual(AppCommands.parse("new poem called the walk home in poems"), .newNote(kind: "poem", title: "The walk home", folder: "Poems"))
         XCTAssertEqual(AppCommands.parse("new list called packing"), .newList(title: "Packing", folder: nil))
         XCTAssertEqual(AppCommands.parse("start a new list for the party in lists"), .newList(title: "The party", folder: "Lists"))
         XCTAssertEqual(AppCommands.parse("pin this"), .pin)

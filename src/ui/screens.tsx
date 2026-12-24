@@ -2,9 +2,9 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Alert, Animated, Dimensions, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, UIManager, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { useStore, doneCount, preview, shortWhen, type Mode, type Note } from '../store';
+import { useStore, doneCount, preview, shortWhen, isWritten, linesOf, paragraphs, poemLines, wordCount, plainText, type Mode, type Note } from '../store';
 import { Stack, StackSprite } from './stack';
-import { BottomBar, EditChip, NoteGrid, ViewSwitch } from './cards';
+import { BottomBar, EditChip, NoteGrid, SelectAllChip, ViewSwitch } from './cards';
 import { BackChip, BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
 import { SECTION_ORDER, sectionFor } from '../core/sections';
 import { tokens } from '../core/fuzzy';
@@ -18,7 +18,7 @@ const ease = () => LayoutAnimation.configureNext(LayoutAnimation.create(280, 'ea
 const H1 = { fontFamily: fonts.serifBold, fontSize: 32, lineHeight: 38, color: colors.text } as const;
 const lower = (s: string) => (/^(Today|Yesterday)$/.test(s) ? s.toLowerCase() : s);
 /** The newest note's own lines, for the front page of a folder's stack. */
-const frontPage = (n?: Note) => ({ title: n?.title ?? '', lines: n ? n.list.items.slice(0, 8).map((i) => i.name) : [] });
+const frontPage = (n?: Note) => ({ title: n?.title ?? '', lines: n ? linesOf(n).slice(0, 8) : [] });
 const SUB = { fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft } as const;
 const gb = (mb: number) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`);
 
@@ -94,8 +94,13 @@ export function NoteScreen({ id }: { id: string }) {
   useEffect(() => { ease(); }, [tick]);
   if (!note) return null;
 
-  const items = note.list.items;
+  const written = isWritten(note);
+  const items = written ? [] : note.list.items;
   const sorted = note.list.grouped;
+  const lines = note.kind === 'poem' ? poemLines(note) : [];
+  const paras = note.kind === 'text' ? paragraphs(note) : [];
+  const words = wordCount(note);
+  const lineCount = lines.filter(Boolean).length;
   const groups: { title: string; items: Item[] }[] = sorted ? groupBy(items) : [{ title: '', items }];
   const when = `${shortWhen(note.updatedAt)}, ${new Date(note.updatedAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
 
@@ -112,7 +117,7 @@ export function NoteScreen({ id }: { id: string }) {
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 54, paddingHorizontal: 22, paddingBottom: 240 + BOTTOM }}>
         <Text style={H1}>{note.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 12, minHeight: 30 }}>
-          <Text style={SUB}>{items.length ? `${when} · ${items.length} item${items.length === 1 ? '' : 's'}, ${doneCount(note)} done` : `${when} · empty`}</Text>
+          <Text style={SUB}>{note.kind === 'poem' ? (lineCount ? `${when} · ${lineCount} line${lineCount === 1 ? '' : 's'}` : `${when} · empty`) : note.kind === 'text' ? (words ? `${when} · ${words} word${words === 1 ? '' : 's'}` : `${when} · empty`) : items.length ? `${when} · ${items.length} item${items.length === 1 ? '' : 's'}, ${doneCount(note)} done` : `${when} · empty`}</Text>
           {items.length > 0 && (
             <Press onPress={sort} label={sorted ? 'Sorted' : 'Sort'} style={{ height: 30, borderRadius: 15, paddingHorizontal: 12, flexDirection: 'row', alignItems: 'center', gap: 5, backgroundColor: sorted ? colors.ink : 'rgba(255,255,255,0.6)', borderWidth: 1, borderColor: sorted ? colors.ink : 'rgba(25,56,130,0.18)' }}>
               <Icon name={sorted ? 'check' : 'sort'} size={12} width={2.4} color={sorted ? colors.paper : colors.ink} />
@@ -121,7 +126,11 @@ export function NoteScreen({ id }: { id: string }) {
           )}
         </View>
 
-        {items.length === 0 && (
+        {/* Plain text: paragraphs in Newsreader. A poem: its own lines, in italic, with a gap between verses. */}
+        {paras.map((p, i) => <Text key={i} style={{ fontFamily: fonts.serif, fontSize: 19, lineHeight: 29, color: colors.text, marginBottom: 18 }}>{p}</Text>)}
+        {lines.map((l, i) => l ? <Text key={i} style={{ fontFamily: fonts.serifItalic, fontSize: 19, lineHeight: 31, color: colors.text }}>{l}</Text> : <View key={i} style={{ height: 22 }} />)}
+
+        {items.length === 0 && !words && (
           <View style={{ marginTop: 40, gap: 4 }}>
             <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.text }}>Hold the button and say it.</Text>
             <Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.inkSoft }}>A list, a line, a whole poem.</Text>
@@ -174,7 +183,7 @@ function groupBy(items: Item[]): { title: string; items: Item[] }[] {
 
 function NoteMenu({ note, visible, onClose }: { note: Note; visible: boolean; onClose: () => void }) {
   const st = useStore.getState();
-  const text = `${note.title}\n${note.list.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.name}${i.qty ? ` (${i.qty})` : ''}`).join('\n')}`;
+  const text = plainText(note);
   const row = (label: string, onPress: () => void, danger?: boolean) => (
     <Pressable onPress={() => { onClose(); onPress(); }} android_ripple={{ color: 'rgba(25,56,130,0.08)' }} style={{ minHeight: 50, paddingHorizontal: 18, justifyContent: 'center', borderBottomWidth: 1, borderColor: 'rgba(25,56,130,0.08)' }}>
       <Text style={{ fontFamily: fonts.sans, fontSize: 16, color: danger ? colors.live : colors.ink }}>{label}</Text>
@@ -256,7 +265,11 @@ export function FoldersScreen() {
   const pop = useStore((s) => s.pop);
   const push = useStore((s) => s.push);
   const st = useStore.getState();
-  const folders = useMemo(() => st.folderList(), [notes, folderNames]);
+  const editing = useStore((s) => s.editing);
+  const selected = useStore((s) => s.selected);
+  const made = useStore((s) => s.made);
+  const [renaming, setRenaming] = useState<string | null>(null);
+  const folders = useMemo(() => st.folderList(), [notes, folderNames, made]);
   const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
   // The band is 112 of the drawing's 160 points wide and starts 24 in. Two stacks are sized
   // so the left band starts on the left page margin and the right band ends on the right one.
@@ -266,13 +279,13 @@ export function FoldersScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingBottom: 170 + BOTTOM }}>
-        <View style={{ paddingHorizontal: 16 }}><PageTitle title="Folders" sub={`${folders.length} folder${folders.length === 1 ? '' : 's'}`} /></View>
+        <View style={{ paddingHorizontal: 16 }}><PageTitle title="Folders" sub={editing ? 'Tap folders to select them' : `${folders.length} folder${folders.length === 1 ? '' : 's'}`} /></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
           {folders.map((f, i) => {
             const front = frontPage(newest.find((n) => n.folder === f.name));
             return (
-              <Press key={f.name} scale={0.97} label={`${f.name}, ${f.count} notes`} onPress={() => push({ name: 'folder', folder: f.name })} outer={{ width: W / 2 }} style={{ alignItems: 'center', gap: 2, width: size, marginLeft: i % 2 === 0 ? 20 - 24 * u : W / 2 - 20 - 136 * u }}>
-                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} />
+              <Press key={f.name} scale={0.97} label={`${f.name}, ${f.count} notes`} onPress={() => { if (editing) { void Haptics.selectionAsync(); st.toggleSelected(f.name); } else push({ name: 'folder', folder: f.name }); }} outer={{ width: W / 2 }} style={{ alignItems: 'center', gap: 2, width: size, marginLeft: i % 2 === 0 ? 20 - 24 * u : W / 2 - 20 - 136 * u }}>
+                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} selected={editing && selected.includes(f.name)} />
                 <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 0 }}>
                   <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 16, lineHeight: 19, color: colors.text }}>{f.name}</Text>
                   <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>
@@ -283,9 +296,13 @@ export function FoldersScreen() {
         </View>
       </ScrollView>
       <BottomFade />
-      <BottomBar />
-      <TopBar left={<BackChip onPress={pop} />} right={<ChipIcon name="folderPlus" label="New folder" onPress={() => st.set({ newFolderOpen: true })} />} />
+      <BottomBar folders onRename={setRenaming} />
+      <TopBar
+        left={editing ? <SelectAllChip ids={folders.map((f) => f.name)} /> : <BackChip onPress={pop} />}
+        right={<><EditChip />{!editing && <ChipIcon name="folderPlus" label="New folder" onPress={() => st.set({ newFolderOpen: true })} />}</>}
+      />
       <NewFolderSheetHost />
+      <RenameSheet name={renaming} onClose={() => setRenaming(null)} />
     </View>
   );
 }
@@ -306,7 +323,7 @@ export function SearchScreen() {
   const hits = useMemo(() => {
     const q = tokens(query);
     if (!q.length) return [];
-    return notes.flatMap((n) => n.list.items.filter((it) => { const t = tokens(it.name); return q.every((w) => t.some((x) => x.startsWith(w))); }).map((it) => ({ key: n.id + it.id, note: n, line: it.name })));
+    return notes.flatMap((n) => linesOf(n).filter((l) => { const t = tokens(l); return q.every((w) => t.some((x) => x.startsWith(w))); }).map((l, i) => ({ key: n.id + i, note: n, line: l })));
   }, [query, notes]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
@@ -361,7 +378,8 @@ function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () =
 
 function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
-  useEffect(() => { if (visible) setName(''); }, [visible]);
+  const prefill = useStore((s) => s.newFolderName);
+  useEffect(() => { if (visible) setName(prefill); }, [visible, prefill]);
   const create = () => { if (!name.trim()) return; ease(); useStore.getState().addFolder(name); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onClose(); };
   const shown = name.trim() || 'Recipes';
   return (
@@ -373,14 +391,36 @@ function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () =>
         <Stack title={shown} lines={[]} empty="No notes yet" band={96} size={160} />
       </View>
       <Text style={[SUB, { marginLeft: 4, marginBottom: 6 }]}>Name</Text>
-      <TextInput value={name} onChangeText={setName} placeholder="Recipes" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
+      <TextInput value={name} onChangeText={setName} placeholder="Recipes" placeholderTextColor="#9A958B" autoFocus={!prefill} returnKeyType="done" onSubmitEditing={create} style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginLeft: 4 }}>
         <Icon name="mic" size={16} width={1.8} color={colors.inkSoft} />
-        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or hold the talk button and say “new folder, {shown}”.</Text>
+        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or hold the talk button and say “{name.trim() || 'new folder'}”.</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
         <View style={{ flex: 1 }}><Press onPress={onClose} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>
         <View style={{ flex: 1 }}><Press onPress={create} scale={0.97} disabled={!name.trim()} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.paper }}>Create</Text></Press></View>
+      </View>
+    </Sheet>
+  );
+}
+
+/** Rename one folder: the new name is written on the stack as it is typed. */
+function RenameSheet({ name, onClose }: { name: string | null; onClose: () => void }) {
+  const [text, setText] = useState('');
+  useEffect(() => { if (name) setText(name); }, [name]);
+  const st = useStore.getState();
+  const save = () => { if (name && st.renameFolder(name, text)) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onClose(); };
+  return (
+    <Sheet visible={!!name} onClose={onClose}>
+      <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>Rename folder</Text>
+      <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 4 }}>
+        <Stack title={text.trim() || name || ''} lines={[]} band={name ? st.bandOf(name) : 96} size={160} />
+      </View>
+      <Text style={[SUB, { marginLeft: 4, marginBottom: 6 }]}>Name</Text>
+      <TextInput value={text} onChangeText={setText} autoFocus selectTextOnFocus returnKeyType="done" onSubmitEditing={save} style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
+      <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
+        <View style={{ flex: 1 }}><Press onPress={onClose} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>
+        <View style={{ flex: 1 }}><Press onPress={save} scale={0.97} disabled={!text.trim()} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.paper }}>Rename</Text></Press></View>
       </View>
     </Sheet>
   );
@@ -413,7 +453,7 @@ function SettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => 
       </View>
     </Pressable>
   );
-  const exportAll = () => void Share.share({ title: 'Xchilp notes', message: notes.map((n) => `# ${n.title} (${n.folder})\n${n.list.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.name}`).join('\n')}`).join('\n\n') || 'No notes yet' });
+  const exportAll = () => void Share.share({ title: 'Xchilp notes', message: notes.map((n) => `# ${plainText(n)}`).join('\n\n') || 'No notes yet' });
   return (
     <Sheet visible={visible} onClose={onClose}>
       <Text style={[H1, { fontSize: 26, marginBottom: 10 }]}>Settings</Text>

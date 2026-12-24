@@ -4,9 +4,12 @@ import { emptyList, newId } from './core/ops';
 import { resolveName, type AppCommand } from './core/appcmd';
 import type { ListState, Timing } from './core/types';
 import type { Turn } from './engine/pipeline';
+import { DEMO_FOLDERS, DEMO_NOTES } from './demo';
 
 export type Phase = 'idle' | 'listening' | 'transcribing' | 'thinking';
-export type Note = { id: string; title: string; folder: string; list: ListState; updatedAt: number; pinned: boolean };
+/** A note is a checklist, plain text, or a poem. Text keeps paragraphs and a poem keeps its lines, both in `body`. */
+export type Kind = 'list' | 'text' | 'poem';
+export type Note = { id: string; title: string; folder: string; list: ListState; updatedAt: number; pinned: boolean; kind?: Kind; body?: string };
 export type Route = { name: 'note'; id: string } | { name: 'folder'; folder: string } | { name: 'folders' } | { name: 'recent' } | { name: 'search' };
 export type View2 = 'grid' | 'list';
 /** Where the band sits on a folder's stack, in points from the top of the 160pt drawing. */
@@ -15,7 +18,7 @@ export const BAND_POS = [56, 76, 96, 116, 128] as const;
 export type Mode = 'cloud' | 'device';
 export type Download = { state: 'none' | 'downloading' | 'loading' | 'ready' | 'error'; pct: number; error?: string };
 
-type Saved = { notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; folderView?: View2; recentView?: View2 };
+type Saved = { notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; made?: Record<string, number>; folderView?: View2; recentView?: View2 };
 
 type Store = Saved & {
   hydrated: boolean;
@@ -31,10 +34,15 @@ type Store = Saved & {
   llmLoaded: boolean;
   download: Download;
   histories: Record<string, ListState[]>;
+  bodies: Record<string, string[]>;
   bands: Record<string, number>;
+  /** When each folder was made, so a new empty folder shows first. */
+  made: Record<string, number>;
   folderView: View2;
   recentView: View2;
   newFolderOpen: boolean;
+  /** A name to start the New folder sheet with. Only the screenshot launches set it. */
+  newFolderName: string;
   editing: boolean;
   selected: string[];
 
@@ -49,9 +57,12 @@ type Store = Saved & {
   bandOf: (name: string) => number;
   toggleSelected: (id: string) => void;
   deleteSelected: () => void;
+  deleteFolders: (names: string[]) => void;
+  renameFolder: (from: string, to: string) => boolean;
+  say: (noteId: string, said: string) => string;
   seedDemo: () => void;
   addFolder: (name: string) => void;
-  addNote: (folder: string, title?: string) => Note;
+  addNote: (folder: string, title?: string, kind?: Kind) => Note;
   togglePin: (id: string) => boolean;
   deleteNote: (id: string) => void;
   deleteAll: () => void;
@@ -67,8 +78,8 @@ const oldFile = () => `${FS.documentDirectory}list.json`;
 
 export const useStore = create<Store>((set, get) => {
   const persist = () => {
-    const { notes, folders, mode, onboarded, bands, folderView, recentView } = get();
-    FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, folderView, recentView } satisfies Saved)).catch(() => {});
+    const { notes, folders, mode, onboarded, bands, made, folderView, recentView } = get();
+    FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, made, folderView, recentView } satisfies Saved)).catch(() => {});
   };
   const patchNote = (id: string, f: (n: Note) => Note) => {
     set({ notes: get().notes.map((n) => (n.id === id ? f(n) : n)) });
@@ -97,10 +108,13 @@ export const useStore = create<Store>((set, get) => {
     llmLoaded: false,
     download: { state: 'none', pct: 0 },
     histories: {},
+    bodies: {},
     bands: {},
+    made: {},
     folderView: 'grid',
     recentView: 'grid',
     newFolderOpen: false,
+    newFolderName: '',
     editing: false,
     selected: [],
 
@@ -109,7 +123,7 @@ export const useStore = create<Store>((set, get) => {
         const info = await FS.getInfoAsync(file());
         if (info.exists) {
           const s = JSON.parse(await FS.readAsStringAsync(file())) as Partial<Saved>;
-          set({ notes: s.notes ?? [], folders: s.folders?.length ? s.folders : ['Inbox'], mode: s.mode ?? null, onboarded: !!s.onboarded, bands: s.bands ?? {}, folderView: s.folderView ?? 'grid', recentView: s.recentView ?? 'grid' });
+          set({ notes: s.notes ?? [], folders: s.folders?.length ? s.folders : ['Inbox'], mode: s.mode ?? null, onboarded: !!s.onboarded, bands: s.bands ?? {}, made: s.made ?? {}, folderView: s.folderView ?? 'grid', recentView: s.recentView ?? 'grid' });
         } else {
           // One list from the first proof app becomes the first note.
           const old = await FS.getInfoAsync(oldFile());
@@ -145,7 +159,7 @@ export const useStore = create<Store>((set, get) => {
     folderList: () => {
       const count = new Map<string, number>();
       const latest = new Map<string, number>();
-      for (const f of get().folders) { count.set(f, 0); latest.set(f, 0); }
+      for (const f of get().folders) { count.set(f, 0); latest.set(f, get().made[f] ?? 0); }
       for (const n of get().notes) {
         count.set(n.folder, (count.get(n.folder) ?? 0) + 1);
         latest.set(n.folder, Math.max(latest.get(n.folder) ?? 0, n.updatedAt));
@@ -173,43 +187,66 @@ export const useStore = create<Store>((set, get) => {
       set({ notes: get().notes.filter((n) => !sel.has(n.id)), selected: [], editing: false });
       persist();
     },
+    /** Removes folders and every note inside them. */
+    deleteFolders: (names) => {
+      const gone = new Set(names);
+      const keep = get().folders.filter((f) => !gone.has(f));
+      set({ notes: get().notes.filter((n) => !gone.has(n.folder)), folders: keep.length ? keep : ['Inbox'], selected: [], editing: false });
+      persist();
+    },
+    renameFolder: (from, to) => {
+      const name = to.trim();
+      if (!name || name === from) return false;
+      if (get().folderList().some((f) => f.name.toLowerCase() === name.toLowerCase())) return false;
+      const move = <T,>(r: Record<string, T>) => { const o = { ...r }; if (from in o) { o[name] = o[from]; delete o[from]; } return o; };
+      set({ notes: get().notes.map((n) => (n.folder === from ? { ...n, folder: name } : n)), folders: get().folders.map((f) => (f === from ? name : f)), bands: move(get().bands), made: move(get().made), selected: [], editing: false });
+      persist();
+      return true;
+    },
+    /** What was said goes straight into a text note or a poem: a sentence joins the paragraph, a poem gets a new line. */
+    say: (noteId, said) => {
+      const n = get().notes.find((x) => x.id === noteId);
+      if (!n) return '';
+      const body = n.body ?? '';
+      const t = said.trim();
+      const lower = t.toLowerCase().replace(/[.!?,]+$/, '');
+      set({ bodies: { ...get().bodies, [noteId]: [...(get().bodies[noteId] ?? []), body].slice(-50) } });
+      let next = body, note = '';
+      if (/^(?:new|next) (?:paragraph|verse|stanza)$/.test(lower)) { next = body ? body + '\n\n' : body; note = n.kind === 'poem' ? 'New verse' : 'New paragraph'; }
+      else if (/^(?:delete|remove|scratch|undo) (?:that|the last (?:line|sentence|one))$/.test(lower)) {
+        const parts = n.kind === 'poem' ? body.split('\n') : body.split(/(?<=[.!?])\s+/);
+        while (parts.length && !parts[parts.length - 1].trim()) parts.pop();
+        parts.pop();
+        next = parts.join(n.kind === 'poem' ? '\n' : ' ').replace(/\s+$/, ''); note = 'Removed the last line';
+      } else if (n.kind === 'poem') { next = body && !body.endsWith('\n\n') ? body + '\n' + t : body + t; note = `Added “${t}”`; }
+      else { const s2 = /[.!?]$/.test(t) ? t : t + '.'; next = !body || body.endsWith('\n\n') ? body + cap1(s2) : body + ' ' + cap1(s2); note = 'Added'; }
+      patchNote(noteId, (x) => ({ ...x, body: next, updatedAt: Date.now() }));
+      return note;
+    },
 
     /** Sample notes that match the design boards, for screenshots and first looks. */
     seedDemo: () => {
-      const day = 86400000, now = Date.now();
-      const mk = (title: string, folder: string, daysAgo: number, items: [string, boolean?][], pinned = false): Note => ({
-        id: newId(), title, folder, pinned, updatedAt: now - daysAgo * day - Math.floor(Math.random() * 1000),
-        list: { title, grouped: false, items: items.map(([name, checked]) => ({ id: newId(), name, checked: !!checked })) },
-      });
-      const notes: Note[] = [
-        mk('Grocery list', 'Lists', 0, [['Milk'], ['Eggs'], ['Bananas', true], ['Bread', true], ['Coffee'], ['Greek yogurt'], ['Plantain'], ['Charger']], true),
-        mk('Dinner for six', 'Lists', 1, [['Jollof base'], ['Two chickens', true], ['Plantain'], ['Pepper mix'], ['Soft drinks'], ['Ice'], ['Paper plates']]),
-        mk('Packing list', 'Lists', 5, [['Charger'], ['Passport'], ['Two shirts'], ['Toothbrush'], ['Notebook'], ['Umbrella']]),
-        mk('Things to return', 'Lists', 8, [['The charger'], ['The blue folder'], ['The borrowed book']]),
-        mk('Showroom follow-ups', 'Hungkee', 1.2, [['Call the Ibadan dealer about the March order', true], ['Send the new price list'], ['Book the truck for Thursday'], ['Confirm spare parts'], ['Update the client group']], true),
-        mk('Price list questions', 'Hungkee', 12, [['Ask about the new model'], ['Delivery dates for January']]),
-        mk('Morning pages', 'Journal', 3, [['Woke early'], ['Wrote before the house was up'], ['Quiet until seven']]),
-        mk('Rain on the roof', 'Poems', 5.5, [['First two lines'], ['And a rhyme still to fix']]),
-        mk('Things to sort', 'Inbox', 8.5, [['Charger'], ['The blue folder'], ['The borrowed book'], ['And the spare key']]),
-        mk('Jollof base', 'Recipes', 12.5, [['Tomato'], ['Pepper'], ['Onion'], ['Thyme'], ['Stock']]),
-        mk('Doorbell', 'Ideas', 24, [['A quieter doorbell for the afternoon nap']]),
-        mk('Schedule', 'Work', 33, [['Draft the delivery schedule for the first week'], ['Order the display stands']]),
-      ];
-      const folders = ['Lists', 'Hungkee', 'Journal', 'Poems', 'Inbox', 'Recipes', 'Ideas', 'Work'];
-      const order = [2, 0, 3, 1, 4, 2, 0, 3];
-      set({ notes, folders, bands: Object.fromEntries(folders.map((f, i) => [f, order[i]])), onboarded: true, mode: get().mode ?? 'cloud', histories: {}, path: [], editing: false, selected: [] });
+      const now = Date.now();
+      const d0 = new Date(); d0.setHours(12, 0, 0, 0);
+      const notes: Note[] = DEMO_NOTES.map((d) => ({
+        id: newId(), title: d.title, folder: d.folder, pinned: d.pinned, kind: d.kind, body: d.body,
+        updatedAt: d.days === 0 ? now - (4 - d.order) * 60000 : d0.getTime() - d.days * 86400000 + d.order * 60000,
+        list: { title: d.title, grouped: false, items: d.items.map(([name, checked]) => ({ id: newId(), name, checked })) },
+      }));
+      set({ notes, folders: DEMO_FOLDERS.map(([f]) => f), bands: Object.fromEntries(DEMO_FOLDERS), made: {}, onboarded: true, mode: get().mode ?? 'cloud', histories: {}, bodies: {}, path: [], editing: false, selected: [] });
       persist();
     },
 
     addFolder: (name) => {
       const n = name.trim();
       if (!n || get().folderList().some((f) => f.name.toLowerCase() === n.toLowerCase())) return;
-      set({ folders: [...get().folders, n], bands: { ...get().bands, [n]: Math.floor(Math.random() * BAND_POS.length) } });
+      set({ folders: [...get().folders, n], bands: { ...get().bands, [n]: Math.floor(Math.random() * BAND_POS.length) }, made: { ...get().made, [n]: Date.now() } });
       persist();
     },
 
-    addNote: (folder, title = 'New list') => {
-      const note: Note = { id: newId(), title, folder, list: emptyList(title), updatedAt: Date.now(), pinned: false };
+    addNote: (folder, title, kind = 'list') => {
+      title = title ?? (kind === 'poem' ? 'New poem' : kind === 'text' ? 'New note' : 'New list');
+      const note: Note = { id: newId(), title, folder, list: emptyList(title), updatedAt: Date.now(), pinned: false, kind, body: '' };
       set({ notes: [...get().notes, note] });
       persist();
       return note;
@@ -239,6 +276,14 @@ export const useStore = create<Store>((set, get) => {
     },
 
     undo: (id) => {
+      const cur = get().notes.find((n) => n.id === id);
+      if (cur && isWritten(cur)) {
+        const b = get().bodies[id] ?? [];
+        if (!b.length) return false;
+        set({ bodies: { ...get().bodies, [id]: b.slice(0, -1) } });
+        patchNote(id, (n) => ({ ...n, body: b[b.length - 1] }));
+        return true;
+      }
       const h = get().histories[id] ?? [];
       const prev = h[h.length - 1];
       if (!prev) return false;
@@ -287,9 +332,9 @@ export const useStore = create<Store>((set, get) => {
             const f = resolveName(c.folder, folderNames);
             if (f) target = f; else { s.addFolder(c.folder); target = c.folder; }
           }
-          const n = s.addNote(target, c.title ?? 'New list');
+          const n = s.addNote(target, c.title, c.kind ?? 'list');
           set({ path: [...get().path.filter((r) => r.name !== 'note'), { name: 'note', id: n.id }] });
-          return { ok: true, note: `New list in ${target}` };
+          return { ok: true, note: `New ${c.kind === 'poem' ? 'poem' : c.kind === 'text' ? 'note' : 'list'} in ${target}` };
         }
         case 'pin':
         case 'unpin': {
@@ -324,8 +369,21 @@ export const useStore = create<Store>((set, get) => {
 });
 
 /** Small helpers shared by screens. */
+const cap1 = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
+export const isWritten = (n: Note) => n.kind === 'text' || n.kind === 'poem';
 export const doneCount = (n: Note) => n.list.items.filter((i) => i.checked).length;
-export const preview = (n: Note) => (n.list.items.length ? n.list.items.slice(0, 6).map((i) => i.name).join(', ') : 'Empty');
+/** A text note's paragraphs, or a poem's lines (an empty string marks the gap between verses). */
+export const paragraphs = (n: Note) => (n.body ?? '').split(/\n\s*\n/).map((p) => p.replace(/\n/g, ' ').trim()).filter(Boolean);
+export const poemLines = (n: Note) => (n.body ?? '').replace(/\n{3,}/g, '\n\n').split('\n').map((l) => l.trim());
+/** The lines to show for any kind of note: on a stack's front page, in previews, in search. */
+export const linesOf = (n: Note): string[] => n.kind === 'poem' ? poemLines(n).filter(Boolean) : n.kind === 'text' ? paragraphs(n).flatMap((p) => p.split(/(?<=[.!?])\s+/)) : n.list.items.map((i) => i.name);
+export const preview = (n: Note) => {
+  if (n.kind === 'poem') { const l = poemLines(n).filter(Boolean); return l.length ? l.slice(0, 2).join(' / ') : 'Empty'; }
+  if (n.kind === 'text') return paragraphs(n).join(' ') || 'Empty';
+  return n.list.items.length ? n.list.items.slice(0, 6).map((i) => i.name).join(', ') : 'Empty';
+};
+export const wordCount = (n: Note) => (n.body ?? '').split(/\s+/).filter(Boolean).length;
+export const plainText = (n: Note) => isWritten(n) ? `${n.title}\n${n.body ?? ''}` : `${n.title}\n${n.list.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.name}${i.qty ? ` (${i.qty})` : ''}`).join('\n')}`;
 
 export function shortWhen(ms: number): string {
   const d = new Date(ms);

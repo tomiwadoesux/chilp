@@ -14,10 +14,10 @@ struct SearchView: View {
         let q = Fuzzy.tokens(query)
         guard !q.isEmpty else { return [] }
         return model.notes.flatMap { n in
-            n.list.items.filter { item in
-                let t = Fuzzy.tokens(item.name)
+            n.lines.enumerated().filter { _, line in
+                let t = Fuzzy.tokens(line)
                 return q.allSatisfy { w in t.contains(where: { $0.hasPrefix(w) }) }
-            }.map { Hit(id: n.id + $0.id, note: n, line: $0.name) }
+            }.map { Hit(id: n.id + String($0.offset), note: n, line: $0.element) }
         }
     }
 

@@ -215,12 +215,24 @@ struct BackChip: View {
     }
 }
 
+/// Select all, on the left while editing folders.
+struct SelectAllChip: View {
+    @Environment(AppModel.self) private var model
+    var body: some View {
+        let names = Set(model.folders.map { $0.name })
+        let all = !names.isEmpty && model.selectedFolders == names
+        Button { withAnimation(.house) { model.selectedFolders = all ? [] : names } } label: { ChipText(text: all ? "Select none" : "Select all") }
+            .buttonStyle(Press())
+            .sensoryFeedback(.selection, trigger: model.selectedFolders)
+    }
+}
+
 /// Edit, or Done while editing.
 struct EditChip: View {
     @Environment(AppModel.self) private var model
     var body: some View {
         Button {
-            withAnimation(.house) { model.editing.toggle(); model.selected = [] }
+            withAnimation(.house) { model.editing.toggle(); model.selected = []; model.selectedFolders = [] }
         } label: { ChipText(text: model.editing ? "Done" : "Edit", filled: model.editing) }
             .buttonStyle(Press())
             .sensoryFeedback(.selection, trigger: model.editing)
@@ -274,30 +286,73 @@ struct PageTitle: View {
 struct BottomBar: View {
     @Environment(AppModel.self) private var model
     @State private var pressing = false
+    /// On the All folders page the bar acts on folders: Rename and Delete.
+    var folders = false
+    @State private var confirm = false
+    @State private var renaming = false
+    @State private var newName = ""
 
     var listening: Bool { model.phase == .listening }
+    var count: Int { folders ? model.selectedFolders.count : model.selected.count }
+    var what: String { folders ? "folder" : "note" }
+
+    /// “Dinner for six” and “Sunday”, or the first two and how many more.
+    var named: String {
+        let names = folders ? model.selectedFolders.sorted() : model.notes.filter { model.selected.contains($0.id) }.map { $0.title }
+        let q = names.map { "“\($0)”" }
+        return q.count <= 2 ? q.joined(separator: " and ") : q.prefix(2).joined(separator: ", ") + " and \(q.count - 2) more"
+    }
+    var inside: Int { model.notes.filter { model.selectedFolders.contains($0.folder) }.count }
 
     var body: some View {
         if model.editing {
             VStack(spacing: 8) {
-                Text(model.selected.isEmpty ? "Tap notes to select them" : "\(model.selected.count) note\(model.selected.count == 1 ? "" : "s") selected")
+                Text(count == 0 ? "Tap \(what)s to select them" : "\(count) \(what)\(count == 1 ? "" : "s") selected")
                     .font(Face.ui(13)).foregroundStyle(Ink.soft)
-                Button { withAnimation(.house) { model.deleteSelected() } } label: {
-                    Text("Delete").font(Face.ui(16, .semibold)).foregroundStyle(Ink.live)
-                        .frame(maxWidth: .infinity).frame(height: 52)
-                        .glassEffect(.regular.interactive(), in: .capsule)
+                HStack(spacing: 0) {
+                    if folders {
+                        action("pencil", "Rename", Ink.ink, on: count == 1) { newName = model.selectedFolders.first ?? ""; renaming = true }
+                    }
+                    action("trash", "Delete", Ink.live, on: count > 0) { confirm = true }
                 }
-                .buttonStyle(Press(scale: 0.98))
-                .disabled(model.selected.isEmpty)
-                .opacity(model.selected.isEmpty ? 0.5 : 1)
+                .padding(.horizontal, 6)
+                .glassEffect(.regular, in: RoundedRectangle(cornerRadius: 22, style: .continuous))
             }
             .padding(.horizontal, 16).padding(.bottom, 10)
+            // Deleting asks once, with the phone's own alert.
+            .alert("Delete \(count) \(what)\(count == 1 ? "" : "s")?", isPresented: $confirm) {
+                Button("Cancel", role: .cancel) {}
+                Button("Delete", role: .destructive) { withAnimation(.house) { if folders { model.deleteFolders() } else { model.deleteSelected() } } }
+            } message: {
+                Text(folders ? "\(named) and the \(inside) note\(inside == 1 ? "" : "s") inside will be removed from this phone. You can’t undo this."
+                             : "\(named) will be removed from this phone. You can’t undo this.")
+            }
+            .alert("Rename folder", isPresented: $renaming) {
+                TextField("Name", text: $newName)
+                Button("Cancel", role: .cancel) {}
+                Button("Rename") { if let from = model.selectedFolders.first { withAnimation(.house) { _ = model.renameFolder(from, to: newName) } } }
+            }
         } else {
             VStack(spacing: 10) {
                 TranscriptStrip(noteId: "").padding(.horizontal, 16)
                 bar
             }
         }
+    }
+
+    func action(_ icon: String, _ label: String, _ color: Color, on: Bool, _ run: @escaping () -> Void) -> some View {
+        Button(action: run) {
+            VStack(spacing: 3) {
+                Image(systemName: icon).font(.system(size: 16, weight: .medium))
+                Text(label).font(Face.ui(12, .semibold))
+            }
+            .foregroundStyle(color)
+            .frame(maxWidth: .infinity).frame(height: 56)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(Press(scale: 0.97))
+        .disabled(!on)
+        .opacity(on ? 1 : 0.4)
     }
 
     var bar: some View {
@@ -342,6 +397,8 @@ struct BottomBar: View {
 struct ListScreen<Content: View, T: View>: View {
     @Environment(AppModel.self) private var model
     var top: CGFloat = 64
+    /// The All folders page: the bottom bar and "Select all" act on folders.
+    var folders = false
     @ViewBuilder var content: Content
     @ViewBuilder var trailing: T
 
@@ -354,13 +411,15 @@ struct ListScreen<Content: View, T: View>: View {
             }
             .scrollIndicators(.hidden)
             BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
-            BottomBar()
+            BottomBar(folders: folders)
         }
         .overlay(alignment: .top) {
-            TopBar { BackChip() } trailing: { trailing }
+            TopBar {
+                if folders && model.editing { SelectAllChip() } else { BackChip() }
+            } trailing: { trailing }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onDisappear { model.editing = false; model.selected = [] }
+        .onDisappear { model.editing = false; model.selected = []; model.selectedFolders = [] }
     }
 }
 
@@ -426,9 +485,9 @@ struct AllFoldersView: View {
 
     var body: some View {
         let folders = model.folders
-        ListScreen {
+        ListScreen(folders: true) {
             VStack(spacing: 0) {
-                PageTitle(title: "Folders", sub: "\(folders.count) folder\(folders.count == 1 ? "" : "s")").padding(.horizontal, 16)
+                PageTitle(title: "Folders", sub: model.editing ? "Tap folders to select them" : "\(folders.count) folder\(folders.count == 1 ? "" : "s")").padding(.horizontal, 16)
                 GeometryReader { g in
                     // The band is 112 of the drawing's 160 points wide and starts 24 in. Two stacks are sized
                     // so the left band starts on the left page margin and the right band ends on the right one.
@@ -438,7 +497,9 @@ struct AllFoldersView: View {
                     let rowH = size + 40 + 18
                     ZStack(alignment: .topLeading) {
                         ForEach(Array(folders.enumerated()), id: \.offset) { i, f in
-                            NavigationLink(value: Route.folder(f.name)) { tile(f.name, f.count, size) }
+                            Button {
+                                if model.editing { model.toggleFolder(f.name) } else { model.path.append(.folder(f.name)) }
+                            } label: { tile(f.name, f.count, size) }
                                 .buttonStyle(Press(scale: 0.97))
                                 .offset(x: i % 2 == 0 ? 20 - 24 * u : w - 20 - 136 * u, y: CGFloat(i / 2) * rowH)
                         }
@@ -447,10 +508,14 @@ struct AllFoldersView: View {
                 .frame(height: gridHeight(folders.count))
             }
         } trailing: {
-            Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
-                .buttonStyle(Press())
-                .accessibilityLabel("New folder")
+            EditChip()
+            if !model.editing {
+                Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
+                    .buttonStyle(Press())
+                    .accessibilityLabel("New folder")
+            }
         }
+        .sensoryFeedback(.selection, trigger: model.selectedFolders)
     }
 
     func gridHeight(_ n: Int) -> CGFloat {
@@ -462,7 +527,7 @@ struct AllFoldersView: View {
     func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
         let front = model.notesIn(name).first
         return VStack(spacing: 2) {
-            StackView(title: front?.title ?? "", lines: front?.list.items.prefix(8).map { $0.name } ?? [], count: count, band: model.bandOf(name), size: size)
+            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size, selected: model.editing && model.selectedFolders.contains(name))
             VStack(spacing: 1) {
                 Text(name).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
                 Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)
@@ -535,19 +600,33 @@ struct NoteCard: View {
                 Text(note.title).font(Face.serif(18, bold: true)).foregroundStyle(on ? Ink.paper : Ink.text)
                     .lineLimit(2).multilineTextAlignment(.leading).padding(.bottom, 8)
                 VStack(alignment: .leading, spacing: 0) {
-                    ForEach(note.list.items.prefix(10)) { it in
-                        HStack(spacing: 6) {
-                            Tick(done: it.checked, size: 9, on: on)
-                            Text(it.name).font(Face.serif(10)).strikethrough(it.checked).lineLimit(1)
-                                .foregroundStyle(it.checked ? soft : (on ? Ink.paper : Ink.note))
+                    if note.kind == "text" {
+                        Text(note.paragraphs.isEmpty ? "Empty" : note.paragraphs.joined(separator: "\n")).font(Face.serif(10)).lineSpacing(3.5)
+                            .foregroundStyle(on ? Ink.paper : Ink.note).lineLimit(11).multilineTextAlignment(.leading)
+                    } else if note.kind == "poem" {
+                        // A poem keeps its lines, in italic, with a thin rule down the left.
+                        VStack(alignment: .leading, spacing: 0) {
+                            ForEach(Array(note.poemLines.filter { !$0.isEmpty }.prefix(10).enumerated()), id: \.offset) { _, l in
+                                Text(l).font(Face.italic(10)).lineLimit(1).foregroundStyle(on ? Ink.paper : Ink.note).frame(height: 15)
+                            }
                         }
-                        .frame(height: 15)
+                        .padding(.leading, 9)
+                        .overlay(alignment: .leading) { Rectangle().fill(on ? Ink.paper.opacity(0.5) : Ink.rule).frame(width: 1) }
+                    } else {
+                        ForEach(note.list.items.prefix(10)) { it in
+                            HStack(spacing: 6) {
+                                Tick(done: it.checked, size: 9, on: on)
+                                Text(it.name).font(Face.serif(10)).strikethrough(it.checked).lineLimit(1)
+                                    .foregroundStyle(it.checked ? soft : (on ? Ink.paper : Ink.note))
+                            }
+                            .frame(height: 15)
+                        }
+                        if total == 0 { Text("Empty").font(Face.serif(10)).foregroundStyle(soft) }
                     }
-                    if total == 0 { Text("Empty").font(Face.serif(10)).foregroundStyle(soft) }
                 }
                 .frame(maxHeight: .infinity, alignment: .top)
                 .clipped()
-                if total > 0 {
+                if total > 0 && !note.isWritten {
                     HStack(spacing: 10) {
                         Track(part: Double(note.done) / Double(total))
                         Text("\(note.done) of \(total)").font(Face.ui(11)).monospacedDigit().foregroundStyle(soft)
@@ -588,20 +667,23 @@ struct NoteRowCard: View {
                     Color.clear.frame(maxWidth: .infinity).frame(height: 20)
                         .overlay(alignment: .leading) {
                             HStack(spacing: 12) {
-                                ForEach(note.list.items.prefix(4)) { it in
+                                if note.isWritten {
+                                    Text(note.preview).font(note.kind == "poem" ? Face.italic(14) : Face.serif(14)).lineLimit(1).foregroundStyle(fg)
+                                }
+                                ForEach(note.isWritten ? [] : Array(note.list.items.prefix(4))) { it in
                                     HStack(spacing: 6) {
                                         Tick(done: it.checked, size: 11, on: on)
                                         Text(it.name).font(Face.serif(14)).strikethrough(it.checked).lineLimit(1)
                                             .foregroundStyle(it.checked ? soft : fg)
                                     }
                                 }
-                                if total == 0 { Text("Empty").font(Face.serif(14)).foregroundStyle(soft) }
+                                if total == 0 && !note.isWritten { Text("Empty").font(Face.serif(14)).foregroundStyle(soft) }
                             }
                             .fixedSize()
                         }
                         .clipped()
                         .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.88), .init(color: .clear, location: 1)], startPoint: .leading, endPoint: .trailing))
-                    if total > 0 {
+                    if total > 0 && !note.isWritten {
                         Track(part: Double(note.done) / Double(total)).frame(width: 28)
                         Text("\(note.done) of \(total)").font(Face.ui(11)).monospacedDigit().foregroundStyle(soft)
                     }

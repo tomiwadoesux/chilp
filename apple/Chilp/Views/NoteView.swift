@@ -22,11 +22,24 @@ struct NoteView: View {
                         HStack(alignment: .center) {
                             Text(subtitle(note)).font(Face.ui(13)).foregroundStyle(Ink.soft)
                             Spacer()
-                            if !note.list.items.isEmpty { sortButton(note) }
+                            if !note.list.items.isEmpty && !note.isWritten { sortButton(note) }
                         }
                         .padding(.top, 2).padding(.bottom, 12)
 
-                        if note.list.items.isEmpty {
+                        // Plain text: paragraphs in Newsreader. A poem: its own lines, in italic, with a gap between verses.
+                        if note.kind == "text" {
+                            ForEach(Array(note.paragraphs.enumerated()), id: \.offset) { _, p in
+                                Text(p).font(Face.serif(19)).lineSpacing(6).foregroundStyle(Ink.text).padding(.bottom, 18)
+                                    .transition(.blurReplace)
+                            }
+                        } else if note.kind == "poem" {
+                            ForEach(Array(note.poemLines.enumerated()), id: \.offset) { _, l in
+                                if l.isEmpty { Color.clear.frame(height: 22) }
+                                else { Text(l).font(Face.italic(19)).foregroundStyle(Ink.text).frame(minHeight: 31, alignment: .leading).transition(.blurReplace) }
+                            }
+                        }
+
+                        if note.list.items.isEmpty && note.body.isEmpty {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Hold the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
                                 Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
@@ -34,7 +47,7 @@ struct NoteView: View {
                             .padding(.top, 40)
                         }
 
-                        ForEach(groups(note.list), id: \.title) { g in
+                        ForEach(note.isWritten ? [] : groups(note.list), id: \.title) { g in
                             if !g.title.isEmpty {
                                 Text(g.title).font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 14).padding(.bottom, 2)
                             }
@@ -63,6 +76,7 @@ struct NoteView: View {
                     .padding(.top, 58)
                     .padding(.bottom, 230)
                     .animation(.house, value: note.list)
+                    .animation(.house, value: note.body)
                 }
             }
             .scrollIndicators(.hidden)
@@ -142,13 +156,13 @@ struct NoteView: View {
 
     func subtitle(_ n: Note) -> String {
         let when = n.updatedAt.shortWhen + ", " + n.updatedAt.formatted(date: .omitted, time: .shortened)
+        if n.kind == "poem" { let c = n.poemLines.filter { !$0.isEmpty }.count; return when + (c == 0 ? " · empty" : " · \(c) line\(c == 1 ? "" : "s")") }
+        if n.kind == "text" { return when + (n.words == 0 ? " · empty" : " · \(n.words) word\(n.words == 1 ? "" : "s")") }
         if n.list.items.isEmpty { return when + " · empty" }
         return when + " · \(n.list.items.count) item\(n.list.items.count == 1 ? "" : "s"), \(n.done) done"
     }
 
-    func plainText(_ n: Note) -> String {
-        n.title + "\n" + n.list.items.map { ($0.checked ? "[x] " : "[ ] ") + $0.name + ($0.qty.map { " (" + $0 + ")" } ?? "") }.joined(separator: "\n")
-    }
+    func plainText(_ n: Note) -> String { n.plainText }
 
     struct Bucket { let title: String; let items: [Item] }
 

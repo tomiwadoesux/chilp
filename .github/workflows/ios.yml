@@ -75,11 +75,18 @@ jobs:
           # Every designed screen with the sample notes: one launch and one screenshot each.
           xcrun simctl terminate "$DEV" com.xchilp.app || true
           xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES -screen home; sleep 14
-          for S in home allFolders folder folderList recent recentList edit newFolder; do
+          for S in home allFolders foldersEdit folder folderList recent recentList edit newFolder noteText notePoem; do
             xcrun simctl terminate "$DEV" com.xchilp.app || true
             xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES -screen "$S"
             sleep 10; xcrun simctl io "$DEV" screenshot "shots/d-$S.png"
           done
+          # A folder made during the run keeps the band position it was given: make it, then quit and look again.
+          xcrun simctl terminate "$DEV" com.xchilp.app || true
+          xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES -screen makeFolder
+          sleep 10; xcrun simctl io "$DEV" screenshot "shots/e-made-folder.png"
+          xcrun simctl terminate "$DEV" com.xchilp.app || true
+          xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES -screen allFolders
+          sleep 10; xcrun simctl io "$DEV" screenshot "shots/e-made-folder-after-relaunch.png"
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "Chilp"' --style compact 2>/dev/null | tail -40 > shots/app-log.txt || true
           xcrun simctl spawn "$DEV" launchctl list | grep -i chilp && echo "still running" > shots/alive.txt || echo "NOT RUNNING (crashed?)" > shots/alive.txt
           cat shots/alive.txt

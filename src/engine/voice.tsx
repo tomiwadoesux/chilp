@@ -90,6 +90,13 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
         now = useStore.getState();
       }
       const note = now.notes.find((n) => n.id === noteId)!;
+      // A text note or a poem takes the words as they are; only lists go through the list brain.
+      if (note.kind === 'text' || note.kind === 'poem') {
+        const said = useStore.getState().say(noteId, stt.text);
+        st.set({ lastNote: said, lastTiming: { totalMs: stt.ms, source: 'code', sttMs: stt.ms } as any, tick: useStore.getState().tick + 1 });
+        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        return;
+      }
       const model = st.mode === 'device' && st.llmLoaded ? 'device' : 'cloud';
       const turn = await handleUtterance(stt.text, note.list, now.histories[noteId] ?? [], { sttMs: stt.ms, model });
       useStore.getState().commit(noteId, turn, turn.history);

@@ -39,16 +39,21 @@ function Root() {
       const st = useStore.getState();
       const open = () => {
         const s = useStore.getState();
-        if (!s.notes.some((n) => n.title === 'Showroom follow-ups')) s.seedDemo();
+        if (!s.notes.some((n) => n.title === 'Evening pages 1')) s.seedDemo();
         const set = useStore.getState().set;
-        set({ onboarded: true, newFolderOpen: false, editing: false, selected: [] });
+        set({ onboarded: true, newFolderOpen: false, newFolderName: '', editing: false, selected: [] });
+        const byTitle = (t: string) => useStore.getState().notes.find((n) => n.title === t)?.id ?? '';
         switch (m[1]) {
           case 'folders': set({ path: [{ name: 'folders' }] }); break;
           case 'folder': set({ folderView: 'grid', path: [{ name: 'folder', folder: 'Lists' }] }); break;
           case 'folderList': set({ folderView: 'list', path: [{ name: 'folder', folder: 'Lists' }] }); break;
           case 'recent': set({ recentView: 'grid', path: [{ name: 'recent' }] }); break;
           case 'recentList': set({ recentView: 'list', path: [{ name: 'recent' }] }); break;
-          case 'newFolder': set({ path: [], newFolderOpen: true }); break;
+          case 'newFolder': set({ path: [], newFolderName: 'Recipes', newFolderOpen: true }); break;
+          case 'foldersEdit': set({ path: [{ name: 'folders' }], editing: true, selected: ['Poems'] }); break;
+          case 'noteText': set({ path: [{ name: 'note', id: byTitle('Call notes') }] }); break;
+          case 'notePoem': set({ path: [{ name: 'note', id: byTitle('The walk home') }] }); break;
+          case 'makeFolder': useStore.getState().addFolder('Garden'); set({ path: [{ name: 'folders' }] }); break;
           case 'edit': set({ path: [], editing: true }); break;
           default: set({ path: [] });
         }

@@ -1,9 +1,9 @@
 import React from 'react';
-import { Pressable, Text, View } from 'react-native';
+import { Alert, Pressable, Text, View } from 'react-native';
 import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { useStore, doneCount, shortWhen, type Note, type View2 } from '../store';
+import { useStore, doneCount, shortWhen, isWritten, paragraphs, poemLines, preview, type Note, type View2 } from '../store';
 import { BOTTOM, frost, Icon, Press, TalkButton, TranscriptStrip } from './parts';
 
 /** The small dithered square that stands for a note's folder. */
@@ -60,15 +60,22 @@ export function NoteCard({ note: n }: { note: Note }) {
       </View>
       <Text numberOfLines={2} style={{ fontFamily: fonts.serifBold, fontSize: 18, lineHeight: 23, color: fg, marginBottom: 8 }}>{n.title}</Text>
       <View style={{ flex: 1, overflow: 'hidden' }}>
-        {n.list.items.slice(0, 10).map((it) => (
+        {n.kind === 'text' && <Text numberOfLines={11} style={{ fontFamily: fonts.serif, fontSize: 10, lineHeight: 15, color: on ? colors.paper : colors.note }}>{paragraphs(n).join('\n') || 'Empty'}</Text>}
+        {n.kind === 'poem' && (
+          // A poem keeps its lines, in italic, with a thin rule down the left.
+          <View style={{ borderLeftWidth: 1, borderColor: on ? 'rgba(244,241,234,0.5)' : colors.rule, paddingLeft: 9 }}>
+            {poemLines(n).filter(Boolean).slice(0, 10).map((l, i) => <Text key={i} numberOfLines={1} style={{ fontFamily: fonts.serifItalic, fontSize: 10, lineHeight: 15, color: on ? colors.paper : colors.note }}>{l}</Text>)}
+          </View>
+        )}
+        {!isWritten(n) && n.list.items.slice(0, 10).map((it) => (
           <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6, height: 15 }}>
             <Tick done={it.checked} size={9} soft={on} />
             <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.serif, fontSize: 10, lineHeight: 15, color: it.checked ? soft : on ? colors.paper : colors.note, textDecorationLine: it.checked ? 'line-through' : 'none' }}>{it.name}</Text>
           </View>
         ))}
-        {total === 0 && <Text style={{ fontFamily: fonts.serif, fontSize: 10, lineHeight: 15, color: soft }}>Empty</Text>}
+        {total === 0 && !isWritten(n) && <Text style={{ fontFamily: fonts.serif, fontSize: 10, lineHeight: 15, color: soft }}>Empty</Text>}
       </View>
-      {total > 0 && (
+      {total > 0 && !isWritten(n) && (
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 14, marginTop: 12 }}>
           <Track pct={doneCount(n) / total} />
           <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: soft }}>{doneCount(n)} of {total}</Text>
@@ -93,16 +100,17 @@ export function NoteRowCard({ note: n }: { note: Note }) {
       </View>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 20, paddingLeft: 22 }}>
         <View style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 12, overflow: 'hidden' }}>
-          {n.list.items.slice(0, 4).map((it) => (
+          {isWritten(n) && <Text numberOfLines={1} style={{ flex: 1, fontFamily: n.kind === 'poem' ? fonts.serifItalic : fonts.serif, fontSize: 14, lineHeight: 20, color: fg }}>{preview(n)}</Text>}
+          {!isWritten(n) && n.list.items.slice(0, 4).map((it) => (
             <View key={it.id} style={{ flexDirection: 'row', alignItems: 'center', gap: 6 }}>
               <Tick done={it.checked} size={11} soft={on} />
               <Text numberOfLines={1} style={{ fontFamily: fonts.serif, fontSize: 14, lineHeight: 20, color: it.checked ? soft : fg, textDecorationLine: it.checked ? 'line-through' : 'none' }}>{it.name}</Text>
             </View>
           ))}
-          {total === 0 && <Text style={{ fontFamily: fonts.serif, fontSize: 14, color: soft }}>Empty</Text>}
+          {total === 0 && !isWritten(n) && <Text style={{ fontFamily: fonts.serif, fontSize: 14, color: soft }}>Empty</Text>}
         </View>
-        {total > 0 && <Track pct={doneCount(n) / total} width={28} />}
-        {total > 0 && <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: soft }}>{doneCount(n)} of {total}</Text>}
+        {total > 0 && !isWritten(n) && <Track pct={doneCount(n) / total} width={28} />}
+        {total > 0 && !isWritten(n) && <Text style={{ fontFamily: fonts.sans, fontSize: 11, color: soft }}>{doneCount(n)} of {total}</Text>}
       </View>
     </Press>
   );
@@ -126,18 +134,47 @@ export function ViewSwitch({ view, onChange }: { view: View2; onChange: (v: View
   );
 }
 
-/** Search field and talk button, the same on every list screen. In edit mode it becomes the delete bar. */
-export function BottomBar() {
+/** “Dinner for six” and “Sunday”, or the first two and how many more. */
+const named = (names: string[]) => {
+  const q = names.map((n) => `“${n}”`);
+  return q.length <= 2 ? q.join(' and ') : `${q.slice(0, 2).join(', ')} and ${q.length - 2} more`;
+};
+
+/** Search field and talk button, the same on every list screen. In edit mode it becomes the bar for what is selected:
+ *  Delete for notes, Rename and Delete for folders. Deleting asks once, with the phone's own alert. */
+export function BottomBar({ folders, onRename }: { folders?: boolean; onRename?: (name: string) => void }) {
   const editing = useStore((s) => s.editing);
-  const count = useStore((s) => s.selected.length);
+  const selected = useStore((s) => s.selected);
+  const count = selected.length;
   const push = useStore((s) => s.push);
   if (editing) {
+    const what = folders ? 'folder' : 'note';
+    const askDelete = () => {
+      const st = useStore.getState();
+      void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+      const names = folders ? selected : st.notes.filter((n) => selected.includes(n.id)).map((n) => n.title);
+      const inside = folders ? st.notes.filter((n) => selected.includes(n.folder)).length : 0;
+      Alert.alert(
+        `Delete ${count} ${what}${count === 1 ? '' : 's'}?`,
+        folders
+          ? `${named(names)} and the ${inside} note${inside === 1 ? '' : 's'} inside will be removed from this phone. You can’t undo this.`
+          : `${named(names)} will be removed from this phone. You can’t undo this.`,
+        [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => (folders ? st.deleteFolders(selected) : st.deleteSelected()) }],
+      );
+    };
+    const action = (icon: 'pencil' | 'trash', label: string, color: string, on: boolean, onPress: () => void) => (
+      <Pressable onPress={onPress} disabled={!on} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: on ? 1 : 0.4 }}>
+        <Icon name={icon} size={18} width={1.9} color={color} />
+        <Text style={{ fontFamily: fonts.sansBold, fontSize: 12, color }}>{label}</Text>
+      </Pressable>
+    );
     return (
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 8, paddingHorizontal: 16 }}>
-        <Text style={{ textAlign: 'center', fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>{count === 0 ? 'Tap notes to select them' : `${count} note${count === 1 ? '' : 's'} selected`}</Text>
-        <Press onPress={() => { void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning); useStore.getState().deleteSelected(); }} disabled={count === 0} scale={0.98} label="Delete selected notes" style={[frost, { height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }]}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.live }}>Delete</Text>
-        </Press>
+        <Text style={{ textAlign: 'center', fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>{count === 0 ? `Tap ${what}s to select them` : `${count} ${what}${count === 1 ? '' : 's'} selected`}</Text>
+        <View style={[frost, { borderRadius: 22, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }]}>
+          {folders && action('pencil', 'Rename', colors.ink, count === 1, () => onRename?.(selected[0]))}
+          {action('trash', 'Delete', colors.live, count > 0, askDelete)}
+        </View>
       </View>
     );
   }
@@ -161,6 +198,16 @@ export function EditChip() {
   return (
     <Press onPress={() => { void Haptics.selectionAsync(); useStore.getState().set({ editing: !editing, selected: [] }); }} label={editing ? 'Done' : 'Edit'} style={[frost, { height: 38, borderRadius: 19, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' }, editing && { backgroundColor: colors.ink, borderColor: colors.ink }]}>
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: editing ? colors.paper : colors.ink }}>{editing ? 'Done' : 'Edit'}</Text>
+    </Press>
+  );
+}
+
+/** Select all, shown on the left while editing folders. */
+export function SelectAllChip({ ids }: { ids: string[] }) {
+  const all = useStore((s) => ids.length > 0 && ids.every((i) => s.selected.includes(i)));
+  return (
+    <Press onPress={() => { void Haptics.selectionAsync(); useStore.getState().set({ selected: all ? [] : ids }); }} label={all ? 'Select none' : 'Select all'} style={[frost, { height: 38, borderRadius: 19, paddingHorizontal: 14, alignItems: 'center', justifyContent: 'center' }]}>
+      <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.ink }}>{all ? 'Select none' : 'Select all'}</Text>
     </Press>
   );
 }

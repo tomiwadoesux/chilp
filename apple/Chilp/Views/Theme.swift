@@ -28,6 +28,8 @@ enum Face {
     static func serif(_ size: CGFloat, bold: Bool = false) -> Font {
         .custom(bold ? "Newsreader-SemiBold" : "Newsreader-Regular", size: size)
     }
+    /// Poems are set in Newsreader italic.
+    static func italic(_ size: CGFloat) -> Font { .custom("Newsreader-Italic", size: size) }
 }
 
 extension Date {
@@ -131,6 +133,8 @@ struct StackView: View {
     var band: Int = 96
     var size: CGFloat = 160
     var empty: String? = nil
+    /// Selected in edit mode: the writing gives way to a plain light page with a tick.
+    var selected = false
 
     var body: some View {
         let u = size / 160
@@ -147,6 +151,13 @@ struct StackView: View {
             .frame(width: 80 * u, height: 114 * u, alignment: .topLeading)
             .clipped()
             .offset(x: 40 * u, y: 21 * u)
+            .opacity(selected ? 0 : 1)
+            if selected {
+                Rectangle().fill(Ink.paper).frame(width: 92 * u, height: 124 * u).offset(x: 34 * u, y: 16 * u)
+                Image(systemName: "checkmark").font(.system(size: 24 * u, weight: .semibold)).foregroundStyle(Ink.ink)
+                    .frame(width: 92 * u, height: 34 * u)
+                    .offset(x: 34 * u, y: CGFloat(band > 90 ? 42 : band + 38) * u)
+            }
             Rectangle().fill(Ink.paper).frame(width: 112 * u, height: 24 * u).offset(x: 24 * u, y: CGFloat(band - 12) * u)
             Image("stack-band-\(band)").interpolation(.none).resizable().frame(width: size, height: size)
             if let count {
