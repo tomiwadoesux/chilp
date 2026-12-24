@@ -141,7 +141,7 @@ jobs:
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0"><dict>
             <key>method</key><string>app-store-connect</string>
-            <key>destination</key><string>upload</string>
+            <key>destination</key><string>export</string>
             <key>signingStyle</key><string>automatic</string>
             <key>teamID</key><string>$APPLE_TEAM_ID</string>
             <key>uploadSymbols</key><true/>
@@ -151,4 +151,17 @@ jobs:
             -exportOptionsPlist build/export.plist -allowProvisioningUpdates \
             -authenticationKeyPath "$KEY" -authenticationKeyID "$ASC_KEY_ID" -authenticationKeyIssuerID "$ASC_ISSUER_ID" | tail -30
           test ${PIPESTATUS[0]} -eq 0
+          IPA=$(ls build/export/*.ipa | head -1)
+          ls -la "$IPA"
+          # Apple's upload sometimes hangs without an answer. Give each try ten minutes, then try again.
+          OK=0
+          for TRY in 1 2 3; do
+            echo "upload try $TRY"
+            if perl -e 'alarm shift; exec @ARGV' 600 xcrun altool --upload-app -f "$IPA" -t ios \
+                 --apiKey "$ASC_KEY_ID" --apiIssuer "$ASC_ISSUER_ID" 2>&1 | tee build/upload.log | tail -25; then
+              if grep -qiE "No errors uploading|UPLOAD SUCCEEDED|already been uploaded|bundle version must be higher" build/upload.log; then OK=1; break; fi
+            fi
+            sleep 20
+          done
+          test $OK -eq 1
           echo "Uploaded build $BUILD_NO to App Store Connect; it appears in TestFlight after processing."
