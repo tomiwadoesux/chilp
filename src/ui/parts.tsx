@@ -6,8 +6,12 @@ import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, preview, shortWhen, type Note } from '../store';
 import { useVoice } from '../engine/voice';
+import { initialWindowMetrics } from 'react-native-safe-area-context';
 
-export const TOP = (StatusBar.currentHeight ?? 24) + 6;
+// The app draws edge to edge, so everything keeps clear of the status bar and the system navigation.
+const inset = initialWindowMetrics?.insets;
+export const TOP = Math.max(inset?.top ?? 0, StatusBar.currentHeight ?? 0, 24) + 8;
+export const BOTTOM = (inset?.bottom ?? 0) + 14;
 
 // ---------- icons (drawn, so no icon font is needed)
 
@@ -58,11 +62,11 @@ export function Logo({ size = 34, color = colors.ink }: { size?: number; color?:
 const SPRING = { tension: 300, friction: 20, useNativeDriver: true };
 
 /** Every tappable thing answers the finger at once: a small, fast, interruptible scale. */
-export function Press({ onPress, children, style, scale = 0.96, label, disabled }: { onPress?: () => void; children: React.ReactNode; style?: StyleProp<ViewStyle>; scale?: number; label?: string; disabled?: boolean }) {
+export function Press({ onPress, children, style, outer, scale = 0.96, label, disabled }: { onPress?: () => void; children: React.ReactNode; style?: StyleProp<ViewStyle>; outer?: StyleProp<ViewStyle>; scale?: number; label?: string; disabled?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
   const to = (x: number) => Animated.spring(v, { toValue: x, ...SPRING }).start();
   return (
-    <Pressable onPress={onPress} onPressIn={() => to(1)} onPressOut={() => to(0)} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={6}>
+    <Pressable onPress={onPress} onPressIn={() => to(1)} onPressOut={() => to(0)} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={outer}>
       <Animated.View style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, scale] }) }], opacity: v.interpolate({ inputRange: [0, 1], outputRange: [disabled ? 0.4 : 1, 0.86] }) }]}>
         {children}
       </Animated.View>
@@ -223,6 +227,7 @@ export function FolderTile({ name, count, cards, size = 96, onPress }: { name: s
 
 /** Soft fade so content that scrolls under the bottom bar dissolves into the paper. */
 export function BottomFade({ height = 170 }: { height?: number }) {
+  height += BOTTOM;
   return (
     <LinearGradient
       pointerEvents="none"

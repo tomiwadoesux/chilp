@@ -3,7 +3,7 @@ import { Alert, Animated, LayoutAnimation, Modal, Platform, Pressable, ScrollVie
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, preview, shortWhen, type Mode, type Note } from '../store';
-import { BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, TopBar, TranscriptStrip } from './parts';
+import { BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, TopBar, TranscriptStrip } from './parts';
 import { SECTION_ORDER, sectionFor } from '../core/sections';
 import { tokens } from '../core/fuzzy';
 import { startDeviceSetup, totalMb } from '../engine/setup';
@@ -36,7 +36,7 @@ export function Home() {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingHorizontal: 16, paddingBottom: 170 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
         {pinned.length > 0 && (
           <Rise order={0}>
             <SectionHeading icon="pin" text="Pinned" />
@@ -53,7 +53,7 @@ export function Home() {
         </Rise>
         <Rise order={2} style={{ marginTop: 10 }}>
           <SectionHeading icon="folder" text={`Folders (${allFolders.length})`} />
-          <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingHorizontal: 12 }}>
+          <View style={{ flexDirection: 'row', justifyContent: folders.length >= 3 ? 'space-between' : 'flex-start', gap: folders.length >= 3 ? 0 : 26, paddingHorizontal: 12 }}>
             {folders.slice(0, 3).map((f) => <FolderTile key={f.name} name={f.name} count={f.count} cards={cardsFor(f.name)} size={96} onPress={() => push({ name: 'folder', folder: f.name })} />)}
           </View>
           {folders.length > 3 && (
@@ -65,10 +65,10 @@ export function Home() {
       </ScrollView>
 
       <BottomFade />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22, gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
         <TranscriptStrip />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
-          <Press onPress={() => { useStore.getState().set({ searchQuery: '' }); push({ name: 'search' }); }} scale={0.98} label="Search anything" style={[frost, { flex: 1, height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }]}>
+          <Press onPress={() => { useStore.getState().set({ searchQuery: '' }); push({ name: 'search' }); }} scale={0.98} label="Search anything" outer={{ flex: 1 }} style={[frost, { height: 46, borderRadius: 23, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }]}>
             <Icon name="search" size={18} color={colors.inkSoft} />
             <Text style={{ fontFamily: fonts.sans, fontSize: 16, color: colors.inkSoft }}>Search anything</Text>
           </Press>
@@ -112,7 +112,7 @@ export function NoteScreen({ id }: { id: string }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 54, paddingHorizontal: 22, paddingBottom: 240 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 54, paddingHorizontal: 22, paddingBottom: 240 + BOTTOM }}>
         <Text style={H1}>{note.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 12, minHeight: 30 }}>
           <Text style={SUB}>{items.length ? `${when} · ${items.length} item${items.length === 1 ? '' : 's'}, ${doneCount(note)} done` : `${when} · empty`}</Text>
@@ -148,7 +148,7 @@ export function NoteScreen({ id }: { id: string }) {
       </ScrollView>
 
       <BottomFade height={210} />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22, gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
         <TranscriptStrip noteId={id} />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
           <View style={[frost, { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel="Type instead, coming later">
@@ -205,7 +205,7 @@ export function FolderScreen({ name }: { name: string }) {
   useEffect(() => { Animated.spring(open, { toValue: 1, tension: 120, friction: 12, delay: 120, useNativeDriver: true }).start(); }, []);
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 52, paddingHorizontal: 16, paddingBottom: 170, alignItems: 'center' }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 52, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM, alignItems: 'center' }}>
         <FolderGlyph cards={inside.slice(0, 3).map((n) => ({ title: n.title, snippet: preview(n) }))} count={inside.length} size={150} open={open} />
         <Text style={[H1, { fontSize: 30, marginTop: 10 }]}>{name}</Text>
         <Text style={[SUB, { marginTop: 2, marginBottom: 16 }]}>{inside.length ? `${inside.length} note${inside.length === 1 ? '' : 's'} · last changed ${shortWhen(inside[0].updatedAt).toLowerCase()}` : 'No notes yet'}</Text>
@@ -214,7 +214,7 @@ export function FolderScreen({ name }: { name: string }) {
         </View>
       </ScrollView>
       <BottomFade />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22, gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
         <TranscriptStrip />
         <View style={{ flexDirection: 'row', justifyContent: 'flex-end', paddingHorizontal: 16 }}><TalkButton /></View>
       </View>
@@ -232,13 +232,13 @@ export function RecentScreen() {
   const toggle = (g: boolean) => { void Haptics.selectionAsync(); ease(); setGrid(g); };
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 56, paddingHorizontal: 16, paddingBottom: 60 }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 56, paddingHorizontal: 16, paddingBottom: 60 + BOTTOM }}>
         <Text style={[H1, { fontSize: 30 }]}>Recent</Text>
         <Text style={[SUB, { marginBottom: 14 }]}>Every note, newest first</Text>
         {grid ? (
           <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 10 }}>
             {all.map((n) => (
-              <Press key={n.id} scale={0.97} onPress={() => push({ name: 'note', id: n.id })} style={{ width: '48.5%' }}>
+              <Press key={n.id} scale={0.97} onPress={() => push({ name: 'note', id: n.id })} outer={{ width: '48.5%' }}>
                 <View style={{ minHeight: 170, padding: 12, borderRadius: 18, backgroundColor: colors.card, borderWidth: 1, borderColor: colors.rule, gap: 5 }}>
                   <View style={{ flexDirection: 'row', justifyContent: 'space-between' }}>
                     <Text style={{ fontFamily: fonts.sans, fontSize: 10.5, color: colors.inkSoft }}>{n.folder}</Text>
@@ -287,7 +287,7 @@ export function SearchScreen() {
   }, [query, notes]);
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 56, paddingHorizontal: 20, paddingBottom: 140, gap: 10 }}>
+      <ScrollView keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 56, paddingHorizontal: 20, paddingBottom: 140 + BOTTOM, gap: 10 }}>
         <Text style={[H1, { fontSize: 28 }]}>{query ? `“${query}”` : 'What are you looking for?'}</Text>
         <Text style={SUB}>{query ? (hits.length ? `${hits.length} line${hits.length === 1 ? '' : 's'} found` : 'No lines found') : 'Type or say a word you remember.'}</Text>
         {hits.map((h) => (
@@ -301,7 +301,7 @@ export function SearchScreen() {
           </Press>
         ))}
       </ScrollView>
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: 22, gap: 10 }}>
+      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
         <TranscriptStrip />
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
           <View style={[frost, { flex: 1, height: 48, borderRadius: 24, flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }]}>
@@ -327,7 +327,7 @@ function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () =
       <Animated.View style={{ flex: 1, backgroundColor: 'rgba(18,30,66,0.28)', opacity: v }}>
         <Pressable style={{ flex: 1 }} onPress={onClose} accessibilityLabel="Close" />
       </Animated.View>
-      <Animated.View style={{ position: 'absolute', left: 10, right: 10, bottom: 0, backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, paddingBottom: 30, elevation: 24, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
+      <Animated.View style={{ position: 'absolute', left: 10, right: 10, bottom: 0, backgroundColor: colors.paper, borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingHorizontal: 18, paddingTop: 10, paddingBottom: BOTTOM + 16, elevation: 24, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [420, 0] }) }] }}>
         <View style={{ alignSelf: 'center', width: 36, height: 4, borderRadius: 2, backgroundColor: 'rgba(25,56,130,0.2)', marginBottom: 12 }} />
         {children}
       </Animated.View>

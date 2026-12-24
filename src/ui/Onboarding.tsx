@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { Animated, Image, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { Icon, Logo, Press, TOP } from './parts';
+import { Icon, Logo, Press, TOP, BOTTOM } from './parts';
 import { useStore } from '../store';
 import { useVoice } from '../engine/voice';
 import { startDeviceSetup, totalMb } from '../engine/setup';
@@ -68,7 +68,7 @@ function Page({ art, headline, text, dot, foot, progress, children }: { art: num
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { Animated.spring(v, { toValue: 1, tension: 90, friction: 16, useNativeDriver: true }).start(); }, []);
   return (
-    <Animated.View style={{ flex: 1, backgroundColor: colors.paper, paddingHorizontal: 30, paddingTop: TOP + 2, paddingBottom: 30, alignItems: 'center', opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
+    <Animated.View style={{ flex: 1, backgroundColor: colors.paper, paddingHorizontal: 30, paddingTop: TOP + 2, paddingBottom: BOTTOM + 14, alignItems: 'center', opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [12, 0] }) }] }}>
       <Logo size={34} />
       <Text style={{ fontFamily: fonts.serifBold, fontSize: 19, color: colors.ink, marginTop: 5 }}>Xchilp</Text>
       <Image source={art} resizeMode="contain" accessible={false} style={{ flex: 1, width: '100%', marginVertical: 14 }} />
