@@ -108,21 +108,21 @@ export function ListScreen() {
       <View style={styles.header}>
         <Text style={styles.title}>{list.title}</Text>
         <View style={styles.headerBtns}>
-          <Pressable onPress={shareLog} hitSlop={12}><Text style={styles.headerBtn}>log</Text></Pressable>
-          <Pressable onPress={confirmReset} hitSlop={12}><Text style={styles.headerBtn}>clear</Text></Pressable>
+          <Pressable onPress={shareLog} hitSlop={12}><Text style={styles.headerBtn}>Log</Text></Pressable>
+          <Pressable onPress={confirmReset} hitSlop={12}><Text style={styles.headerBtn}>Clear</Text></Pressable>
         </View>
       </View>
 
       <ScrollView style={styles.page} contentContainerStyle={{ paddingBottom: 40 }}>
         {list.items.length === 0 && (
-          <Text style={styles.empty}>Hold the button and say what you need.{'\n'}"milk, eggs, bananas and bread"</Text>
+          <Text style={styles.empty}>Hold the button and say it.{'\n'}<Text style={{ fontSize: 15, color: colors.inkSoft, fontFamily: fonts.sans }}>A list, a line, a whole poem.</Text></Text>
         )}
         {groups.map((g) => (
           <View key={g.title || 'all'}>
             {!!g.title && <Text style={styles.section}>{g.title}</Text>}
             {g.items.map((i) => (
               <View key={i.id} style={styles.line}>
-                <Text style={[styles.box, i.checked && styles.boxDone]}>{i.checked ? '☑' : '☐'}</Text>
+                <Text style={[styles.box, i.checked && styles.boxDone]}>{i.checked ? '✓' : ''}</Text>
                 <Text style={[styles.item, i.checked && styles.itemDone]}>
                   {i.name}{i.qty ? <Text style={styles.qty}>  {i.qty}</Text> : null}
                 </Text>
@@ -132,12 +132,12 @@ export function ListScreen() {
         ))}
       </ScrollView>
 
-      <View style={styles.strip}>
+      <View style={[styles.strip, phase === 'listening' && styles.stripLive]}>
         <Text style={styles.transcript} numberOfLines={2}>
-          {phase === 'listening' ? 'listening…' : phase === 'transcribing' ? 'hearing…' : phase === 'thinking' ? 'editing…' : transcript || ' '}
+          {phase === 'listening' ? 'Listening' : phase === 'transcribing' ? 'Hearing' : phase === 'thinking' ? 'Writing' : transcript || ' '}
         </Text>
         <Text style={styles.meta} numberOfLines={2}>
-          {error ? error : note ? note : timing ? fmt(timing) : llmLoaded ? 'models ready' : 'speech ready, model loading'}
+          {error ? error : note ? note : timing ? fmt(timing) : llmLoaded ? 'Ready' : 'Speech ready, language model loading'}
           {turns ? `   · ${turns} turns` : ''}
         </Text>
       </View>
@@ -149,7 +149,7 @@ export function ListScreen() {
         style={({ pressed }) => [styles.talk, (pressed || phase === 'listening') && styles.talkDown, !permitted && styles.talkOff]}
       >
         <Text style={[styles.talkText, phase === 'listening' && styles.talkTextDown]}>
-          {!permitted ? 'allow microphone' : phase === 'listening' ? 'release when done' : phase === 'idle' ? 'hold to talk' : '…'}
+          {!permitted ? 'Allow microphone' : phase === 'listening' ? 'Release when done' : phase === 'idle' ? 'Hold to talk' : 'One moment'}
         </Text>
       </Pressable>
     </View>
@@ -192,25 +192,26 @@ function resample(pcm: ArrayBuffer, from: number, to: number): ArrayBuffer {
 
 const styles = StyleSheet.create({
   wrap: { flex: 1, backgroundColor: colors.paper },
-  header: { paddingTop: 64, paddingHorizontal: 24, paddingBottom: 8, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', borderBottomWidth: 1, borderColor: colors.rule },
-  title: { fontSize: 28, fontFamily: fonts.serif, color: colors.ink },
-  headerBtns: { flexDirection: 'row', gap: 18 },
-  headerBtn: { fontSize: 14, color: colors.inkSoft, fontFamily: fonts.mono },
-  page: { flex: 1, paddingHorizontal: 24, paddingTop: 12 },
-  empty: { color: colors.inkSoft, fontSize: 17, lineHeight: 26, fontFamily: fonts.serif, marginTop: 40 },
-  section: { marginTop: 18, marginBottom: 4, fontSize: 12, letterSpacing: 1.2, textTransform: 'uppercase', color: colors.inkSoft, fontFamily: fonts.mono },
-  line: { flexDirection: 'row', alignItems: 'center', paddingVertical: 9, borderBottomWidth: 1, borderColor: colors.rule },
-  box: { width: 28, fontSize: 18, color: colors.ink },
-  boxDone: { color: colors.done },
-  item: { fontSize: 20, color: colors.ink, fontFamily: fonts.serif, flex: 1 },
+  header: { paddingTop: 58, paddingHorizontal: 22, paddingBottom: 6, flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between' },
+  title: { fontSize: 32, fontFamily: fonts.serifBold, color: colors.ink },
+  headerBtns: { flexDirection: 'row', gap: 8 },
+  headerBtn: { fontSize: 13, color: colors.ink, fontFamily: fonts.sansBold, paddingHorizontal: 12, paddingVertical: 7, borderRadius: 16, backgroundColor: 'rgba(255,255,255,0.6)', overflow: 'hidden' },
+  page: { flex: 1, paddingHorizontal: 22, paddingTop: 8 },
+  empty: { color: colors.ink, fontSize: 22, lineHeight: 30, fontFamily: fonts.serif, marginTop: 40 },
+  section: { marginTop: 16, marginBottom: 2, fontSize: 13, color: colors.inkSoft, fontFamily: fonts.sans },
+  line: { flexDirection: 'row', alignItems: 'center', minHeight: 46, borderBottomWidth: 1, borderColor: colors.rule },
+  box: { width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: colors.ink, marginRight: 12, textAlign: 'center', fontSize: 13, lineHeight: 19, color: colors.paper, overflow: 'hidden' },
+  boxDone: { backgroundColor: colors.inkSoft, borderColor: colors.inkSoft },
+  item: { fontSize: 19, color: colors.ink, fontFamily: fonts.serif, flex: 1 },
   itemDone: { color: colors.done, textDecorationLine: 'line-through' },
-  qty: { fontSize: 14, color: colors.inkSoft, fontFamily: fonts.mono },
-  strip: { paddingHorizontal: 24, paddingVertical: 10, borderTopWidth: 1, borderColor: colors.rule, minHeight: 64 },
-  transcript: { fontSize: 15, color: colors.ink, fontFamily: fonts.sans },
-  meta: { fontSize: 12, color: colors.inkSoft, marginTop: 4, fontFamily: fonts.mono },
-  talk: { margin: 20, marginTop: 8, height: 84, borderRadius: 42, borderWidth: 2, borderColor: colors.ink, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.paper },
-  talkDown: { backgroundColor: colors.ink },
+  qty: { fontSize: 13, color: colors.inkSoft, fontFamily: fonts.sans },
+  strip: { marginHorizontal: 16, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: 'rgba(255,255,255,0.6)', minHeight: 58 },
+  stripLive: { backgroundColor: 'rgba(217,72,43,0.09)' },
+  transcript: { fontSize: 16, color: colors.ink, fontFamily: fonts.serif },
+  meta: { fontSize: 11.5, color: colors.inkSoft, marginTop: 3, fontFamily: fonts.sans },
+  talk: { marginHorizontal: 16, marginTop: 10, marginBottom: 22, height: 60, borderRadius: 30, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink },
+  talkDown: { backgroundColor: colors.live },
   talkOff: { opacity: 0.4 },
-  talkText: { fontSize: 18, color: colors.ink, fontFamily: fonts.sans, letterSpacing: 0.5 },
+  talkText: { fontSize: 16, color: colors.paper, fontFamily: fonts.sansBold },
   talkTextDown: { color: colors.paper },
 });

@@ -1,17 +1,27 @@
-import { Platform } from 'react-native';
-
-/** Paper and ink. The phone app should already feel like the e-ink device. */
+/** Xchilp brand: one accent blue on warm paper. Red only while listening. */
 export const colors = {
   paper: '#F4F1EA',
-  ink: '#161616',
+  ink: '#193882',
   inkSoft: '#6B675F',
-  rule: '#D9D4C8',
-  done: '#A39E93',
-  accent: '#161616',
+  rule: '#DDD8CC',
+  card: '#FFFEFB',
+  done: '#6B675F',
+  accent: '#193882',
+  live: '#D9482B',
 };
 
+/** Geist for the interface, Newsreader for headings and note text. Loaded in App.tsx. */
 export const fonts = {
-  serif: Platform.select({ ios: 'Georgia', android: 'serif', default: 'serif' }),
-  sans: Platform.select({ ios: 'System', android: 'sans-serif', default: 'sans-serif' }),
-  mono: Platform.select({ ios: 'Menlo', android: 'monospace', default: 'monospace' }),
+  serif: 'Newsreader-Regular',
+  serifBold: 'Newsreader-SemiBold',
+  sans: 'Geist-Regular',
+  sansBold: 'Geist-SemiBold',
+  mono: 'Geist-Regular',
+};
+
+export const fontFiles = {
+  'Geist-Regular': require('../../brand/fonts/Geist-Regular.ttf'),
+  'Geist-SemiBold': require('../../brand/fonts/Geist-SemiBold.ttf'),
+  'Newsreader-Regular': require('../../brand/fonts/Newsreader-Regular.ttf'),
+  'Newsreader-SemiBold': require('../../brand/fonts/Newsreader-SemiBold.ttf'),
 };

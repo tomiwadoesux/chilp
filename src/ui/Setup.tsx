@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { View, Text, Pressable, StyleSheet } from 'react-native';
+import { View, Text, Pressable, StyleSheet, Image } from 'react-native';
 import { MODELS, DEFAULT_LLM, DEFAULT_STT, download, isDownloaded } from '../models/registry';
 import { loadStt } from '../engine/stt';
 import { loadLlm } from '../engine/llm';
@@ -64,44 +64,45 @@ export function Setup() {
     if (!started && rows.length && rows.every((r) => r.state === 'ready')) void run();
   }, [rows]);
 
+  const total = rows.reduce((n, r) => n + r.mb, 0);
+  const got = rows.reduce((n, r) => n + r.mb * (r.state === 'ready' || r.state === 'loaded' || r.state === 'loading' ? 1 : r.state === 'downloading' ? r.progress : 0), 0);
+  const pct = total ? Math.round((got / total) * 100) : 0;
+  const failed = rows.find((r) => r.state === 'error');
+  const loading = rows.some((r) => r.state === 'loading');
+  const gb = (mb: number) => (mb >= 1000 ? `${(mb / 1000).toFixed(1)} GB` : `${Math.round(mb)} MB`);
+
   return (
     <View style={styles.wrap}>
-      <Text style={styles.title}>Xchilp</Text>
-      <Text style={styles.sub}>Two downloads, once.</Text>
-      {rows.map((r) => (
-        <View key={r.id} style={styles.row}>
-          <Text style={styles.label}>{r.label}</Text>
-          <Text style={styles.meta}>
-            {r.state === 'checking' && 'checking'}
-            {r.state === 'missing' && `${r.mb} MB`}
-            {r.state === 'downloading' && `${Math.round(r.progress * 100)}% of ${r.mb} MB`}
-            {r.state === 'ready' && 'on phone'}
-            {r.state === 'loading' && 'loading into memory'}
-            {r.state === 'loaded' && 'ready'}
-            {r.state === 'error' && `failed: ${r.error}`}
-          </Text>
-          <View style={styles.bar}><View style={[styles.fill, { width: `${Math.round((r.state === 'ready' || r.state === 'loaded' || r.state === 'loading' ? 1 : r.progress) * 100)}%` }]} /></View>
-        </View>
-      ))}
-      {!started && !allReady && (
-        <Pressable onPress={run} style={styles.btn}><Text style={styles.btnText}>Download on Wi-Fi</Text></Pressable>
+      <Text style={styles.brand}>Xchilp</Text>
+      <Image source={require('../../brand/satellite.png')} style={styles.art} resizeMode="contain" accessible={false} />
+      <Text style={styles.title}>Getting ready</Text>
+      <Text style={styles.sub}>
+        {failed ? `Something went wrong: ${failed.error}` : 'Downloading the speech and language models. This only happens once.'}
+      </Text>
+      <View style={styles.bar}><View style={[styles.fill, { width: `${pct}%` }]} /></View>
+      <Text style={styles.meta}>
+        {loading ? 'Loading into memory' : started ? `${pct}% · ${gb(got)} of ${gb(total)}` : `${gb(total)}, once`}
+      </Text>
+      {!started && (!allReady || !!failed) && (
+        <Pressable onPress={run} style={styles.btn}>
+          <Text style={styles.btnText}>{failed ? 'Try again' : 'Download on Wi-Fi'}</Text>
+        </Pressable>
       )}
-      {!started && rows.some((r) => r.state === 'error') && (
-        <Pressable onPress={run} style={styles.btn}><Text style={styles.btnText}>Try again</Text></Pressable>
-      )}
+      <Text style={styles.foot}>Keep Xchilp open while this finishes.</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  wrap: { flex: 1, backgroundColor: colors.paper, padding: 28, paddingTop: 80 },
-  title: { fontSize: 40, fontFamily: fonts.serif, color: colors.ink },
-  sub: { fontSize: 16, color: colors.inkSoft, marginTop: 8, marginBottom: 36, fontFamily: fonts.sans },
-  row: { marginBottom: 24 },
-  label: { fontSize: 17, color: colors.ink, fontFamily: fonts.sans },
-  meta: { fontSize: 14, color: colors.inkSoft, marginTop: 4, fontFamily: fonts.mono },
-  bar: { height: 3, backgroundColor: colors.rule, marginTop: 10 },
-  fill: { height: 3, backgroundColor: colors.ink },
-  btn: { marginTop: 24, borderWidth: 1.5, borderColor: colors.ink, paddingVertical: 14, alignItems: 'center' },
-  btnText: { fontSize: 16, color: colors.ink, fontFamily: fonts.sans },
+  wrap: { flex: 1, backgroundColor: colors.paper, paddingHorizontal: 30, paddingTop: 54, paddingBottom: 34, alignItems: 'center' },
+  brand: { fontSize: 19, fontFamily: fonts.serifBold, color: colors.ink },
+  art: { flex: 1, width: '100%', marginVertical: 16 },
+  title: { fontSize: 38, lineHeight: 42, fontFamily: fonts.serifBold, color: colors.ink, textAlign: 'center' },
+  sub: { fontSize: 16, lineHeight: 24, color: colors.inkSoft, marginTop: 12, marginBottom: 22, textAlign: 'center', maxWidth: 300, fontFamily: fonts.sans },
+  bar: { height: 4, width: 220, borderRadius: 2, backgroundColor: 'rgba(25,56,130,0.16)', overflow: 'hidden' },
+  fill: { height: 4, backgroundColor: colors.ink },
+  meta: { fontSize: 13, color: colors.inkSoft, marginTop: 10, fontFamily: fonts.sans },
+  btn: { marginTop: 22, height: 54, paddingHorizontal: 38, borderRadius: 27, backgroundColor: colors.ink, alignItems: 'center', justifyContent: 'center' },
+  btnText: { fontSize: 16, color: colors.paper, fontFamily: fonts.sansBold },
+  foot: { fontSize: 12.5, color: colors.inkSoft, marginTop: 14, fontFamily: fonts.sans, textAlign: 'center' },
 });

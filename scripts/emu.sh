@@ -35,7 +35,7 @@ done
 shot 3-after-setup; texts | tee shots/3-texts.txt
 
 # a confused person: tap everything, rotate, background and return
-tap_text "hold to talk"; sleep 2; shot 4-tap-talk
+tap_text "Hold to talk"; sleep 2; shot 4-tap-talk
 adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1; sleep 8; shot 5-back-from-background
 adb shell monkey -p com.xchilp.app --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 6-after-300-random-taps
 
