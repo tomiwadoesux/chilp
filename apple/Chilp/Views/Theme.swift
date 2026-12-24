@@ -40,7 +40,7 @@ extension Date {
         if cal.isDateInYesterday(self) { return "Yesterday" }
         let days = cal.dateComponents([.day], from: cal.startOfDay(for: self), to: cal.startOfDay(for: .now)).day ?? 99
         let f = DateFormatter()
-        f.dateFormat = days < 7 ? "EEEE" : "MMM d"
+        f.dateFormat = days <= 4 ? "EEEE" : "MMM d"
         return f.string(from: self)
     }
 }
