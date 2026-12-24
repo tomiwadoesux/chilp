@@ -16,19 +16,32 @@ final class SpeechEngine {
     private var finalText = ""
     private var volatileText = ""
 
-    /// Download the on-device speech assets (once) and warm up.
-    func prepare() async throws {
-        let granted = await AVAudioApplication.requestRecordPermission()
-        if !granted { throw EngineError("Microphone access was not allowed") }
+    /// Get the on-device speech files in place. Safe to call more than once; never asks for the microphone.
+    func prepareAssets() async {
+        if transcriber != nil { return }
         let locale = Locale(identifier: "en-US")
         let t = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
-        // The app must reserve the language before iOS will report or download its speech assets.
-        try await AssetInventory.reserve(locale: locale)
-        if let request = try await AssetInventory.assetInstallationRequest(supporting: [t]) {
-            try await request.downloadAndInstall()
+        do {
+            // The app must reserve the language before iOS will report or download its speech assets.
+            try? await AssetInventory.reserve(locale: locale)
+            if let request = try await AssetInventory.assetInstallationRequest(supporting: [t]) {
+                try await request.downloadAndInstall()
+            }
+            assetError = nil
+        } catch {
+            assetError = error.localizedDescription
         }
         transcriber = t
         analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [t])
+    }
+
+    private(set) var assetError: String?
+
+    /// Microphone permission plus the speech files.
+    func prepare() async throws {
+        let granted = await AVAudioApplication.requestRecordPermission()
+        if !granted { throw EngineError("Microphone access was not allowed") }
+        await prepareAssets()
     }
 
     func start(onLive: @escaping (String) -> Void) async throws {

@@ -8,6 +8,28 @@ struct Note: Codable, Identifiable, Equatable {
     var folder: String
     var list: ListState
     var updatedAt: Date = .now
+    var pinned: Bool = false
+
+    init(title: String, folder: String, list: ListState) {
+        self.title = title; self.folder = folder; self.list = list
+    }
+
+    // Older saved notes have no "pinned" key, so every field is read leniently.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        id = try c.decodeIfPresent(String.self, forKey: .id) ?? UUID().uuidString.lowercased()
+        title = try c.decode(String.self, forKey: .title)
+        folder = try c.decode(String.self, forKey: .folder)
+        list = try c.decode(ListState.self, forKey: .list)
+        updatedAt = try c.decodeIfPresent(Date.self, forKey: .updatedAt) ?? .now
+        pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
+    }
+
+    var done: Int { list.items.filter { $0.checked }.count }
+    /// One line for cards and rows: the first few item names.
+    var preview: String {
+        list.items.isEmpty ? "Empty" : list.items.prefix(6).map { $0.name }.joined(separator: ", ")
+    }
 }
 
 enum Phase: Equatable { case booting, idle, listening, transcribing, thinking, error(String) }
@@ -42,10 +64,78 @@ final class AppModel {
     let intent = IntentEngine()
 
     var openNote: Note? { notes.first { $0.id == openNoteId } }
+    /// Folders the person made that may still be empty.
+    var extraFolders: [String] = UserDefaults.standard.stringArray(forKey: "folders") ?? []
+    private func saveFolders() { UserDefaults.standard.set(extraFolders, forKey: "folders") }
+
+    /// Every folder, newest first by its most recently changed note.
     var folders: [(name: String, count: Int)] {
-        var seen: [String: Int] = [:]
-        for n in notes { seen[n.folder, default: 0] += 1 }
-        return seen.keys.sorted().map { ($0, seen[$0]!) }
+        var count: [String: Int] = [:]
+        var latest: [String: Date] = [:]
+        for n in notes {
+            count[n.folder, default: 0] += 1
+            latest[n.folder] = max(latest[n.folder] ?? .distantPast, n.updatedAt)
+        }
+        for f in extraFolders where count[f] == nil { count[f] = 0; latest[f] = .distantPast }
+        return count.keys
+            .sorted { a, b in
+                let da = latest[a] ?? Date.distantPast
+                let db = latest[b] ?? Date.distantPast
+                return da == db ? a < b : da > db
+            }
+            .map { ($0, count[$0] ?? 0) }
+    }
+
+    var pinned: [Note] { Array(notes.filter { $0.pinned }.sorted { $0.updatedAt > $1.updatedAt }.prefix(3)) }
+    var recent: [Note] { notes.filter { !$0.pinned }.sorted { $0.updatedAt > $1.updatedAt } }
+    func notesIn(_ folder: String) -> [Note] { notes.filter { $0.folder == folder }.sorted { $0.updatedAt > $1.updatedAt } }
+
+    func addFolder(_ name: String) {
+        let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !n.isEmpty, !folders.contains(where: { $0.name.lowercased() == n.lowercased() }) else { return }
+        extraFolders.append(n)
+        saveFolders()
+    }
+
+    @discardableResult
+    func addNote(in folder: String, title: String = "New list") -> Note {
+        let note = Note(title: title, folder: folder, list: ListState(title: title))
+        notes.append(note)
+        save()
+        return note
+    }
+
+    func togglePin(_ id: String) {
+        guard let i = notes.firstIndex(where: { $0.id == id }) else { return }
+        if !notes[i].pinned && notes.filter({ $0.pinned }).count >= 3 { warn += 1; return }
+        notes[i].pinned.toggle()
+        save()
+    }
+
+    func delete(_ id: String) {
+        notes.removeAll { $0.id == id }
+        history[id] = nil
+        save()
+    }
+
+    func deleteAll() {
+        notes = []
+        history = [:]
+        save()
+    }
+
+    func setGrouped(_ id: String, _ on: Bool) {
+        guard let i = notes.firstIndex(where: { $0.id == id }) else { return }
+        notes[i].list.grouped = on
+        save()
+    }
+
+    func undoLast(_ id: String) {
+        guard let i = notes.firstIndex(where: { $0.id == id }), var h = history[id], let prev = h.popLast() else { warn += 1; return }
+        notes[i].list = prev
+        history[id] = h
+        save()
+        tick += 1
     }
 
     // MARK: boot and persistence
@@ -57,6 +147,7 @@ final class AppModel {
         load()
         if notes.isEmpty {
             notes = [Note(title: "Grocery list", folder: "Lists", list: ListState(title: "Grocery list"))]
+            if extraFolders.isEmpty { extraFolders = ["Inbox"]; saveFolders() }
             save()
         }
         // The language model is checked even when speech setup fails, so one

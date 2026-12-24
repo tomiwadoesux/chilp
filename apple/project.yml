@@ -25,6 +25,8 @@ targets:
         NSMicrophoneUsageDescription: Xchilp listens only while you hold the button.
         NSSpeechRecognitionUsageDescription: Xchilp turns what you say into text.
         UILaunchScreen: {}
+        UIAppFonts: [Geist-Regular.ttf, Geist-Medium.ttf, Geist-SemiBold.ttf, Newsreader-Regular.ttf, Newsreader-SemiBold.ttf, Newsreader-Italic.ttf]
+        UIUserInterfaceStyle: Light
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         ITSAppUsesNonExemptEncryption: false
         UIApplicationSceneManifest:

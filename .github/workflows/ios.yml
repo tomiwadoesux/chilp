@@ -65,9 +65,14 @@ jobs:
           xcrun simctl privacy "$DEV" grant microphone com.xchilp.app || true
           xcrun simctl privacy "$DEV" grant speech-recognition com.xchilp.app || true
           mkdir -p shots
+          # First run: the welcome page.
           xcrun simctl launch "$DEV" com.xchilp.app
-          sleep 20; xcrun simctl io "$DEV" screenshot shots/1-launch.png
-          sleep 40; xcrun simctl io "$DEV" screenshot shots/2-after-60s.png
+          sleep 15; xcrun simctl io "$DEV" screenshot shots/1-welcome.png
+          # Then skip first run and look at the home screen.
+          xcrun simctl terminate "$DEV" com.xchilp.app || true
+          xcrun simctl launch "$DEV" com.xchilp.app -onboarded YES
+          sleep 20; xcrun simctl io "$DEV" screenshot shots/2-home.png
+          sleep 25; xcrun simctl io "$DEV" screenshot shots/3-home-after-45s.png
           xcrun simctl spawn "$DEV" log show --last 2m --predicate 'process == "Chilp"' --style compact 2>/dev/null | tail -40 > shots/app-log.txt || true
           xcrun simctl spawn "$DEV" launchctl list | grep -i chilp && echo "still running" > shots/alive.txt || echo "NOT RUNNING (crashed?)" > shots/alive.txt
           cat shots/alive.txt

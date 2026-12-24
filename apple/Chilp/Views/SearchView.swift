@@ -1,11 +1,12 @@
 import SwiftUI
 import ChilpCore
 
-/// Search across every line of every note. Plain text match for v1;
-/// search by meaning (on-device embeddings) comes next.
+/// Search across every line of every note. Results are lines, not notes.
 struct SearchView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     @State private var query = ""
+    @FocusState private var focused: Bool
 
     struct Hit: Identifiable { let id: String; let note: Note; let line: String }
 
@@ -21,30 +22,60 @@ struct SearchView: View {
     }
 
     var body: some View {
-        ScrollView {
-            VStack(alignment: .leading, spacing: 10) {
-                if query.isEmpty {
-                    Text("Say or type what you remember.").font(.system(.body, design: .serif)).foregroundStyle(Ink.soft).padding(.top, 30)
-                } else if hits.isEmpty {
-                    Text("Nothing on this phone matches “\(query)”.").foregroundStyle(Ink.soft).padding(.top, 30)
-                }
-                ForEach(hits) { h in
-                    NavigationLink { NoteView(noteId: h.note.id) } label: {
-                        VStack(alignment: .leading, spacing: 6) {
-                            Text("\(h.note.title) · \(h.note.updatedAt.formatted(.relative(presentation: .named)))").font(.footnote).foregroundStyle(Ink.soft)
-                            Text(h.line).font(.system(size: 17, design: .serif)).foregroundStyle(Ink.ink)
-                        }
-                        .frame(maxWidth: .infinity, alignment: .leading)
-                        .padding(14)
-                        .glassEffect(.regular, in: .rect(cornerRadius: 18))
+        ZStack(alignment: .bottom) {
+            Ink.paper.ignoresSafeArea()
+            ScrollView {
+                VStack(alignment: .leading, spacing: 10) {
+                    if query.isEmpty {
+                        Text("What are you looking for?").font(Face.serif(28, bold: true)).foregroundStyle(Ink.ink)
+                        Text("Type a word you remember saying.").font(Face.ui(14)).foregroundStyle(Ink.soft)
+                    } else {
+                        Text("“\(query)”").font(Face.serif(28, bold: true)).foregroundStyle(Ink.ink)
+                        Text(hits.isEmpty ? "No lines found" : "\(hits.count) line\(hits.count == 1 ? "" : "s") found")
+                            .font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.bottom, 8)
                     }
-                    .buttonStyle(.plain)
+                    ForEach(hits) { h in
+                        NavigationLink(value: Route.note(h.note.id)) {
+                            VStack(alignment: .leading, spacing: 6) {
+                                HStack {
+                                    Text(h.note.folder).font(Face.ui(12.5)).foregroundStyle(Ink.soft)
+                                    Spacer()
+                                    Text(h.note.updatedAt.shortWhen).font(Face.ui(12.5)).foregroundStyle(Ink.soft)
+                                }
+                                Text(h.line).font(Face.serif(18)).foregroundStyle(Ink.ink)
+                                Text(h.note.title).font(Face.ui(12.5)).foregroundStyle(Ink.soft)
+                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .padding(14)
+                            .frost(18)
+                        }
+                        .buttonStyle(.plain)
+                    }
                 }
+                .padding(.horizontal, 20).padding(.top, 58).padding(.bottom, 120)
             }
-            .padding(20)
+            .scrollIndicators(.hidden)
+
+            HStack(spacing: 10) {
+                Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium)).foregroundStyle(Ink.soft)
+                TextField("Search anything", text: $query)
+                    .font(Face.ui(16)).foregroundStyle(Ink.ink)
+                    .focused($focused)
+                    .submitLabel(.search)
+                    .autocorrectionDisabled()
+            }
+            .padding(.horizontal, 16).frame(height: 48)
+            .frost(24)
+            .padding(.horizontal, 16).padding(.bottom, 10)
         }
-        .background(Ink.paper.ignoresSafeArea())
-        .navigationTitle("Search")
-        .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search or ask")
+        .overlay(alignment: .top) {
+            HStack {
+                Button { dismiss() } label: { ChipText(text: "Home", leading: "chevron.left") }
+                Spacer()
+            }
+            .padding(.horizontal, 16).padding(.top, 4)
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear { focused = true }
     }
 }

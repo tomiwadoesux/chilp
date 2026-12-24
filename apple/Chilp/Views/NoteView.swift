@@ -1,140 +1,211 @@
 import SwiftUI
 import ChilpCore
 
+/// One note. The list sits straight on the paper, in the order it was spoken.
 struct NoteView: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.dismiss) private var dismiss
     let noteId: String
-    var autoTalk = false
     @State private var showLog = false
+    @State private var sorting = false
+    @State private var confirmDelete = false
 
     var note: Note? { model.notes.first { $0.id == noteId } }
 
     var body: some View {
-        ScrollView {
-            if let note {
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(note.title).font(.system(size: 30, weight: .bold, design: .serif)).padding(.top, 8)
-                    Text(subtitle(note)).font(.footnote).foregroundStyle(Ink.soft).padding(.bottom, 10)
-                    if note.list.items.isEmpty {
-                        Text("Hold the button and say what you need.\n“milk, eggs, bananas and bread”")
-                            .font(.system(.body, design: .serif)).foregroundStyle(Ink.soft).padding(.top, 30)
-                    }
-                    ForEach(groups(note.list), id: \.title) { g in
-                        if !g.title.isEmpty {
-                            Text(g.title.uppercased()).font(.caption2).tracking(1.2).foregroundStyle(Ink.soft).padding(.top, 14).padding(.bottom, 2)
+        ZStack(alignment: .bottom) {
+            Ink.paper.ignoresSafeArea()
+            ScrollView {
+                if let note {
+                    VStack(alignment: .leading, spacing: 0) {
+                        Text(note.title).font(Face.serif(32, bold: true)).foregroundStyle(Ink.ink)
+                        HStack(alignment: .center) {
+                            Text(subtitle(note)).font(Face.ui(13)).foregroundStyle(Ink.soft)
+                            Spacer()
+                            if !note.list.items.isEmpty { sortButton(note) }
                         }
-                        ForEach(g.items) { item in
-                            HStack(spacing: 12) {
-                                Image(systemName: item.checked ? "checkmark.circle.fill" : "circle")
-                                    .font(.title3).foregroundStyle(Ink.ink)
-                                Text(item.name)
-                                    .font(.system(size: 19, design: .serif))
-                                    .strikethrough(item.checked)
-                                    .foregroundStyle(item.checked ? Ink.soft : Ink.ink)
-                                Spacer()
-                                if let q = item.qty { Text(q).font(.footnote).foregroundStyle(Ink.soft).monospacedDigit() }
+                        .padding(.top, 2).padding(.bottom, 12)
+
+                        if note.list.items.isEmpty {
+                            VStack(alignment: .leading, spacing: 4) {
+                                Text("Hold the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.ink)
+                                Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
                             }
-                            .frame(minHeight: 44)
-                            .contentTransition(.numericText())
-                            Divider()
+                            .padding(.top, 40)
+                        }
+
+                        ForEach(groups(note.list), id: \.title) { g in
+                            if !g.title.isEmpty {
+                                Text(g.title).font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 14).padding(.bottom, 2)
+                            }
+                            ForEach(Array(g.items.enumerated()), id: \.element.id) { i, item in
+                                HStack(spacing: 12) {
+                                    Image(systemName: item.checked ? "checkmark.circle.fill" : "circle")
+                                        .font(.system(size: 21, weight: .light)).foregroundStyle(item.checked ? Ink.soft : Ink.ink)
+                                    Text(item.name)
+                                        .font(Face.serif(19))
+                                        .strikethrough(item.checked)
+                                        .foregroundStyle(item.checked ? Ink.soft : Ink.ink)
+                                    Spacer()
+                                    if let q = item.qty, !q.isEmpty { Text(q).font(Face.ui(13)).foregroundStyle(Ink.soft).monospacedDigit() }
+                                }
+                                .frame(minHeight: 46)
+                                if i < g.items.count - 1 { Rectangle().fill(Ink.rule).frame(height: 1) }
+                            }
                         }
                     }
+                    .padding(.horizontal, 22)
+                    .padding(.top, 58)
+                    .padding(.bottom, 230)
+                    .animation(.snappy, value: note.list)
                 }
-                .padding(.horizontal, 24)
-                .padding(.bottom, 180)
-                .animation(.snappy, value: note.list)
             }
+            .scrollIndicators(.hidden)
+
+            BottomFade().frame(height: 200).ignoresSafeArea(edges: .bottom)
+            bottomBar
         }
-        .background(Ink.paper.ignoresSafeArea())
-        .navigationBarTitleDisplayMode(.inline)
-        .toolbar {
-            ToolbarItemGroup(placement: .topBarTrailing) {
-                Button { undo() } label: { Image(systemName: "arrow.uturn.backward") }.accessibilityLabel("Undo")
+        .overlay(alignment: .top) {
+            HStack {
+                Button { dismiss() } label: { ChipText(text: note?.folder ?? "Home", leading: "chevron.left") }
+                Spacer()
                 Menu {
-                    Button("Share session log") { showLog = true }
-                    Button("Clear this list", role: .destructive) { model.clearOpen() }
-                } label: { Image(systemName: "ellipsis") }
+                    Button(note?.pinned == true ? "Unpin note" : "Pin note", systemImage: "pin") { model.togglePin(noteId) }
+                    if let note { ShareLink(item: plainText(note)) { Label("Share", systemImage: "square.and.arrow.up") } }
+                    Button("Copy as text", systemImage: "doc.on.doc") { if let note { UIPasteboard.general.string = plainText(note) } }
+                    Button("Session log", systemImage: "list.bullet.rectangle") { showLog = true }
+                    Button("Delete note", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                } label: { ChipIcon(systemName: "ellipsis") }
             }
+            .padding(.horizontal, 16).padding(.top, 4)
         }
-        .safeAreaInset(edge: .bottom) { bottomBar }
+        .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showLog) { LogSheet(text: model.logText()) }
-        .onAppear { model.open(note ?? model.notes[0]) }
+        .alert("Delete this note?", isPresented: $confirmDelete) {
+            Button("Delete", role: .destructive) { model.delete(noteId); dismiss() }
+            Button("Cancel", role: .cancel) {}
+        } message: { Text("This cannot be undone.") }
+        .onAppear { if let note { model.open(note) } }
         .sensoryFeedback(.success, trigger: model.tick)
         .sensoryFeedback(.warning, trigger: model.warn)
     }
 
+    /// Sort, then Sorting, then Sorted. Tapping again puts the list back in spoken order.
+    func sortButton(_ note: Note) -> some View {
+        let sorted = note.list.grouped
+        return Button {
+            guard !sorting else { return }
+            if sorted { model.setGrouped(noteId, false); return }
+            sorting = true
+            Task {
+                try? await Task.sleep(for: .milliseconds(650))
+                model.setGrouped(noteId, true)
+                sorting = false
+            }
+        } label: {
+            HStack(spacing: 5) {
+                if sorting { ProgressView().controlSize(.mini).tint(Ink.ink) }
+                else { Image(systemName: sorted ? "checkmark" : "arrow.up.arrow.down").font(.system(size: 11, weight: .semibold)) }
+                Text(sorting ? "Sorting" : (sorted ? "Sorted" : "Sort")).font(Face.ui(13, .semibold))
+            }
+            .foregroundStyle(sorted ? Ink.paper : Ink.ink)
+            .padding(.horizontal, 12).frame(height: 30)
+            .background(sorted ? Ink.ink : Color.white.opacity(0.55), in: Capsule())
+            .overlay(Capsule().stroke(sorted ? Color.clear : Ink.ink.opacity(0.18), lineWidth: 1))
+        }
+        .buttonStyle(.plain)
+    }
+
     var bottomBar: some View {
         VStack(spacing: 10) {
-            TranscriptStrip()
-            GlassEffectContainer(spacing: 10) {
-                HStack(spacing: 10) {
-                    Button { } label: {
-                        Text("aa").font(.body.weight(.semibold)).frame(width: 50, height: 50)
-                    }
-                    .buttonStyle(.plain)
-                    .glassEffect(.regular.interactive(), in: .circle)
-                    .accessibilityLabel("Type instead")
-                    .disabled(true)
-
-                    TalkButton()
-                }
+            TranscriptStrip(noteId: noteId)
+            HStack(spacing: 10) {
+                Text("aa").font(Face.ui(16, .semibold)).foregroundStyle(Ink.ink.opacity(0.45))
+                    .frame(width: 50, height: 50).frost(25)
+                    .accessibilityLabel("Type instead, coming later")
+                TalkButton()
             }
         }
         .padding(.horizontal, 16)
-        .padding(.bottom, 8)
-    }
-
-    func undo() {
-        guard let note, let idx = model.notes.firstIndex(where: { $0.id == note.id }) else { return }
-        let r = Ops.apply([.undo], to: note.list, history: [])
-        if r.applied.isEmpty { model.warn += 1 } else { model.notes[idx].list = r.state; model.tick += 1 }
+        .padding(.bottom, 10)
     }
 
     func subtitle(_ n: Note) -> String {
-        let done = n.list.items.filter { $0.checked }.count
-        return "\(n.updatedAt.formatted(date: .omitted, time: .shortened)) · \(n.list.items.count) items, \(done) done"
+        let when = n.updatedAt.shortWhen + ", " + n.updatedAt.formatted(date: .omitted, time: .shortened)
+        if n.list.items.isEmpty { return when + " · empty" }
+        return when + " · \(n.list.items.count) item\(n.list.items.count == 1 ? "" : "s"), \(n.done) done"
+    }
+
+    func plainText(_ n: Note) -> String {
+        n.title + "\n" + n.list.items.map { ($0.checked ? "[x] " : "[ ] ") + $0.name + ($0.qty.map { " (" + $0 + ")" } ?? "") }.joined(separator: "\n")
     }
 
     struct Bucket { let title: String; let items: [Item] }
 
+    /// Spoken order unless sorted. Anything the sorter cannot place goes under "Others".
     func groups(_ list: ListState) -> [Bucket] {
         guard list.grouped else { return [Bucket(title: "", items: list.items)] }
         var map: [String: [Item]] = [:]
-        for i in list.items { map[i.section ?? "Other", default: []].append(i) }
-        return Sections.order.filter { map[$0] != nil }.map { Bucket(title: $0, items: map[$0]!) }
+        for i in list.items { map[i.section ?? Sections.sectionFor(i.name), default: []].append(i) }
+        return Sections.order.filter { map[$0] != nil }.map { Bucket(title: $0 == "Other" ? "Others" : $0, items: map[$0] ?? []) }
     }
 }
 
+/// What was heard, plus Undo. While listening it turns red with a small landing dot.
 struct TranscriptStrip: View {
     @Environment(AppModel.self) private var model
+    let noteId: String
+
+    var listening: Bool { model.phase == .listening }
+    var visible: Bool { listening || model.phase == .transcribing || model.phase == .thinking || !model.transcript.isEmpty || isError }
+    var isError: Bool { if case .error = model.phase { return true }; return false }
 
     var body: some View {
-        VStack(alignment: .leading, spacing: 4) {
-            Text(line).font(.subheadline).foregroundStyle(Ink.ink).lineLimit(3)
-            Text(meta).font(.caption).foregroundStyle(Ink.soft).monospacedDigit().lineLimit(2)
+        if visible {
+            HStack(alignment: .top, spacing: 10) {
+                if listening { Circle().fill(Ink.live).frame(width: 7, height: 7).padding(.top, 6) }
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(line).font(Face.serif(16)).foregroundStyle(Ink.ink).lineLimit(3)
+                    if !meta.isEmpty { Text(meta).font(Face.ui(11.5)).foregroundStyle(Ink.soft).monospacedDigit().lineLimit(2) }
+                }
+                Spacer(minLength: 0)
+                if model.phase == .idle, !model.transcript.isEmpty {
+                    Button { model.undoLast(noteId) } label: {
+                        HStack(spacing: 4) {
+                            Image(systemName: "arrow.uturn.backward").font(.system(size: 11, weight: .semibold))
+                            Text("Undo").font(Face.ui(13, .semibold))
+                        }
+                        .foregroundStyle(Ink.ink)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            .padding(.horizontal, 14).padding(.vertical, 10)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(listening ? Ink.live.opacity(0.09) : Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(listening ? Ink.live.opacity(0.25) : Color.white.opacity(0.7), lineWidth: 1))
+            .transition(.opacity.combined(with: .move(edge: .bottom)))
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 14).padding(.vertical, 10)
-        .glassEffect(.regular, in: .rect(cornerRadius: 18))
     }
 
     var line: String {
         switch model.phase {
-        case .listening: return model.liveTranscript.isEmpty ? "listening…" : "“\(model.liveTranscript)”"
-        case .transcribing: return "hearing…"
-        case .thinking: return "editing…"
-        default: return model.transcript.isEmpty ? " " : "“\(model.transcript)”"
+        case .listening: return model.liveTranscript.isEmpty ? "Listening" : "“\(model.liveTranscript)”"
+        case .transcribing: return "Hearing"
+        case .thinking: return "Writing"
+        case .error(let e): return e
+        default: return "“\(model.transcript)”"
         }
     }
 
     var meta: String {
-        if case .error(let e) = model.phase { return e }
+        if isError { return model.modelStatus }
         if !model.lastNote.isEmpty { return model.lastNote }
-        guard let t = model.lastTiming else { return model.modelStatus }
-        var parts = ["\(t.totalMs) ms total", t.source.rawValue]
+        guard model.phase == .idle, let t = model.lastTiming else { return "" }
+        var parts = ["\(t.totalMs) ms", t.source.rawValue]
         if let s = t.sttMs { parts.append("stt \(s)") }
         if let m = t.modelMs { parts.append("model \(m)") }
-        return parts.joined(separator: " · ") + "   · \(model.turns) turns"
+        return parts.joined(separator: " · ")
     }
 }
 
@@ -147,13 +218,12 @@ struct TalkButton: View {
 
     var body: some View {
         HStack(spacing: 10) {
-            if listening { LevelBars() }
-            Image(systemName: listening ? "waveform" : "mic.fill").font(.title3)
-            Text(label).font(.body.weight(.semibold))
+            if listening { LevelBars() } else { Image(systemName: "mic.fill").font(.system(size: 18, weight: .medium)) }
+            Text(label).font(Face.ui(16, .semibold))
         }
         .foregroundStyle(Ink.paper)
-        .frame(maxWidth: .infinity).frame(height: 64)
-        .glassEffect(.regular.tint(listening ? Ink.live : Ink.ink).interactive(), in: .capsule)
+        .frame(maxWidth: .infinity).frame(height: 60)
+        .background(listening ? Ink.live : Ink.ink, in: Capsule())
         .scaleEffect(pressing ? 0.98 : 1)
         .animation(.snappy(duration: 0.2), value: listening)
         .opacity(enabled ? 1 : 0.55)
@@ -169,7 +239,8 @@ struct TalkButton: View {
         case .idle: return "Hold to talk"
         case .listening: return "Release when done"
         case .booting: return "Getting ready"
-        default: return "…"
+        case .error: return "Speech is not ready"
+        default: return "One moment"
         }
     }
 }
@@ -192,7 +263,7 @@ struct LogSheet: View {
     var body: some View {
         NavigationStack {
             ScrollView { Text(text.isEmpty ? "No sessions logged yet." : text).font(.caption.monospaced()).padding() }
-                .navigationTitle("sessions.jsonl")
+                .navigationTitle("Session log")
                 .toolbar { if !text.isEmpty { ShareLink(item: text) } }
         }
     }
