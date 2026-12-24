@@ -169,7 +169,7 @@ struct TranscriptStrip: View {
                     if !meta.isEmpty { Text(meta).font(Face.ui(11.5)).foregroundStyle(Ink.soft).monospacedDigit().lineLimit(2) }
                 }
                 Spacer(minLength: 0)
-                if model.phase == .idle, !model.transcript.isEmpty {
+                if model.phase == .idle, !model.transcript.isEmpty, !noteId.isEmpty, model.lastTiming != nil {
                     Button { model.undoLast(noteId) } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.uturn.backward").font(.system(size: 11, weight: .semibold))

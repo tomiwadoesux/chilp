@@ -13,10 +13,10 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     @State private var showSettings = false
     @State private var showNewFolder = false
-    @State private var path: [Route] = []
 
     var body: some View {
-        NavigationStack(path: $path) {
+        @Bindable var model = model
+        NavigationStack(path: $model.path) {
             ZStack(alignment: .bottom) {
                 Ink.paper.ignoresSafeArea()
                 ScrollView {
@@ -52,7 +52,10 @@ struct HomeView: View {
                 .scrollIndicators(.hidden)
 
                 BottomFade().frame(height: 158).ignoresSafeArea(edges: .bottom)
-                HomeBar(path: $path)
+                VStack(spacing: 10) {
+                    TranscriptStrip(noteId: "").padding(.horizontal, 16)
+                    HomeBar()
+                }
             }
             .overlay(alignment: .top) {
                 HStack(spacing: 8) {
@@ -164,13 +167,16 @@ struct FolderPress: ButtonStyle {
 }
 
 /// Search field and talk button. The talk button is the larger of the two.
+/// Hold it anywhere on Home: "open lists", "new folder recipes", or just start a list.
 struct HomeBar: View {
     @Environment(AppModel.self) private var model
-    @Binding var path: [Route]
+    @State private var pressing = false
+
+    var listening: Bool { model.phase == .listening }
 
     var body: some View {
         HStack(spacing: 10) {
-            Button { path.append(.search) } label: {
+            Button { model.searchQuery = ""; model.path.append(.search) } label: {
                 HStack(spacing: 10) {
                     Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
                     Text("Search anything").font(Face.ui(16))
@@ -182,20 +188,22 @@ struct HomeBar: View {
             }
             .buttonStyle(.plain)
 
-            Button {
-                // Talking always lands in a note: the newest one, or a fresh list in Inbox.
-                let target = model.recent.first ?? model.pinned.first ?? model.addNote(in: "Inbox")
-                path.append(.note(target.id))
-            } label: {
-                Image(systemName: "mic.fill").font(.system(size: 21, weight: .medium))
-                    .foregroundStyle(Ink.paper)
-                    .frame(width: 56, height: 56)
-                    .background(Ink.ink.opacity(0.94), in: Circle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel("Talk")
+            Image(systemName: listening ? "waveform" : "mic.fill").font(.system(size: 21, weight: .medium))
+                .foregroundStyle(Ink.paper)
+                .frame(width: 56, height: 56)
+                .background(listening ? Ink.live : Ink.ink.opacity(0.94), in: Circle())
+                .scaleEffect(pressing ? 1.08 : 1)
+                .animation(.snappy(duration: 0.2), value: pressing)
+                .opacity(model.phase == .idle || listening ? 1 : 0.55)
+                .onLongPressGesture(minimumDuration: 0, maximumDistance: 60, perform: {}, onPressingChanged: { down in
+                    pressing = down
+                    if down { model.pressDown() } else { model.pressUp() }
+                })
+                .accessibilityLabel("Hold to talk")
         }
         .padding(.horizontal, 16).padding(.bottom, 10)
+        .sensoryFeedback(.success, trigger: model.tick)
+        .sensoryFeedback(.warning, trigger: model.warn)
     }
 }
 

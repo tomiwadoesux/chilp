@@ -1,0 +1,77 @@
+import Foundation
+
+/// Things you can say that act on the app itself, not on the list in front of you.
+public enum AppCommand: Equatable, Sendable {
+    case open(String)                 // a folder or a note, by name
+    case home
+    case back
+    case recent
+    case newList(title: String?, folder: String?)
+    case newFolder(String)
+    case pin
+    case unpin
+    case move(String)                 // move this note to a folder
+    case search(String)
+    case renameNote(String)
+}
+
+public enum AppCommands {
+    /// The app command in an utterance, or nil when it is ordinary list talk.
+    public static func parse(_ text: String) -> AppCommand? {
+        var s = Router.replace("[.!?,]+$", in: text.trimmingCharacters(in: .whitespacesAndNewlines), with: "")
+        s = Router.stripLeading(s)
+        s = Router.replace("\\s+please$", in: s, with: "")
+        s = Router.replace("\\s+", in: s, with: " ")
+        let lower = s.lowercased()
+        if lower.isEmpty { return nil }
+
+        if Router.test("^(?:(?:go|take me) )?(?:back )?home$|^(?:show|open)(?: me)?(?: the| my)? (?:home|folders)$", lower) { return .home }
+        if Router.test("^(?:go )?back$", lower) { return .back }
+        if Router.test("^(?:show|open)(?: me)?(?: the| my| all)? recent(?: notes)?$|^see all recent$", lower) { return .recent }
+
+        if let m = Router.match("^(?:new|create|make|start|add)(?: a| an)?(?: new)? folder(?: called| named| for)? (.+)$", lower) {
+            return .newFolder(title(m[1]))
+        }
+        if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (?:list|note)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$", lower) {
+            return .newList(title: m[1].isEmpty ? nil : title(m[1]), folder: m[2].isEmpty ? nil : title(m[2]))
+        }
+
+        if Router.test("^pin(?: (?:this|that|it))?(?: note| list| one)?$", lower) { return .pin }
+        if Router.test("^unpin(?: (?:this|that|it))?(?: note| list| one)?$", lower) { return .unpin }
+
+        if let m = Router.match("^(?:move|put|file|send) (?:this|that|it)(?: note| list| one)? (?:to|in|into|under)(?: the| my)? (.+?)(?: folder)?$", lower) {
+            if Router.test("^(?:top|bottom|start|end)$", m[1]) { return nil }   // "move it to the top" is list talk
+            return .move(title(m[1]))
+        }
+
+        if let m = Router.match("^(?:where did i (?:say|write|put|mention)|what did i say about|find|search(?: for)?|look for|look up)(?: something| anything)?(?: about)?(?: the| my)? (.+)$", lower) {
+            return .search(m[1])
+        }
+
+        if let m = Router.match("^(?:rename|call|name|title) (?:this|that|it)(?: note| list| one)?(?: to| as)? (.+)$", lower) {
+            return .renameNote(title(m[1]))
+        }
+
+        if let m = Router.match("^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| list| note)?$", lower) {
+            return .open(m[1])
+        }
+        return nil
+    }
+
+    /// "greek recipes" -> "Greek recipes"
+    static func title(_ s: String) -> String {
+        guard let f = s.first else { return s }
+        return f.uppercased() + s.dropFirst()
+    }
+
+    /// Best match for a spoken name among real names: exact, then starts-with, then contains.
+    public static func resolve(_ spoken: String, in names: [String]) -> String? {
+        let q = Fuzzy.tokens(spoken).joined(separator: " ")
+        if q.isEmpty { return nil }
+        let keyed = names.map { (name: $0, key: Fuzzy.tokens($0).joined(separator: " ")) }
+        if let hit = keyed.first(where: { $0.key == q }) { return hit.name }
+        if let hit = keyed.first(where: { $0.key.hasPrefix(q) || q.hasPrefix($0.key) && !$0.key.isEmpty }) { return hit.name }
+        if let hit = keyed.first(where: { $0.key.contains(q) }) { return hit.name }
+        return nil
+    }
+}

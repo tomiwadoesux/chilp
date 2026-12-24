@@ -90,7 +90,7 @@ function parseClause(raw: string, ctx: Pointers = {}): Op | null {
   const lower = s.toLowerCase();
 
   // take the last thing back: "delete that", "bring it back", "scratch that"
-  if (/^(undo|undo (that|this|it)|(put|bring|take) (it|that|this) back|(delete|remove|erase) (that|this|it)( one)?|scratch (that|this)|restore (it|that|this)|never ?mind|cancel( that)?|go back|oops|that'?s wrong|not that( one)?)$/.test(lower)) return { op: 'undo' };
+  if (/^(undo|undo (that|this|it)|(put|bring|take) (it|that|this) back|(delete|remove|erase) (that|this|it)( one)?|scratch (that|this)|restore (it|that|this)|never ?mind|cancel( that)?|oops|that'?s wrong|not that( one)?)$/.test(lower)) return { op: 'undo' };
   // "tick this", "that one is done": the newest open item
   if (/^(?:tick|check|mark|cross)(?: off)? (?:this|that|it)(?: one)?(?: off| done| as done)?$|^(?:this|that)(?: one)? is done$|^done with (?:this|that|it)$/.test(lower)) return ctx.last ? { op: 'check', items: [ctx.last] } : null;
   if (/^(?:untick|uncheck|unmark|un-tick) (?:this|that|it)(?: one)?$/.test(lower)) return ctx.lastChecked ? { op: 'uncheck', items: [ctx.lastChecked] } : null;

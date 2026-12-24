@@ -89,4 +89,31 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(ops, [.check(["Bananas", "Bread"])])
         XCTAssertEqual(Prompt.parse(json: #"Sure! {"ops":[{"op":"undo"}]} done"#), [.undo])
     }
+
+    func testAppCommands() {
+        XCTAssertEqual(AppCommands.parse("open the grocery list"), .open("grocery"))
+        XCTAssertEqual(AppCommands.parse("Open Lists."), .open("lists"))
+        XCTAssertEqual(AppCommands.parse("go home"), .home)
+        XCTAssertEqual(AppCommands.parse("go back"), .back)
+        XCTAssertEqual(AppCommands.parse("show me recent"), .recent)
+        XCTAssertEqual(AppCommands.parse("new folder recipes"), .newFolder("Recipes"))
+        XCTAssertEqual(AppCommands.parse("create a folder called work stuff"), .newFolder("Work stuff"))
+        XCTAssertEqual(AppCommands.parse("new list"), .newList(title: nil, folder: nil))
+        XCTAssertEqual(AppCommands.parse("new list called packing"), .newList(title: "Packing", folder: nil))
+        XCTAssertEqual(AppCommands.parse("start a new list for the party in lists"), .newList(title: "The party", folder: "Lists"))
+        XCTAssertEqual(AppCommands.parse("pin this"), .pin)
+        XCTAssertEqual(AppCommands.parse("unpin this note"), .unpin)
+        XCTAssertEqual(AppCommands.parse("move this to lists"), .move("Lists"))
+        XCTAssertEqual(AppCommands.parse("put this note in the journal folder"), .move("Journal"))
+        XCTAssertNil(AppCommands.parse("move it to the top"))
+        XCTAssertEqual(AppCommands.parse("where did I say something about the landlord"), .search("landlord"))
+        XCTAssertEqual(AppCommands.parse("find plantain"), .search("plantain"))
+        XCTAssertEqual(AppCommands.parse("rename this to weekend shop"), .renameNote("Weekend shop"))
+        XCTAssertNil(AppCommands.parse("milk, eggs and bread"))
+        XCTAssertNil(AppCommands.parse("tick the milk"))
+        XCTAssertNil(AppCommands.parse("delete that"))
+        XCTAssertEqual(AppCommands.resolve("grocery", in: ["Dinner for six", "Grocery list"]), "Grocery list")
+        XCTAssertEqual(AppCommands.resolve("lists", in: ["Inbox", "Lists"]), "Lists")
+        XCTAssertNil(AppCommands.resolve("taxes", in: ["Inbox", "Lists"]))
+    }
 }

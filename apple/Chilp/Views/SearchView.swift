@@ -76,6 +76,7 @@ struct SearchView: View {
             .padding(.horizontal, 16).padding(.top, 4)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { focused = true }
+        .onAppear { query = model.searchQuery; focused = query.isEmpty }
+        .onChange(of: model.searchQuery) { _, q in query = q }
     }
 }

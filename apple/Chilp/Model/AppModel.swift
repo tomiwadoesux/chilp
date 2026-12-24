@@ -58,6 +58,9 @@ final class AppModel {
     var warn = 0
     var turns = 0
     var modelStatus = "checking the on-device model"
+    /// Where the app is. Voice commands move this as well as taps.
+    var path: [Route] = []
+    var searchQuery = ""
 
     private var history: [String: [ListState]] = [:]
     let speech = SpeechEngine()
@@ -175,7 +178,7 @@ final class AppModel {
     // MARK: the loop
 
     func pressDown() {
-        guard phase == .idle, openNote != nil else { return }
+        guard phase == .idle else { return }
         transcript = ""; liveTranscript = ""; lastNote = ""
         Task {
             do {
@@ -190,6 +193,84 @@ final class AppModel {
         }
     }
 
+    /// The note on screen, if the top of the stack is a note.
+    var currentNoteId: String? {
+        if case .note(let id)? = path.last { return id }
+        return nil
+    }
+
+    /// The folder in view: the open folder page, or the open note's folder.
+    var currentFolder: String? {
+        if case .folder(let name)? = path.last { return name }
+        if let id = currentNoteId { return notes.first { $0.id == id }?.folder }
+        return nil
+    }
+
+    /// Carry out a spoken app command. Returns a short line saying what happened.
+    func perform(_ cmd: AppCommand) -> (ok: Bool, note: String) {
+        switch cmd {
+        case .home:
+            path = []
+            return (true, "Home")
+        case .back:
+            if !path.isEmpty { path.removeLast() }
+            return (true, "Back")
+        case .recent:
+            path = [.recent]
+            return (true, "Recent")
+        case .open(let spoken):
+            if let f = AppCommands.resolve(spoken, in: folders.map { $0.name }) {
+                path = [.folder(f)]
+                return (true, "Opened \(f)")
+            }
+            let byNewest = notes.sorted { $0.updatedAt > $1.updatedAt }
+            if let t = AppCommands.resolve(spoken, in: byNewest.map { $0.title }), let n = byNewest.first(where: { $0.title == t }) {
+                path = [.note(n.id)]
+                return (true, "Opened \(n.title)")
+            }
+            return (false, "Nothing called “\(spoken)”")
+        case .newFolder(let name):
+            addFolder(name)
+            path = [.folder(AppCommands.resolve(name, in: folders.map { $0.name }) ?? name)]
+            return (true, "Made the folder \(name)")
+        case .newList(let title, let folder):
+            var target = currentFolder ?? "Inbox"
+            if let folder {
+                if let f = AppCommands.resolve(folder, in: folders.map { $0.name }) { target = f }
+                else { addFolder(folder); target = folder }
+            }
+            let n = addNote(in: target, title: title ?? "New list")
+            path.append(.note(n.id))
+            return (true, "New list in \(target)")
+        case .pin, .unpin:
+            guard let id = currentNoteId, let i = notes.firstIndex(where: { $0.id == id }) else { return (false, "Open a note first") }
+            let want = cmd == .pin
+            if notes[i].pinned == want { return (true, want ? "Already pinned" : "Not pinned") }
+            if want && notes.filter({ $0.pinned }).count >= 3 { return (false, "Three notes are pinned already") }
+            notes[i].pinned = want
+            save()
+            return (true, want ? "Pinned" : "Unpinned")
+        case .move(let folder):
+            guard let id = currentNoteId, let i = notes.firstIndex(where: { $0.id == id }) else { return (false, "Open a note first") }
+            let target = AppCommands.resolve(folder, in: folders.map { $0.name }) ?? folder
+            addFolder(target)
+            notes[i].folder = target
+            notes[i].updatedAt = .now
+            save()
+            return (true, "Moved to \(target)")
+        case .renameNote(let title):
+            guard let id = currentNoteId, let i = notes.firstIndex(where: { $0.id == id }) else { return (false, "Open a note first") }
+            notes[i].title = title
+            notes[i].list.title = title
+            save()
+            return (true, "Renamed to \(title)")
+        case .search(let q):
+            searchQuery = q
+            if path.last != .search { path.append(.search) }
+            return (true, "Searching for “\(q)”")
+        }
+    }
+
     func pressUp() {
         guard phase == .listening else { return }
         phase = .transcribing
@@ -198,7 +279,28 @@ final class AppModel {
             let said = await speech.stop()
             let sttMs = Int(Date().timeIntervalSince(t0) * 1000)
             transcript = said
-            guard !said.isEmpty, let note = openNote, let idx = notes.firstIndex(where: { $0.id == note.id }) else { phase = .idle; return }
+            guard !said.isEmpty else { phase = .idle; return }
+
+            // App commands first: "open lists", "pin this", "move this to work".
+            if let cmd = AppCommands.parse(said) {
+                let outcome = perform(cmd)
+                lastNote = outcome.note
+                lastTiming = nil
+                if outcome.ok { tick += 1 } else { warn += 1 }
+                phase = .idle
+                return
+            }
+
+            // Anything else is written into a note: the one on screen, or a fresh one.
+            let noteId: String
+            if let id = currentNoteId { noteId = id }
+            else {
+                let fresh = addNote(in: currentFolder ?? "Inbox")
+                noteId = fresh.id
+                path.append(.note(fresh.id))
+            }
+            guard let idx = notes.firstIndex(where: { $0.id == noteId }) else { phase = .idle; return }
+            let note = notes[idx]
             phase = .thinking
             let before = note.list
             let hist = history[note.id] ?? []
