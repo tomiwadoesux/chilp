@@ -20,7 +20,7 @@ struct Onboarding: View {
                             foot: "Setup takes a minute, once.") { page = 1 }
             case 1:
                 OnboardPage(art: "philosopher", headline: "Say it once.\nIt is written.",
-                            text: "Lists, notes and poems land where they belong. Say “undo” to take it back.",
+                            text: "Lists, notes and poems land where they belong. Say “delete that” to take it back.",
                             dot: 1, button: "Continue", icon: nil, enabled: true,
                             foot: "Next, Xchilp gets speech ready.") { page = 2 }
             case 2:

@@ -1,4 +1,4 @@
-import { route } from '../core/router';
+import { route, pointersFor } from '../core/router';
 import { applyOps } from '../core/ops';
 import type { ListState, Op, OpResult, Timing } from '../core/types';
 import { askModel } from './llm';
@@ -21,7 +21,7 @@ export async function handleUtterance(
   opts: { sttMs?: number; modelEnabled: boolean },
 ): Promise<Turn & { history: ListState[] }> {
   const t0 = Date.now();
-  let ops = route(utterance);
+  let ops = route(utterance, pointersFor(state.items));
   let source: Timing['source'] = 'code';
   let raw: string | undefined;
   let modelTiming: Partial<Timing> = {};

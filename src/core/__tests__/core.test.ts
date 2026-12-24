@@ -138,3 +138,28 @@ describe('model output parsing', () => {
     expect(ops).toEqual([{ op: 'undo' }]);
   });
 });
+
+describe('pointing words', () => {
+  const ctx = { last: 'Bread', lastChecked: 'Milk' };
+  test.each(['delete that', 'delete this', 'bring it back', 'take that back', 'scratch that', 'undo that', 'oops', 'not that one', 'remove it'])('"%s" takes the last change back', (say) => {
+    expect(route(say, ctx)).toEqual([{ op: 'undo' }]);
+  });
+  test.each(['tick this', 'tick that', 'check it off', 'mark that done', 'that one is done', 'done with this'])('"%s" ticks the newest open item', (say) => {
+    expect(route(say, ctx)).toEqual([{ op: 'check', items: ['Bread'] }]);
+  });
+  test('"untick that" unticks the newest ticked item', () => {
+    expect(route('untick that', ctx)).toEqual([{ op: 'uncheck', items: ['Milk'] }]);
+  });
+  test('"tick this" with nothing on the list is left to the model', () => {
+    expect(route('tick this')).toBeNull();
+  });
+  test.each(['sort it', 'sort', 'sort the list', 'organise this', 'tidy it up'])('"%s" sorts', (say) => {
+    expect(route(say, ctx)).toEqual([{ op: 'regroup', by: 'section' }]);
+  });
+  test.each(['unsort', 'put it back in order', 'original order'])('"%s" goes back to spoken order', (say) => {
+    expect(route(say, ctx)).toEqual([{ op: 'regroup', by: 'none' }]);
+  });
+  test('real items are still removed by name', () => {
+    expect(route('delete the milk', ctx)).toEqual([{ op: 'remove', items: ['milk'] }]);
+  });
+});

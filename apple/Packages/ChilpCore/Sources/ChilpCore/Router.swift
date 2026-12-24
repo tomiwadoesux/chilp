@@ -47,7 +47,7 @@ public enum Router {
     static let handsOff = "\\b(open|find|search|where|what|which|when|read|show|merge|move|rename|change|swap|replace|instead|make it|note|remind|reminder|folder|title|call it|new list|how many|is there|do i have|did i)\\b"
     static let correction = "\\b(no|nope|actually|i mean|not|instead|rather|wait|except|but|without|never)\\b"
     static let vague = "\\b(first|second|third|last|top|bottom|everything|all|rest|both|those|these|that one|this one|\\d+(?:st|nd|rd|th)|half|most)\\b|^(?:it|them|that)$"
-    static let cmd = "(?:add|put|get|buy|grab|tick|check|mark|cross|remove|delete|take|drop|uncheck|untick|sort|separate|group|organi[sz]e|split|clear|undo|rename|change|move|i have|i already|we have|done)"
+    static let cmd = "(?:add|put|get|buy|grab|tick|check|mark|cross|remove|delete|take|drop|uncheck|untick|sort|separate|group|organi[sz]e|split|clear|undo|unsort|untick|bring|scratch|rename|change|move|i have|i already|we have|done)"
 
     // MARK: pieces
 
@@ -107,13 +107,26 @@ public enum Router {
         }
     }
 
-    static func parseClause(_ raw: String) -> Op? {
+    static func parseClause(_ raw: String, _ ctx: Pointers = Pointers()) -> Op? {
         var s = stripLeading(replace("[.!?]+$", in: raw.trimmingCharacters(in: .whitespaces), with: ""))
         s = replace(stripTail, in: s, with: "").trimmingCharacters(in: .whitespaces)
         if s.isEmpty { return nil }
         let lower = s.lowercased()
 
-        if test("^(undo|undo that|put (it|that) back|never ?mind|cancel|scratch that|go back)$", lower) { return .undo }
+        // take the last thing back: "delete that", "bring it back", "scratch that"
+        if test("^(undo|undo (that|this|it)|(put|bring|take) (it|that|this) back|(delete|remove|erase) (that|this|it)( one)?|scratch (that|this)|restore (it|that|this)|never ?mind|cancel( that)?|go back|oops|that'?s wrong|not that( one)?)$", lower) { return .undo }
+        // "tick this", "that one is done": the newest open item
+        if test("^(?:tick|check|mark|cross)(?: off)? (?:this|that|it)(?: one)?(?: off| done| as done)?$|^(?:this|that)(?: one)? is done$|^done with (?:this|that|it)$", lower) {
+            if let last = ctx.last { return .check([last]) }
+            return nil
+        }
+        if test("^(?:untick|uncheck|unmark|un-tick) (?:this|that|it)(?: one)?$", lower) {
+            if let last = ctx.lastChecked { return .uncheck([last]) }
+            return nil
+        }
+        // "sort it", "sort the list", and back again
+        if test("^(?:sort|organi[sz]e|group|arrange|tidy)(?: (?:it|this|that|them|these|(?:the|this|my) list))?(?: out| up)?$", lower) { return .regroup(by: .section) }
+        if test("^(?:unsort|unsort (?:it|this|that)|(?:put (?:it|them) )?back in (?:the )?(?:original |spoken )?order|original order)$", lower) { return .regroup(by: .flat) }
         if test("^(clear|empty|wipe|reset)( the| my)?( whole)?( list)?$|^start (over|again|fresh)$|^delete everything$", lower) { return .clear }
         if test("(separate|group|sort|organi[sz]e|split|arrange|break)\\b.*\\b(section|aisle|isle|categor(y|ies)|store|shop|department)", lower) { return .regroup(by: .section) }
         if test("^(ungroup|flatten|no (more )?(groups|sections)|remove (the )?(groups|sections)|one list)", lower) { return .regroup(by: .flat) }
@@ -167,14 +180,26 @@ public enum Router {
     }
 
     /// Ops for the whole utterance, or nil if any clause is unclear.
-    public static func route(_ text: String) -> [Op]? {
+    public static func route(_ text: String, pointers ctx: Pointers = Pointers()) -> [Op]? {
         let clauses = splitClauses(text)
         if clauses.isEmpty { return nil }
         var ops: [Op] = []
         for c in clauses {
-            guard let op = parseClause(c) else { return nil }
+            guard let op = parseClause(c, ctx) else { return nil }
             ops.append(op)
         }
         return ops
+    }
+}
+
+/// What "this", "that" and "it" point at: the newest item still open, and the newest ticked one.
+public struct Pointers: Sendable {
+    public var last: String?
+    public var lastChecked: String?
+    public init(last: String? = nil, lastChecked: String? = nil) { self.last = last; self.lastChecked = lastChecked }
+    public init(_ items: [Item]) {
+        let open = items.filter { !$0.checked }
+        last = (open.last ?? items.last)?.name
+        lastChecked = items.last(where: { $0.checked })?.name
     }
 }

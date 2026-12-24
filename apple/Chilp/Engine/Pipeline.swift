@@ -13,7 +13,7 @@ enum Pipeline {
     @MainActor
     static func handle(_ said: String, state: ListState, history: [ListState], intent: IntentEngine, sttMs: Int) async -> Outcome {
         let t0 = Date()
-        var ops = Router.route(said)
+        var ops = Router.route(said, pointers: Pointers(state.items))
         let routeMs = Int(Date().timeIntervalSince(t0) * 1000)
         var source: Source = .code
         var modelMs: Int? = nil
