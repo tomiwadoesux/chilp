@@ -24,20 +24,21 @@ adb logcat -c
 adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1
 sleep 25; dismiss; sleep 3; shot 1-launch; texts | tee shots/1-texts.txt
 
-tap_text "Download on" && sleep 5 && shot 2-downloading
-# wait for the two model downloads (about 1.1 GB) and the load, up to 14 minutes
-for i in $(seq 1 28); do
-  sleep 30
-  dismiss; t=$(texts); echo "$i: $t"
-  echo "$t" | grep -qi "hold to talk" && break
-  echo "$t" | grep -qi "failed" && break
-done
-shot 3-after-setup; texts | tee shots/3-texts.txt
+# first run: two welcome pages, the cloud choice, then the microphone page
+tap_text "Continue"; sleep 3; shot 2-welcome-2
+tap_text "Continue"; sleep 3; shot 3-choose; texts | tee shots/3-texts.txt
+tap_text "Start with the cloud"; sleep 3; shot 4-microphone
+tap_text "Allow microphone"; sleep 5; dismiss
+shot 5-home; texts | tee shots/5-texts.txt
 
-# a confused person: tap everything, rotate, background and return
-tap_text "Hold to talk"; sleep 2; shot 4-tap-talk
-adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1; sleep 8; shot 5-back-from-background
-adb shell monkey -p com.xchilp.app --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 6-after-300-random-taps
+# around the app: new folder sheet, settings sheet, search, then a note
+tap_text "Search anything"; sleep 3; shot 6-search; adb shell input keyevent KEYCODE_BACK; sleep 1; adb shell input keyevent KEYCODE_BACK; sleep 2
+tap_text "Inbox"; sleep 3; shot 7-folder; texts | tee shots/7-texts.txt
+adb shell input keyevent KEYCODE_BACK; sleep 2; shot 8-home-again
+
+# a confused person: background and return, then 300 random taps
+adb shell input keyevent KEYCODE_HOME; sleep 3; adb shell monkey -p com.xchilp.app -c android.intent.category.LAUNCHER 1; sleep 8; shot 9-back-from-background
+adb shell monkey -p com.xchilp.app --pct-touch 70 --pct-motion 30 --pct-syskeys 0 --throttle 150 -v 300 > shots/monkey.txt 2>&1; sleep 3; shot 10-after-300-random-taps
 
 adb shell dumpsys meminfo com.xchilp.app | grep -E "TOTAL PSS|TOTAL:" | head -2 | tee shots/memory.txt
 adb logcat -d | grep -E "FATAL EXCEPTION| E AndroidRuntime|ReactNativeJS.*(Error|error)|SIGSEGV|SIGABRT|Process com.xchilp.app .*died" | tail -40 > shots/crashes.txt

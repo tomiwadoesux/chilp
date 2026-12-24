@@ -1,22 +1,58 @@
 import React, { useEffect } from 'react';
+import { BackHandler, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
-import { useStore } from './src/store';
-import { Setup } from './src/ui/Setup';
-import { ListScreen } from './src/ui/ListScreen';
 import { useFonts } from 'expo-font';
-import { View } from 'react-native';
+import { useStore } from './src/store';
 import { colors, fontFiles } from './src/ui/theme';
+import { VoiceProvider } from './src/engine/voice';
+import { Onboarding } from './src/ui/Onboarding';
+import { Home, NoteScreen, FolderScreen, RecentScreen, SearchScreen } from './src/ui/screens';
+import { Screen } from './src/ui/parts';
+import { modelsOnPhone, startDeviceSetup } from './src/engine/setup';
 
 export default function App() {
-  const phase = useStore((s) => s.phase);
-  const hydrate = useStore((s) => s.hydrate);
-  useEffect(() => { void hydrate(); }, []);
+  const hydrated = useStore((s) => s.hydrated);
+  const onboarded = useStore((s) => s.onboarded);
+  const path = useStore((s) => s.path);
   const [fontsReady, fontError] = useFonts(fontFiles);
-  if (!fontsReady && !fontError) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
+
+  useEffect(() => {
+    (async () => {
+      await useStore.getState().hydrate();
+      // If the models are already on the phone, load them; the cloud covers the wait.
+      if (useStore.getState().mode === 'device' && (await modelsOnPhone())) void startDeviceSetup();
+    })();
+  }, []);
+
+  // The Android back button walks back through the app before leaving it.
+  useEffect(() => {
+    const sub = BackHandler.addEventListener('hardwareBackPress', () => {
+      if (useStore.getState().path.length === 0) return false;
+      useStore.getState().pop();
+      return true;
+    });
+    return () => sub.remove();
+  }, []);
+
+  if (!hydrated || (!fontsReady && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
+
+  const top = path[path.length - 1];
   return (
-    <>
+    <VoiceProvider>
       <StatusBar style="dark" />
-      {phase === 'setup' ? <Setup /> : <ListScreen />}
-    </>
+      {!onboarded ? <Onboarding /> : (
+        <View style={{ flex: 1, backgroundColor: colors.paper }}>
+          <Home />
+          {top && (
+            <Screen key={path.length + ':' + JSON.stringify(top)}>
+              {top.name === 'note' && <NoteScreen id={top.id} />}
+              {top.name === 'folder' && <FolderScreen name={top.folder} />}
+              {top.name === 'recent' && <RecentScreen />}
+              {top.name === 'search' && <SearchScreen />}
+            </Screen>
+          )}
+        </View>
+      )}
+    </VoiceProvider>
   );
 }

@@ -163,3 +163,36 @@ describe('pointing words', () => {
     expect(route('delete the milk', ctx)).toEqual([{ op: 'remove', items: ['milk'] }]);
   });
 });
+
+describe('app commands', () => {
+  const { parseAppCommand, resolveName } = require('../appcmd');
+  test.each([
+    ['open the grocery list', { cmd: 'open', name: 'grocery' }],
+    ['Open Lists.', { cmd: 'open', name: 'lists' }],
+    ['go home', { cmd: 'home' }],
+    ['go back', { cmd: 'back' }],
+    ['show me recent', { cmd: 'recent' }],
+    ['new folder recipes', { cmd: 'newFolder', name: 'Recipes' }],
+    ['create a folder called work stuff', { cmd: 'newFolder', name: 'Work stuff' }],
+    ['new list', { cmd: 'newList' }],
+    ['new list called packing', { cmd: 'newList', title: 'Packing' }],
+    ['start a new list for the party in lists', { cmd: 'newList', title: 'The party', folder: 'Lists' }],
+    ['pin this', { cmd: 'pin' }],
+    ['unpin this note', { cmd: 'unpin' }],
+    ['move this to lists', { cmd: 'move', folder: 'Lists' }],
+    ['put this note in the journal folder', { cmd: 'move', folder: 'Journal' }],
+    ['where did I say something about the landlord', { cmd: 'search', query: 'landlord' }],
+    ['find plantain', { cmd: 'search', query: 'plantain' }],
+    ['rename this to weekend shop', { cmd: 'renameNote', title: 'Weekend shop' }],
+  ])('"%s"', (say, want) => {
+    expect(parseAppCommand(say)).toEqual(want);
+  });
+  test.each(['move it to the top', 'milk, eggs and bread', 'tick the milk', 'delete that'])('"%s" is list talk', (say) => {
+    expect(parseAppCommand(say)).toBeNull();
+  });
+  test('names resolve loosely', () => {
+    expect(resolveName('grocery', ['Dinner for six', 'Grocery list'])).toBe('Grocery list');
+    expect(resolveName('lists', ['Inbox', 'Lists'])).toBe('Lists');
+    expect(resolveName('taxes', ['Inbox', 'Lists'])).toBeNull();
+  });
+});

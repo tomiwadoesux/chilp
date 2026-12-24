@@ -48,7 +48,7 @@ const STRIP_LEAD = /^(?:xchilp|x chilp|ex chilp|hey xchilp|ok xchilp|okay xchilp
 /** Words that mean this clause is not a plain "add" and the router should not guess. */
 const HANDS_OFF = /\b(open|find|search|where|what|which|when|read|show|merge|move|rename|change|swap|replace|instead|make it|note|remind|reminder|folder|title|call it|new list|how many|is there|do i have|did i)\b/i;
 
-function stripLead(s: string): string {
+export function stripLead(s: string): string {
   let prev = '';
   while (prev !== s) { prev = s; s = s.replace(STRIP_LEAD, ''); }
   return s.trim();

@@ -2,6 +2,7 @@ import { route, pointersFor } from '../core/router';
 import { applyOps } from '../core/ops';
 import type { ListState, Op, OpResult, Timing } from '../core/types';
 import { askModel } from './llm';
+import { cloudIntent } from './cloud';
 
 export type Turn = {
   utterance: string;
@@ -18,7 +19,7 @@ export async function handleUtterance(
   utterance: string,
   state: ListState,
   history: ListState[],
-  opts: { sttMs?: number; modelEnabled: boolean },
+  opts: { sttMs?: number; model: 'device' | 'cloud' | 'none' },
 ): Promise<Turn & { history: ListState[] }> {
   const t0 = Date.now();
   let ops = route(utterance, pointersFor(state.items));
@@ -28,12 +29,18 @@ export async function handleUtterance(
   const routeMs = Date.now() - t0;
 
   if (!ops) {
-    if (!opts.modelEnabled) {
-      ops = [{ op: 'noop', reason: 'model not loaded' }];
+    if (opts.model === 'none') {
+      ops = [{ op: 'noop', reason: 'the language model is not ready yet' }];
+    } else if (opts.model === 'cloud') {
+      source = 'model';
+      const a = await cloudIntent(state, utterance);
+      ops = a.ops.length ? a.ops : [{ op: 'noop', reason: 'not sure what to change' }];
+      raw = a.raw;
+      modelTiming = { decodeMs: a.ms };
     } else {
       source = 'model';
       const a = await askModel(state, utterance);
-      ops = a.ops.length ? a.ops : [{ op: 'noop', reason: 'model gave nothing' }];
+      ops = a.ops.length ? a.ops : [{ op: 'noop', reason: 'not sure what to change' }];
       raw = a.raw;
       modelTiming = a.timing;
     }
