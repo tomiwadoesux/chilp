@@ -59,14 +59,15 @@ final class AppModel {
             notes = [Note(title: "Grocery list", folder: "Lists", list: ListState(title: "Grocery list"))]
             save()
         }
+        // The language model is checked even when speech setup fails, so one
+        // problem never hides the other.
+        modelStatus = await intent.prepare()
         do {
             try await speech.prepare()
+            phase = .idle
         } catch {
             phase = .error("Speech: \(error.localizedDescription)")
-            return
         }
-        modelStatus = await intent.prepare()
-        phase = .idle
     }
 
     func load() {
