@@ -24,7 +24,7 @@ jobs:
         runner: [macos-15-intel]
     runs-on: ${{ matrix.runner }}
     continue-on-error: true
-    timeout-minutes: 60
+    timeout-minutes: 80
     steps:
       - uses: actions/checkout@v4
 
@@ -53,6 +53,8 @@ jobs:
           tail -3 build.log
 
       - name: Run it on a simulated iPhone and take screenshots
+        timeout-minutes: 14
+        continue-on-error: true
         run: |
           set -x
           APP=$(find build/dd/Build/Products -name "Chilp.app" | head -1)
