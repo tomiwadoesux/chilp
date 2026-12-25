@@ -1,0 +1,40 @@
+2026-12-25 00:55:12.043 Df Chilp[44340:1be4a] [PrototypeTools:domain] Not observing PTDefaults on customer install.
+2026-12-25 00:55:12.097 Df Chilp[44340:1be83] [com.apple.UIKit:BackgroundTask] Ending background task with UIBackgroundTaskIdentifier: 1
+2026-12-25 00:55:12.097 Df Chilp[44340:1be83] [com.apple.UIKit:BackgroundTask] Ending task with identifier 1 and description: <_UIBackgroundTaskInfo: 0x600001700d00>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1627 (elapsed = 1), _expireHandler: (null)
+2026-12-25 00:55:12.098 Df Chilp[44340:1be83] [com.apple.UIKit:BackgroundTask] Decrementing reference count for assertion <BKSProcessAssertion: 0x600002102b20> (used by background task with identifier 1: <_UIBackgroundTaskInfo: 0x600001700d00>: taskID = 1, taskName = Launch Background Task for Coalescing, creationTime = 1627 (elapsed = 1))
+2026-12-25 00:55:12.098 Df Chilp[44340:1be83] [com.apple.UIKit:BackgroundTask] Will invalidate assertion: <BKSProcessAssertion: 0x600002102b20> for task identifier: 1
+2026-12-25 00:55:12.204 Df Chilp[44340:1be83] [com.apple.xpc:connection] [0x10f1264a0] activating connection: mach=true listener=false peer=false name=com.apple.IOSurface.Remote
+2026-12-25 00:55:12.216 Df Chilp[44340:1be4a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10f30b260> (EBA4E9F4-6AE6-42F5-94C9-5C257EAFC06A)
+2026-12-25 00:55:12.271 A  Chilp[44340:1bef9] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:55:12.408 A  Chilp[44340:1bef9] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:55:12.414 Df Chilp[44340:1be4a] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:1 [B8F3D1AB-B29B-4854-8424-F59620C09280] (reporting strategy default)>
+2026-12-25 00:55:12.414 Df Chilp[44340:1be4a] [com.apple.network:activity] Create activity from XPC object <nw_activity 50:2 [B263E783-0550-484F-BC3C-52B1666F33E1] (reporting strategy default)>
+2026-12-25 00:55:12.414 Df Chilp[44340:1be4a] [com.apple.network:activity] Set activity <nw_activity 50:1 [B8F3D1AB-B29B-4854-8424-F59620C09280] (reporting strategy default)> as the global parent
+2026-12-25 00:55:12.417 Df Chilp[44340:1be4a] [com.apple.UIKit:UpdateScheduler] Target list changed: <CADisplay:LCD PurpleMain>
+2026-12-25 00:55:12.420 A  Chilp[44340:1be81] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:55:12.422 Df Chilp[44340:1be4a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.xchilp.app-default  persistentID: EBA4E9F4-6AE6-42F5-94C9-5C257EAFC06A
+2026-12-25 00:55:12.423 Df Chilp[44340:1be4a] [com.apple.UIKit:InterfaceStyle] Not push traits update to screen for new style 1, <UIWindowScene: 0x10f30b260> (EBA4E9F4-6AE6-42F5-94C9-5C257EAFC06A)
+2026-12-25 00:55:12.435 Df Chilp[44340:1be4a] [com.apple.Accessibility:AXCommon] Read Per-App on Init: Smart invert = (null)
+2026-12-25 00:55:12.472 Df Chilp[44340:1be4a] [com.apple.tokengenerationcore:ModelBundle] ModelBundle: Creating with preverified identifier: com.apple.fm.language.instruct_3b.fm_api_generic
+2026-12-25 00:55:12.531 A  Chilp[44340:1be81] (RunningBoardServices) didChangeInheritances
+2026-12-25 00:55:12.606 Df Chilp[44340:1bef9] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.gms.availability.notification
+2026-12-25 00:55:12.607 Df Chilp[44340:1bef9] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.os-eligibility-domain.change.greymatter
+2026-12-25 00:55:12.609 Df Chilp[44340:1bef9] [com.apple.GenerativeModels:availability] registering darwin observer for name: com.apple.language.changed
+2026-12-25 00:55:12.611 A  Chilp[44340:1be4a] (TCC) tcc_send_request_authorization() IPC
+2026-12-25 00:55:12.611 Df Chilp[44340:1be4a] [com.apple.xpc:connection] [0x10ef18ca0] activating connection: mach=true listener=false peer=false name=com.apple.tccd
+2026-12-25 00:55:12.623 Df Chilp[44340:1be4a] [com.apple.xpc:connection] [0x10ef18ca0] invalidated after the last release of the connection object
+2026-12-25 00:55:12.625 Df Chilp[44340:1bef9] [com.apple.xpc:connection] [0x10f10b1d0] activating connection: mach=false listener=false peer=false name=com.apple.speech.localspeechrecognition
+2026-12-25 00:55:13.392 Df Chilp[44340:1be4a] [com.apple.UIKit:AppLifecycle] sceneOfRecord: sceneID: sceneID:com.xchilp.app-default  persistentID: EBA4E9F4-6AE6-42F5-94C9-5C257EAFC06A
+2026-12-25 00:55:13.393 Df Chilp[44340:1be4a] [com.apple.UIKit:Application] Ignoring already applied deactivation reason: 13; deactivation reasons: 12320
+2026-12-25 00:55:13.393 Df Chilp[44340:1be4a] [com.apple.UIKit:Application] Deactivation reason removed: 5; deactivation reasons: 12320 -> 12288; animating application lifecycle event: 0
+2026-12-25 00:55:13.400 Df Chilp[44340:1be4a] [com.apple.KeyboardArbiter:Client] startConnection
+2026-12-25 00:55:13.401 Df Chilp[44340:1be4a] [com.apple.xpc:connection] [0x10f2308a0] activating connection: mach=true listener=false peer=false name=com.apple.UIKit.KeyboardManagement.hosted
+2026-12-25 00:55:13.471 Df Chilp[44340:1be4a] [com.apple.KeyboardArbiter:Client] handleKeyboardChange: set currentKeyboard:N (wasKeyboard:N)
+2026-12-25 00:55:13.483 Df Chilp[44340:1be4a] [com.apple.UIKit:KeyboardArbiterClientLog] isWritingToolsHandlingKeyboardTracking:Y (WT ready:Y, Arbiter ready:Y)
+2026-12-25 00:55:13.584 Df Chilp[44340:1be4a] [com.apple.network:activity] <nw_activity 50:1 [B8F3D1AB-B29B-4854-8424-F59620C09280] (global parent) (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 3151ms
+2026-12-25 00:55:13.584 Df Chilp[44340:1be4a] [com.apple.network:activity] <nw_activity 50:2 [B263E783-0550-484F-BC3C-52B1666F33E1] (reporting strategy default) complete (reason success)> complete with reason 2 (success), duration 3151ms
+2026-12-25 00:55:13.584 Df Chilp[44340:1be4a] [com.apple.network:activity] Unsetting the global parent activity <nw_activity 50:1 [B8F3D1AB-B29B-4854-8424-F59620C09280] (global parent) (reporting strategy default) complete (reason success)>
+2026-12-25 00:55:13.584 Df Chilp[44340:1be4a] [com.apple.network:activity] Unset the global parent activity
+2026-12-25 00:55:13.965 Df Chilp[44340:1be81] [com.apple.xpc:connection] [0x10f10b1d0] invalidated because the current process cancelled the connection by calling xpc_connection_cancel()
+2026-12-25 00:55:13.969 A  Chilp[44340:1be4a] (TCC) TCCAccessRequest() IPC
+2026-12-25 00:55:13.970 Df Chilp[44340:1be81] [com.apple.xpc:connection] [0x10f32c240] activating connection: mach=true listener=false peer=false name=com.apple.tccd
