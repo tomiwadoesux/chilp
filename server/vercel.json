@@ -1,1 +1,1 @@
-{"git":{"deploymentEnabled":false}}
+{ "functions": { "api/brain-run.js": { "maxDuration": 300 } } }
