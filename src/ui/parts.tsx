@@ -267,7 +267,7 @@ const PaleTop = () => <LinearGradient pointerEvents="none" colors={['rgba(244,24
 export function SoftTop({ children, height = 69, hold }: { children: React.ReactNode; height?: number; hold?: number }) {
   const { pull } = useContext(PageWays);
   if (pullLive) return (
-    <Soft top={softLive ? TOP + height : 0} hold={hold ?? 0.3} pull={!!pull} onPull={pull ? (e) => pull(e.nativeEvent) : undefined} style={{ flex: 1 }}>
+    <Soft edgeTop={softLive ? TOP + height : 0} hold={hold ?? 0.3} pull={!!pull} onPull={pull ? (e) => pull(e.nativeEvent) : undefined} style={{ flex: 1 }}>
       {children}
       {!softLive && <PaleTop />}
     </Soft>

@@ -10,7 +10,7 @@ permissions:
 jobs:
   film:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 110
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -33,7 +33,14 @@ jobs:
           pulseaudio --start --exit-idle-time=-1 || true
           pactl load-module module-null-sink sink_name=voice; pactl set-default-source voice.monitor; pactl set-default-sink voice
           curl -fsSL -o clip.wav https://raw.githubusercontent.com/${{ github.repository }}/test-video-macos-15/clip.wav || { espeak-ng -v en-us -s 145 -w e.wav "Oat milk, eggs, tomatoes, and coffee beans."; sox e.wav -r 16000 -c 1 -b 16 clip.wav pad 0.5 0.3; }
-          file clip.wav; pactl info | grep Default
+          while IFS='|' read -r n t; do
+            curl -fsSL -o clip-$n.wav https://raw.githubusercontent.com/${{ github.repository }}/test-video-macos-15/clip-$n.wav || { espeak-ng -v en-us -s 140 -w e.wav "$t"; sox e.wav -r 16000 -c 1 -b 16 clip-$n.wav pad 0.5 0.3; }
+          done <<'END'
+          table|Add hey now. One minute eleven. The pause before the second verse.
+          ttg|In my T T G notes, add hey now, one minute eleven, the pause before the second verse.
+          head|New heading, food.
+          END
+          file clip*.wav; pactl info | grep Default
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules

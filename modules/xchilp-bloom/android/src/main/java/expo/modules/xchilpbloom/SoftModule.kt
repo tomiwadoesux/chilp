@@ -1,7 +1,6 @@
 package expo.modules.xchilpbloom
 
 import android.content.Context
-import android.graphics.Color
 import android.graphics.RenderEffect
 import android.graphics.RuntimeShader
 import android.os.Build
@@ -27,9 +26,10 @@ class SoftModule : Module() {
     // True when this phone can blur what is on screen as it moves. Older ones get the pale edge alone, drawn by the app.
     Constants("live" to (Build.VERSION.SDK_INT >= 33))
     View(SoftView::class) {
-      Prop("top") { view: SoftView, v: Float -> view.top0 = v }
+      // Not "top" and "right": those are places on the page to React Native, and it would move the whole view by them.
+      Prop("edgeTop") { view: SoftView, v: Float -> view.top0 = v }
       Prop("hold") { view: SoftView, v: Float -> view.hold = v }
-      Prop("right") { view: SoftView, v: Float -> view.right0 = v }
+      Prop("edgeRight") { view: SoftView, v: Float -> view.right0 = v }
       Prop("follow") { view: SoftView, v: String? -> view.follow = v ?: "" }
       Prop("pull") { view: SoftView, v: Boolean -> view.pull = v }
       Events("onPull")
@@ -163,7 +163,6 @@ class SoftView(context: Context, appContext: AppContext) : ExpoView(context, app
     sh.setFloatUniform("right", right0 * dp)
     sh.setFloatUniform("amount", amount)
     sh.setFloatUniform("side", side)
-    sh.setColorUniform("paper", Color.rgb(244, 241, 234))
     setRenderEffect(RenderEffect.createRuntimeShaderEffect(sh, "page"))
     on = true
   }
@@ -178,7 +177,6 @@ uniform float hold;
 uniform float right;
 uniform float amount;
 uniform float side;
-layout(color) uniform half4 paper;
 
 float ramp(float x, float a, float b, float from, float to) { return mix(from, to, clamp((x - a) / (b - a), 0.0, 1.0)); }
 
@@ -205,7 +203,9 @@ half4 main(float2 p) {
     float x = p.x / size.x;
     soft = max(soft, 15.0 * dp * side * (1.0 - smoothstep(0.45 * side, 1.35 * side, x)));
   }
-  if (soft < 0.35) return mix(page.eval(p), paper, half(cover));
+  // Around the view itself nothing is touched. What fades goes clear, so nothing is painted over its neighbours.
+  if (p.x < 0.0 || p.y < 0.0 || p.x > size.x || p.y > size.y) return page.eval(p) * half(1.0 - (p.y < 0.0 || p.y > size.y ? cover : 0.0));
+  if (soft < 0.35) return page.eval(p) * half(1.0 - cover);
   half4 sum = page.eval(p);
   float all = 1.0;
   float turn = fract(sin(dot(p, float2(12.9898, 78.233))) * 43758.5453) * 0.9;
@@ -217,7 +217,7 @@ half4 main(float2 p) {
     sum += page.eval(q) * half(w);
     all += w;
   }
-  return mix(sum / half(all), paper, half(cover));
+  return sum / half(all) * half(1.0 - cover);
 }
 """
   }

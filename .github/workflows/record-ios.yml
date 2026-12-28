@@ -47,6 +47,10 @@ jobs:
           for k in "Dictation Enabled" "Assistant Enabled"; do xcrun simctl spawn "$DEV" defaults write com.apple.assistant.support "$k" -bool true || true; done
           say -r 165 -o /tmp/clip.aiff "[[slnc 500]] Oat milk, eggs, [[slnc 350]] tomatoes, and coffee beans. [[slnc 300]]"
           afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/clip.aiff /tmp/xchilp-clip.wav; cp /tmp/xchilp-clip.wav out/clip.wav; afinfo /tmp/xchilp-clip.wav | grep dur
+          # More of the same voice, for the Android film.
+          for c in "table|Add hey now. [[slnc 250]] One minute eleven. [[slnc 250]] The pause before the second verse." "ttg|In my T T G notes, [[slnc 200]] add hey now, one minute eleven, the pause before the second verse." "head|New heading, [[slnc 200]] food."; do
+            say -r 165 -o /tmp/c.aiff "[[slnc 500]] ${c#*|} [[slnc 300]]"; afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/c.aiff "out/clip-${c%%|*}.wav"
+          done
           xcrun simctl spawn "$DEV" log stream --style compact --predicate 'process == "Chilp" AND eventMessage CONTAINS "SPEECH"' > out/app.log 2>&1 & LOG=$!
           set +e; RC=0
           for T in Walkthrough:walk Formats:formats Shelves:shelves Speech:speech SimulatedSpeech:simulated; do

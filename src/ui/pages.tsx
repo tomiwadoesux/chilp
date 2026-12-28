@@ -52,7 +52,7 @@ export function NotePages({ notes }: { notes: Note[] }) {
     </ScrollView>
   );
   // On the right the pages themselves blur and go into the paper. The last one can be brought clear of it.
-  if (softLive) return <Soft right={78}>{pages}</Soft>;
+  if (softLive) return <Soft edgeRight={78}>{pages}</Soft>;
   return (
     <View>
       {pages}

@@ -40,6 +40,17 @@ def tap(t,what,expect=None,gone=None,exact=True,expect_exact=True,pause=.9,ms=90
     if expect: ok=bool(wait(expect,7,expect_exact))
     if gone: ok=ok and bool(wait(gone,7,True,gone=True))
     check(ok,what); time.sleep(pause); return ok
+def named(what):
+    """Waits until a new note has been given its own title. The title is the first thing under the top buttons."""
+    end=time.time()+16
+    while True:
+        t=[n for n in nodes() if n[2][1]>H*7//100 and (n[0] or n[1]) and n[2][0]<W*12//100 and n[2][3]<H*24//100]
+        t=(t[0][0] or t[0][1]) if t else ''
+        if (t and t not in ('New list','New note')) or time.time()>end: break
+        time.sleep(.6)
+    say(f'NOTE {what} is called "{t}"'); check(t and t not in ('New list','New note') and len(t)<=40 and len(t.split())<=6,what+': a short title of its own'); return t or 'New list'
+def demo(s,secs=2.5): sh(f"am start -a android.intent.action.VIEW -d 'xchilp://demo/{s}' com.xchilp.app"); time.sleep(secs)
+def clip(n): adb('push',f'clip-{n}.wav' if n else 'clip.wav','/sdcard/Android/data/com.xchilp.app/files/clip.wav')
 rec=None
 def film(name):
     global rec
@@ -83,7 +94,11 @@ for w in ('Bread','Oranges'):
     time.sleep(.3); press(W*925//1000,H*907//1000); check(wait(w,6,True),w+' landed in the list'); time.sleep(.4)
 tap('Hide the keyboard','Hide the keyboard',expect='Keep talking')
 tap('Bread','Tick Bread',expect='1 done',expect_exact=False)
-tap('Back','Back from the note',expect='Settings'); h=find('New list,'); check(h and h[2][0]<W*12//100,'The new note is the first page'); time.sleep(1)
+T=named('Two typed items')
+tap(T,'A tap on the title',pause=.6)
+if check(wait('Hide the keyboard',1,True) or 'mInputShown=true' in sh('dumpsys input_method | grep mInputShown'),'The title can be changed'):
+    sh('input keyevent 123'); [sh('input keyevent 67') for _ in T]; sh("input text 'Weekend%sshop'"); time.sleep(.4); sh('input keyevent 66'); T='Weekend shop'; check(wait(T,5,True),'The new title stays'); time.sleep(.8)
+tap('Back','Back from the note',expect='Settings'); h=find(T+','); check(h and h[2][0]<W*12//100,'The new note is the first page'); time.sleep(1)
 cut()
 film('walk2')
 sh(f'input swipe {W//2} {H*7//10} {W//2} {H*3//10} 600'); time.sleep(1)
@@ -92,8 +107,8 @@ tap('Edit','Edit on All folders',expect='Done')
 tap('Poems,','Select the Poems folder',exact=False,expect='1 stack selected'); tap('Poems,','Let it go again',exact=False,gone='1 stack selected')
 tap('Done','Done on All folders',expect='Edit')
 tap('Lists,','Open the Lists folder',exact=False,expect='last changed',expect_exact=False,pause=1.4)
-tap('List view','Switch to list'); tap('Box view','Switch to boxes')
-tap('Back','Back from the folder',gone='List view')
+tap('Tap for','The view button goes to the other view',exact=False); tap('Tap for','And back again',exact=False)
+tap('Back','Back from the folder',gone='Tap for')
 tap('New stack','New stack sheet',expect='Create',pause=3)
 for ch in 'Garden': sh(f"input text '{ch}'")
 time.sleep(.8); tap('Create','Create the folder',gone='Create',pause=1.4); check(find('Garden, 0'),'The Garden folder is there')
@@ -148,13 +163,44 @@ for w in ('milk','eggs','beans'): check(wait(w,20),w+' shows on the white while 
 time.sleep(1); tap('Stop','Tap to stop settles into a note',expect='Back')
 check(wait('Oat milk',6,True),'Oat milk is a line in the new note'); check(find('Eggs',exact=True),'Eggs is a line in the new note')
 say('NOTE on screen:',' | '.join(n[0] for n in nodes() if n[0]))
-time.sleep(1); tap('Back','Back from the spoken note',expect='Settings'); h=find('New list,'); check(h and h[2][0]<W*12//100,'The spoken note is the first page'); time.sleep(1)
+T=named('The spoken list')
+time.sleep(1); tap('Back','Back from the spoken note',expect='Settings'); h=find(T+','); check(h and h[2][0]<W*12//100,'The spoken note is the first page'); time.sleep(1)
 say('MARK',round(time.time(),2),'Hold to talk'); h=find('New note',exact=True); voice(); press(*at(h[2]),7500)
 check(wait('Back',12,True),'Letting go settles into a note'); check(wait('Oat milk',6,True),'The held words are in the note'); time.sleep(1.2)
 tap('Back','Back again',expect='Settings')
 tap('New note','New note, third time',expect='Say a new note'); tap('Say a new note','Listening again',expect='Stop')
 say('MARK',round(time.time(),2),'Cancel'); press(W*2//5,H//4); check(wait('New note',5,True),'A tap outside cancels listening'); check(not find('Back',exact=True),'Cancelling makes no note')
 tap('Settings','Settings answers after cancelling',expect='Close settings'); sh('input keyevent 4'); time.sleep(1)
+cut()
+# 3. Every format, a table that goes on by voice, a note that is not on screen, and shelves. The words are really read by the cloud.
+sh('mkdir -p /sdcard/Android/data/com.xchilp.app/files')
+def talk(n,secs):
+    clip(n); 
+    if KIND=='microphone': subprocess.Popen(['paplay','-d','voice',f'clip-{n}.wav'])
+    time.sleep(secs)
+film('formats'); demo('formats'); check(wait('What stayed with me',8),'The formats are on the page'); time.sleep(1.6)
+tap('Note menu','The note\'s menu',expect='What you can say'); tap('What you can say','What you can say',expect='Just say it',pause=1.8); sh('input keyevent 4'); time.sleep(1)
+demo('formatLists'); check(wait('Two chairs from upstairs',8),'The lists are on the page'); time.sleep(1)
+tap('Two chairs from upstairs','Tick a line',expect='Ticked Two chairs',expect_exact=False)
+sh(f'input swipe {W//2} {H*7//10} {W//2} {H*4//10} 500'); time.sleep(.8); tap('Old set list','Open what is folded',exact=False,expect='Three',pause=1.2)
+demo('table'); check(wait('peekaboo',8),'The table is on the page'); time.sleep(1); clip('table')
+tap('Keep talking','Say another row',expect='Stop',pause=0); talk('table',8); tap('Stop','Stop',pause=.2)
+check(wait('hey now',14) and wait('1:11',6),'The row is in the table, with its time'); time.sleep(2)
+say('NOTE table:',' | '.join(n[0] for n in nodes() if n[0]))
+demo('formatLists'); clip('head'); tap('Keep talking','Give it a heading',expect='Stop',pause=0); talk('head',4); tap('Stop','Stop',pause=.2)
+check(wait('Food',14,True),'The new heading is there'); time.sleep(1); tap('Undo','Undo takes it back',pause=1.2)
+cut()
+film('shelves'); demo('table'); tap('Back','Back to Home',expect='Settings'); clip('ttg')
+tap('New note','New note',expect='Say a new note'); tap('Say a new note','Say it for another note',expect='Stop',pause=0); talk('ttg',2); check(wait('Goes to',14),'It says which note it goes to'); time.sleep(3)
+tap('Stop','Stop',expect='Note menu',pause=1); check(wait('hey now',8),'It went to that note'); time.sleep(1.5); say('NOTE table:',' | '.join(n[0] for n in nodes() if n[0]))
+tap('Back','Back to Home again',expect='Settings')
+up=lambda: (sh(f'input swipe {W//2} {H*75//100} {W//2} {H*25//100} 600'),time.sleep(1))
+up(); up(); tap('New shelf','Make a shelf',expect='Make it',pause=1)
+for ch in 'Church': sh(f"input text '{ch}'")
+time.sleep(.6); tap('Make it','Make it',expect='Nothing on it yet',pause=1); tap('Choose stacks','Choose stacks',expect='On Church',pause=1)
+tap('Journal','Put Journal on it',pause=.6); tap('Poems','Put Poems on it',pause=.8); sh('input keyevent 4'); check(wait('2 stacks',6,True),'Two stacks stand on the shelf'); time.sleep(1.4)
+tap('Back','Back from the shelf',expect='Settings'); check(wait('Church, 2 stacks',6,True),'The shelf is on Home'); time.sleep(1.2)
+demo('shelves'); up(); up(); tap('Work, 2 stacks','Open a shelf',expect='Hungkee',expect_exact=False,pause=1.6); tap('Back','Back from it',expect='Settings')
 cut()
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]
 open(f'{OUT}/crashes.txt','w').write('\n'.join(c[-60:])); say('NOTE crash lines',len(c)); print('\n'.join(c[:30]))

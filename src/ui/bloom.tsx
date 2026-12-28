@@ -7,7 +7,7 @@ import { requireNativeView, requireOptionalNativeModule } from 'expo';
 const native = requireOptionalNativeModule<{ thud: () => boolean }>('XchilpBloom');
 
 type BloomProps = ViewProps & { state: string; centerX: number; centerY: number; calm: boolean; jump: boolean };
-type SoftProps = ViewProps & { top?: number; hold?: number; right?: number; follow?: string; /** Tell when the page is pulled down past its top. */ pull?: boolean; onPull?: (e: { nativeEvent: { dx: number; dy: number; vy: number; end: boolean } }) => void };
+type SoftProps = ViewProps & { /** How much of the top, and of the right side, is soft. */ edgeTop?: number; hold?: number; edgeRight?: number; follow?: string; /** Tell when the page is pulled down past its top. */ pull?: boolean; onPull?: (e: { nativeEvent: { dx: number; dy: number; vy: number; end: boolean } }) => void };
 type SlideProps = ViewProps & { rest: number; calm: boolean };
 
 /** The circle of blur and white that grows out of the New note button. */
