@@ -9,6 +9,9 @@ export type AppCommand =
   | { cmd: 'recent' }
   | { cmd: 'newList'; title?: string; folder?: string; kind?: 'text' | 'poem' }
   | { cmd: 'newFolder'; name: string }
+  | { cmd: 'newShelf'; name: string }
+  | { cmd: 'shelves' }
+  | { cmd: 'shelve'; stack?: string; shelf: string }
   | { cmd: 'pin' }
   | { cmd: 'unpin' }
   | { cmd: 'move'; folder: string }
@@ -32,6 +35,10 @@ export function parseAppCommand(text: string): AppCommand | null {
   if ((m = lower.match(/^(?:new|create|make|start|add)(?: a| an)?(?: new)? folder(?: called| named| for)? (.+)$/))) return { cmd: 'newFolder', name: cap(m[1]) };
   // A stack is what a folder is called on screen. "Add a stack of plates" is still something to buy.
   if ((m = lower.match(/^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) stack(?: called| named| for)? (?!of\b)(.+)$|^add(?: a| an)? stack (?:called|named) (.+)$/))) return { cmd: 'newFolder', name: cap(m[1] ?? m[2]) };
+  // A shelf holds stacks.
+  if (/^(?:show|open|see)(?: me)?(?: the| my| all)?(?: the| my)? shelves$/.test(lower)) return { cmd: 'shelves' };
+  if ((m = lower.match(/^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) shelf(?: called| named| for)?,? (.+)$|^add(?: a| an)? shelf (?:called|named) (.+)$/))) return { cmd: 'newShelf', name: cap(m[1] ?? m[2]) };
+  if ((m = lower.match(/^(?:put|move|add|stand) (?:(?:this|that|it)(?: stack)?|(?:the |my )?(.+?)(?: stack)?) (?:on|onto|to)(?: the| my)? (?:(.+?) shelf|shelf (.+))$/))) return { cmd: 'shelve', ...(m[1] ? { stack: m[1] } : {}), shelf: cap(m[2] ?? m[3]) };
   // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
   if ((m = lower.match(/^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$/))) {
     const out: AppCommand = { cmd: 'newList' };

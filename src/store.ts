@@ -2,6 +2,10 @@ import { create } from 'zustand';
 import * as FS from 'expo-file-system/legacy';
 import { applyOps, emptyList, newId } from './core/ops';
 import { pointersFor, route } from './core/router';
+import { bare, formatCommand, goOn, parseAddTo, plainBody, refineTable, touch, wordsOf, type Change } from './core/format';
+import { cleanTitle, quickTitle } from './core/title';
+import { cloudTable, cloudTitle } from './engine/cloud';
+import { titleOnPhone } from './engine/llm';
 import { parseAppCommand, resolveName, type AppCommand } from './core/appcmd';
 import type { ListState, Op, Timing } from './core/types';
 import type { Turn } from './engine/pipeline';
@@ -10,10 +14,14 @@ import { DEMO_FOLDERS, DEMO_NOTES } from './demo';
 export type Phase = 'idle' | 'listening' | 'transcribing' | 'thinking';
 /** A note is a checklist, plain text, or a poem. Text keeps paragraphs and a poem keeps its lines, both in `body`. */
 export type Kind = 'list' | 'text' | 'poem';
-export type Note = { id: string; title: string; folder: string; list: ListState; updatedAt: number; pinned: boolean; kind?: Kind; body?: string };
+export type Note = { id: string; title: string; folder: string; list: ListState; updatedAt: number; pinned: boolean; kind?: Kind; body?: string;
+  /** Who gave it its title. One the person chose is never changed. `sized`: how many words it had when it was named. */
+  named?: 'me' | 'auto'; sized?: number };
+/** A home for stacks, one level above them. */
+export type Shelf = { name: string; stacks: string[] };
 /** Where on the screen something was when it was tapped, so its page can grow out of it. */
 export type Spot = { x: number; y: number; w: number; h: number };
-export type Route = { name: 'note'; id: string; from?: Spot } | { name: 'folder'; folder: string; from?: Spot } | { name: 'folders' } | { name: 'recent' } | { name: 'search' };
+export type Route = { name: 'note'; id: string; from?: Spot } | { name: 'folder'; folder: string; from?: Spot } | { name: 'folders' } | { name: 'recent' } | { name: 'search' } | { name: 'shelves' } | { name: 'shelf'; shelf: string };
 export type View2 = 'grid' | 'list';
 /** Where the band sits on a folder's stack, in points from the top of the 160pt drawing. */
 export const BAND_POS = [56, 76, 96, 116, 128] as const;
@@ -27,9 +35,31 @@ export type Prefs = { talk: 'both' | 'hold' | 'tap'; place: string; sorted: bool
   buzz: boolean; written: boolean; tick: boolean };
 const PREFS: Prefs = { talk: 'both', place: 'Inbox', sorted: false, size: 1, buzz: true, written: true, tick: false };
 
-type Saved = { prefs?: Prefs; notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; made?: Record<string, number>; folderView?: View2; recentView?: View2 };
+type Saved = { shelves?: Shelf[]; prefs?: Prefs; notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; made?: Record<string, number>; folderView?: View2; recentView?: View2 };
 
 type Store = Saved & {
+  shelves: Shelf[];
+  newShelfOpen: boolean;
+  /** Choosing the shelf for some stacks, or the stacks for a shelf. */
+  shelving: { stacks: string[] } | { shelf: string } | null;
+  addShelf: (name: string) => string;
+  deleteShelf: (name: string) => void;
+  /** Puts stacks on a shelf. A stack stands on one shelf at a time. */
+  shelve: (stacks: string[], shelf: string) => void;
+  unshelve: (stack: string) => void;
+  /** Notes whose title is being thought of. */
+  naming: string[];
+  /** Gives a note a short title from what is in it, unless the person has given it one. */
+  autoTitle: (id: string) => Promise<void>;
+  setTitle: (id: string, title: string) => void;
+  /** Something said for a note that is not on screen: "in my TTG notes, add…". The note it went to, or null. */
+  addTo: (said: string, except?: string | null) => string | null;
+  /** A list that is given a heading, a table or bold words becomes a written note. What happened, or null when it was only list talk. */
+  formatList: (noteId: string, said: string) => string | null;
+  /** Names a note once it has been left alone for a moment. */
+  nameSoon: (id: string) => void;
+  /** A tap on a tick or a heading inside a written note. */
+  touchBody: (id: string, at: number) => void;
   prefs: Prefs;
   setPref: (p: Partial<Prefs>) => void;
   /** Settings, which comes in from the left over Home. */
@@ -101,6 +131,8 @@ type Store = Saved & {
   answer: (asked: string, keys?: boolean) => void;
   pen: () => void;
   seedDemo: () => void;
+  /** Notes in every format, as on boards 29, 29c and 29d. For films only. */
+  seedFormats: () => void;
   addFolder: (name: string, band?: number) => void;
   addNote: (folder: string, title?: string, kind?: Kind) => Note;
   togglePin: (id: string) => boolean;
@@ -118,8 +150,8 @@ const oldFile = () => `${FS.documentDirectory}list.json`;
 
 export const useStore = create<Store>((set, get) => {
   const persist = () => {
-    const { notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs } = get();
-    FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs } satisfies Saved)).catch(() => {});
+    const { notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs, shelves } = get();
+    FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs, shelves } satisfies Saved)).catch(() => {});
   };
   const patchNote = (id: string, f: (n: Note) => Note) => {
     set({ notes: get().notes.map((n) => (n.id === id ? f(n) : n)) });
@@ -128,6 +160,25 @@ export const useStore = create<Store>((set, get) => {
   const pushHistory = (id: string, list: ListState) => {
     const h = [...(get().histories[id] ?? []), list].slice(-50);
     set({ histories: { ...get().histories, [id]: h } });
+  };
+
+  /** A change to a written note, which can be undone. When a table came from simple rules, a model may set it out better a moment later. */
+  const change = (id: string, c: Change) => {
+    const n = get().notes.find((x) => x.id === id);
+    if (!n) return;
+    if (c.body !== (n.body ?? '')) {
+      set({ bodies: { ...get().bodies, [id]: [...(get().bodies[id] ?? []), n.body ?? ''].slice(-50) } });
+      patchNote(id, (x) => ({ ...x, body: c.body, updatedAt: Date.now() }));
+    }
+    set({ change: c.note });
+    if (!c.ask || get().mode === 'device') return;
+    const { columns, lines, rows } = c.ask;
+    void cloudTable(columns, lines).then((t) => {
+      // Only if nothing has been said since.
+      if (get().notes.find((x) => x.id === id)?.body !== c.body) return;
+      const better = refineTable(c.body, t.columns, t.rows, rows);
+      if (better && better !== c.body) patchNote(id, (x) => ({ ...x, body: better }));
+    }).catch(() => { /* the simple way stands */ });
   };
 
   /** The white turns to paper, then the note is simply there on it, so nothing slides or flashes. */
@@ -139,7 +190,93 @@ export const useStore = create<Store>((set, get) => {
     }, 300);
   };
 
+  /** What a list was before it was given a format, so that can be taken back. */
+  const wasList: Record<string, { list: ListState; body: string }> = {};
+  /** Names a note once it has been left alone for a moment. */
+  const waits: Record<string, ReturnType<typeof setTimeout>> = {};
+  const later = (id: string, ms: number) => { clearTimeout(waits[id]); waits[id] = setTimeout(() => { delete waits[id]; void get().autoTitle(id); }, ms); };
+
   return {
+    shelves: [],
+    newShelfOpen: false,
+    shelving: null,
+    addShelf: (name) => {
+      const n = cap1(name.trim());
+      const old = get().shelves.find((s) => s.name.toLowerCase() === n.toLowerCase());
+      if (!n || old) return old?.name ?? '';
+      set({ shelves: [{ name: n, stacks: [] }, ...get().shelves] });
+      persist();
+      return n;
+    },
+    deleteShelf: (name) => { set({ shelves: get().shelves.filter((s) => s.name !== name) }); persist(); },
+    shelve: (stacks, shelf) => {
+      set({ shelves: get().shelves.map((s) => ({ ...s, stacks: s.name === shelf ? [...s.stacks, ...stacks.filter((x) => !s.stacks.includes(x))] : s.stacks.filter((x) => !stacks.includes(x)) })), selected: [], editing: false });
+      persist();
+    },
+    unshelve: (stack) => { set({ shelves: get().shelves.map((s) => ({ ...s, stacks: s.stacks.filter((x) => x !== stack) })) }); persist(); },
+
+    naming: [],
+    setTitle: (id, title) => {
+      const t = title.trim();
+      if (t) patchNote(id, (n) => ({ ...n, title: t, named: 'me', list: { ...n.list, title: t } }));
+    },
+    autoTitle: async (id) => {
+      const n = get().notes.find((x) => x.id === id);
+      if (!n || n.named === 'me' || get().naming.includes(id)) return;
+      // A note from before titles were made: only one that still has no name of its own.
+      if (!n.named && !/^New (?:list|note|poem)$/.test(n.title)) return;
+      const lines = linesOf(n), sized = lines.join(' ').split(/\s+/).filter(Boolean).length;
+      if (!sized || (n.named === 'auto' && sized < (n.sized ?? 0) * 2 + 12)) return;
+      set({ naming: [...get().naming, id] });
+      const items = isWritten(n) ? [] : n.list.items.map((i) => i.name);
+      let title = '';
+      try {
+        const text = items.length ? items.join(', ') : plainBody(n.body ?? '');
+        title = cleanTitle(await (get().mode === 'device' && get().llmLoaded ? titleOnPhone(text) : get().mode === 'device' ? Promise.resolve('') : cloudTitle(text)));
+      } catch { /* no connection: how the note begins will do */ }
+      if (!title || /^(?:new |voice )?(?:note|list|poem)$/i.test(title)) title = quickTitle(items, lines);
+      set({ naming: get().naming.filter((x) => x !== id) });
+      const now = get().notes.find((x) => x.id === id);
+      // They may have named it themselves in the meantime.
+      if (!now || now.named === 'me' || now.title !== n.title || !title) return;
+      patchNote(id, (x) => ({ ...x, title, named: 'auto', sized, list: { ...x.list, title } }));
+    },
+    nameSoon: (id) => later(id, 1500),
+    formatList: (noteId, said) => {
+      const n = get().notes.find((x) => x.id === noteId);
+      if (!n || isWritten(n) || route(said, pointersFor(n.list.items))) return null;
+      const body = n.list.items.map((i) => `[${i.checked ? 'x' : ' '}] ${i.name}${i.qty ? ` (${i.qty})` : ''}`).join('\n');
+      const c = formatCommand(body, said, get().notes.filter((x) => x.id !== noteId).map((x) => x.title));
+      if (!c || c.body === body) return null;
+      wasList[noteId] = { list: n.list, body: c.body };
+      patchNote(noteId, (x) => ({ ...x, kind: 'text', body }));
+      change(noteId, c);
+      return c.note;
+    },
+    touchBody: (id, at) => {
+      const n = get().notes.find((x) => x.id === id);
+      const r = touch(n?.body ?? '', at);
+      if (r) change(id, { ...r });
+    },
+    addTo: (said, except) => {
+      for (const c of parseAddTo(said)) {
+        const key = c.name.toLowerCase().replace(/^(?:the|my) /, '').trim();
+        if (/^(?:it|this|that|the|list|note|notes|shopping|top|bottom|end)$/.test(key)) continue;
+        const newest = [...get().notes].filter((n) => n.id !== except).sort((a, b) => b.updatedAt - a.updatedAt);
+        const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+        const q = plain(key), short = q.replace(/ (?:notes?|list)$/, '');
+        const n = newest.find((x) => plain(x.title) === q) ?? newest.find((x) => plain(x.title) === short || plain(x.title).replace(/ (?:notes?|list)$/, '') === short);
+        if (!n) continue;
+        if (isWritten(n)) get().say(n.id, /^add\b/i.test(c.text) ? c.text : c.text);
+        else {
+          const r = applyOps(n.list, route('add ' + c.text, pointersFor(n.list.items)) ?? [{ op: 'add', items: [{ name: c.text.replace(/[.!?]+$/, '') }] }], get().histories[n.id] ?? []);
+          set({ histories: { ...get().histories, [n.id]: r.history.slice(-50) }, change: told(r.applied) });
+          patchNote(n.id, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
+        }
+        return n.id;
+      }
+      return null;
+    },
     prefs: PREFS,
     setPref: (p) => { set({ prefs: { ...get().prefs, ...p } }); persist(); },
     settingsOpen: false,
@@ -198,7 +335,7 @@ export const useStore = create<Store>((set, get) => {
         const info = await FS.getInfoAsync(file());
         if (info.exists) {
           const s = JSON.parse(await FS.readAsStringAsync(file())) as Partial<Saved>;
-          set({ notes: s.notes ?? [], folders: s.folders?.length ? s.folders : ['Inbox'], mode: s.mode ?? null, onboarded: !!s.onboarded, bands: s.bands ?? {}, made: s.made ?? {}, folderView: s.folderView ?? 'grid', recentView: s.recentView ?? 'grid', prefs: { ...PREFS, ...(s.prefs ?? {}) } });
+          set({ notes: s.notes ?? [], folders: s.folders?.length ? s.folders : ['Inbox'], mode: s.mode ?? null, onboarded: !!s.onboarded, bands: s.bands ?? {}, made: s.made ?? {}, folderView: s.folderView ?? 'grid', recentView: s.recentView ?? 'grid', prefs: { ...PREFS, ...(s.prefs ?? {}) }, shelves: s.shelves ?? [] });
         } else {
           // One list from the first proof app becomes the first note.
           const old = await FS.getInfoAsync(oldFile());
@@ -219,6 +356,7 @@ export const useStore = create<Store>((set, get) => {
     pop: () => {
       const top = get().path[get().path.length - 1];
       set({ path: get().path.slice(0, -1), editing: false, selected: [] });
+      if (top?.name === 'note') later(top.id, 300);
       // Leaving a note that was just made and never written in leaves nothing behind.
       if (top?.name === 'note' && top.id === get().freshId) {
         set({ freshId: '' });
@@ -277,7 +415,7 @@ export const useStore = create<Store>((set, get) => {
     deleteFolders: (names) => {
       const gone = new Set(names);
       const keep = get().folders.filter((f) => !gone.has(f));
-      set({ notes: get().notes.filter((n) => !gone.has(n.folder)), folders: keep.length ? keep : ['Inbox'], selected: [], editing: false });
+      set({ notes: get().notes.filter((n) => !gone.has(n.folder)), folders: keep.length ? keep : ['Inbox'], shelves: get().shelves.map((s) => ({ ...s, stacks: s.stacks.filter((x) => !gone.has(x)) })), selected: [], editing: false });
       persist();
     },
     renameFolder: (from, to) => {
@@ -285,30 +423,27 @@ export const useStore = create<Store>((set, get) => {
       if (!name || name === from) return false;
       if (get().folderList().some((f) => f.name.toLowerCase() === name.toLowerCase())) return false;
       const move = <T,>(r: Record<string, T>) => { const o = { ...r }; if (from in o) { o[name] = o[from]; delete o[from]; } return o; };
-      set({ notes: get().notes.map((n) => (n.folder === from ? { ...n, folder: name } : n)), folders: get().folders.map((f) => (f === from ? name : f)), bands: move(get().bands), made: move(get().made), selected: [], editing: false });
+      set({ notes: get().notes.map((n) => (n.folder === from ? { ...n, folder: name } : n)), folders: get().folders.map((f) => (f === from ? name : f)), bands: move(get().bands), made: move(get().made), shelves: get().shelves.map((s) => ({ ...s, stacks: s.stacks.map((x) => (x === from ? name : x)) })), selected: [], editing: false });
       persist();
       return true;
     },
-    /** What was said goes straight into a text note or a poem: a sentence joins the paragraph, a poem gets a new line. */
+    /** What was said goes straight into a text note or a poem, or changes how it looks: "new heading, food", "put these in a table". */
     say: (noteId, said) => {
       const n = get().notes.find((x) => x.id === noteId);
       if (!n) return '';
-      const body = n.body ?? '';
-      const t = said.trim();
+      const body = n.body ?? '', t = said.trim(), poem = n.kind === 'poem';
       const lower = t.toLowerCase().replace(/[.!?,]+$/, '');
-      set({ bodies: { ...get().bodies, [noteId]: [...(get().bodies[noteId] ?? []), body].slice(-50) } });
-      let next = body, note = '';
-      if (/^(?:new|next) (?:paragraph|verse|stanza)$/.test(lower)) { next = body ? body + '\n\n' : body; note = n.kind === 'poem' ? 'New verse' : 'New paragraph'; }
-      else if (/^(?:delete|remove|scratch|undo) (?:that|the last (?:line|sentence|one))$/.test(lower)) {
-        const parts = n.kind === 'poem' ? body.split('\n') : body.split(/(?<=[.!?])\s+/);
-        while (parts.length && !parts[parts.length - 1].trim()) parts.pop();
-        parts.pop();
-        next = parts.join(n.kind === 'poem' ? '\n' : ' ').replace(/\s+$/, ''); note = 'Removed the last line';
-      } else if (n.kind === 'poem') { next = body && !body.endsWith('\n\n') ? body + '\n' + t : body + t; note = `Added “${t}”`; }
-      else { const s2 = /[.!?]$/.test(t) ? t : t + '.'; next = !body || body.endsWith('\n\n') ? body + cap1(s2) : body + ' ' + cap1(s2); note = 'Added'; }
-      patchNote(noteId, (x) => ({ ...x, body: next, updatedAt: Date.now() }));
-      set({ change: note });
-      return note;
+      if (/^(?:undo(?: that| it)?|take (?:that|it) back|bring (?:it|that) back)$/.test(lower)) return get().undo(noteId) ? 'Undone' : '';
+      let c: Change;
+      if (/^(?:new|next) (?:paragraph|verse|stanza)$/.test(lower)) c = { body: body ? body.replace(/\n+$/, '') + '\n\n' : body, note: poem ? 'New verse' : 'New paragraph' };
+      else if (/^(?:delete|remove|scratch) (?:that|the last (?:line|sentence|one))$/.test(lower)) {
+        const all = body.replace(/\s+$/, '').split('\n'), last = all.pop() ?? '';
+        const parts = poem || /^(?:\| |#|> |` |\s*(?:\* |- |1\. |\[))/.test(last) ? [] : last.split(/(?<=[.!?])\s+/).slice(0, -1);
+        c = { body: [...all, ...(parts.length ? [parts.join(' ')] : [])].join('\n').replace(/\s+$/, ''), note: 'Removed the last line' };
+      } else if (poem) c = { body: body && !body.endsWith('\n\n') ? body + '\n' + t : body + t, note: `Added “${t}”` };
+      else c = formatCommand(body, t, get().notes.filter((x) => x.id !== noteId).map((x) => x.title)) ?? goOn(body, t);
+      change(noteId, c);
+      return c.note;
     },
 
     /** A typed line goes into the note as it is. Only clear list commands ("tick milk") are carried out. */
@@ -316,11 +451,12 @@ export const useStore = create<Store>((set, get) => {
       const t = line.trim();
       const n = get().notes.find((x) => x.id === noteId);
       if (!t || !n) return;
-      if (isWritten(n)) { get().say(noteId, t); set({ tick: get().tick + 1 }); return; }
+      if (isWritten(n)) { get().say(noteId, t); set({ tick: get().tick + 1 }); later(noteId, 3000); return; }
       const ops = route(t, pointersFor(n.list.items)) ?? route('add ' + t) ?? [{ op: 'add' as const, items: [{ name: t }] }];
       const r = applyOps(n.list, ops, get().histories[noteId] ?? []);
       set({ histories: { ...get().histories, [noteId]: r.history.slice(-50) }, tick: get().tick + 1, change: told(r.applied) });
       patchNote(noteId, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
+      later(noteId, 3000);
     },
 
     /** Done talking into the New note button: the words become a note, or Home comes back when there were none. */
@@ -337,12 +473,15 @@ export const useStore = create<Store>((set, get) => {
         set({ transcript: whole, lastNote: out.note, lastTiming: null, tick: get().tick + 1, compose: 'idle' });
         return;
       }
+      // "In my TTG notes, add…": it goes there, and that note opens to show it.
+      const there = get().addTo(whole);
+      if (there) { const c = get().change; handOver(there); setTimeout(() => set({ change: c }), 320); return; }
       // Things to get or do become a list. Anything else is kept word for word as a text note.
       let list = emptyList('New list');
       let hist: ListState[] = [];
       let isList = true;
       for (const p of said) {
-        const ops = route(p, pointersFor(list.items));
+        const ops = formatCommand('', p) ? null : route(p, pointersFor(list.items));
         if (!ops) { isList = false; break; }
         const r = applyOps(list, ops, hist);
         list = r.state; hist = r.history;
@@ -355,6 +494,8 @@ export const useStore = create<Store>((set, get) => {
       } else for (const p of said) get().say(n.id, p);
       set({ change: '' });
       handOver(n.id);
+      // The title comes a moment after the note is there.
+      later(n.id, 700);
     },
 
     answer: (asked, keys) => {
@@ -391,6 +532,16 @@ export const useStore = create<Store>((set, get) => {
       persist();
     },
 
+    seedFormats: () => {
+      const make = (title: string, folder: string, body: string): Note => ({ id: newId(), title, folder, pinned: false, kind: 'text', body, named: 'me', updatedAt: Date.now(), list: emptyList(title) });
+      const all = [
+        make('Sunday service', 'Journal', 'The farmer ==waits for the rain== and does not pull the seed up to look at it.\n\n# What stayed with me\nWaiting is **work** you cannot see, and *nobody claps for it.*\n> Sit still long enough to hear the thing you asked for.\n\n## For this week\nCall Mum ~~Tuesday~~ Wednesday\nBring the __blue folder__\nThe rest is in [[Rain on the roof]]\n` hall wifi: grace-2026'),
+        make('Album night', 'Journal', '# Bring\n[x] Speaker and the long cable\n[ ] Two chairs from upstairs\n[ ] Ice, two bags\n\n# Running order\n1. Everyone picks one song\n1. Food at the slow part\n1. Play the whole album\n\n# Food\n* Chin chin\n* Drinks\n  - Zobo, no sugar\n  - Water\n\n#~ Old set list\nOne\nTwo\nThree'),
+        make('TTG notes', 'Journal', 'Things Kendrick does with his voice, and where the beat turns.\n\n| Song | Time | What I heard |\n| tv off | 2:10 | The beat flips into a new song |\n| reincarnated | 0:42 | Voice goes rough, like an old record |\n| peekaboo | 1:05 | Says it twice, second one quieter |'),
+      ].filter((n) => !get().notes.some((x) => x.title === n.title));
+      if (all.length) { set({ notes: [...get().notes, ...all] }); persist(); }
+    },
+
     addFolder: (name, band) => {
       const n = name.trim();
       if (!n || get().folderList().some((f) => f.name.toLowerCase() === n.toLowerCase())) return;
@@ -399,8 +550,9 @@ export const useStore = create<Store>((set, get) => {
     },
 
     addNote: (folder, title, kind = 'list') => {
+      const named = title ? ('me' as const) : undefined;
       title = title ?? (kind === 'poem' ? 'New poem' : kind === 'text' ? 'New note' : 'New list');
-      const note: Note = { id: newId(), title, folder, list: { ...emptyList(title), grouped: kind === 'list' && get().prefs.sorted }, updatedAt: Date.now(), pinned: false, kind, body: '' };
+      const note: Note = { id: newId(), title, folder, list: { ...emptyList(title), grouped: kind === 'list' && get().prefs.sorted }, updatedAt: Date.now(), pinned: false, kind, body: '', named };
       set({ notes: [...get().notes, note] });
       persist();
       return note;
@@ -434,6 +586,13 @@ export const useStore = create<Store>((set, get) => {
     undo: (id) => {
       set({ change: '', transcript: '', lastNote: '' });
       const cur = get().notes.find((n) => n.id === id);
+      if (cur && wasList[id] && cur.body === wasList[id].body) {
+        const { list } = wasList[id];
+        delete wasList[id];
+        set({ bodies: { ...get().bodies, [id]: [] } });
+        patchNote(id, (n) => ({ ...n, kind: 'list', body: '', list }));
+        return true;
+      }
       if (cur && isWritten(cur)) {
         const b = get().bodies[id] ?? [];
         if (!b.length) return false;
@@ -456,6 +615,7 @@ export const useStore = create<Store>((set, get) => {
           ? (turn.ops.find((o) => o.op === 'noop') as any).reason ?? 'Nothing to change'
           : '';
       set({ histories: { ...get().histories, [noteId]: history.slice(-50) }, lastTiming: turn.timing, lastNote: note, change: told(turn.result.applied) });
+      later(noteId, 1500);
       patchNote(noteId, (n) => ({ ...n, list: turn.result.state, updatedAt: Date.now() }));
     },
 
@@ -471,6 +631,8 @@ export const useStore = create<Store>((set, get) => {
         case 'open': {
           const f = resolveName(c.name, folderNames);
           if (f) { set({ path: [{ name: 'folder', folder: f }] }); return { ok: true, note: `Opened ${f}` }; }
+          const shelf = resolveName(c.name.replace(/ shelf$/, ''), s.shelves.map((x) => x.name));
+          if (shelf && (/ shelf$/.test(c.name) || !resolveName(c.name, s.notes.map((n) => n.title)))) { set({ path: [{ name: 'shelf', shelf }] }); return { ok: true, note: `Opened ${shelf}` }; }
           const newest = [...s.notes].sort((a, b) => b.updatedAt - a.updatedAt);
           const t = resolveName(c.name, newest.map((n) => n.title));
           const n = newest.find((x) => x.title === t);
@@ -512,8 +674,17 @@ export const useStore = create<Store>((set, get) => {
         case 'renameNote': {
           const n = needNote();
           if (!n) return { ok: false, note: 'Open a note first' };
-          patchNote(n.id, (x) => ({ ...x, title: c.title, list: { ...x.list, title: c.title } }));
+          get().setTitle(n.id, c.title);
           return { ok: true, note: `Renamed to ${c.title}` };
+        }
+        case 'shelves': set({ path: [{ name: 'shelves' }] }); return { ok: true, note: 'Shelves' };
+        case 'newShelf': { const n = s.addShelf(c.name); set({ path: [{ name: 'shelf', shelf: n }] }); return { ok: true, note: `Made the shelf ${n}` }; }
+        case 'shelve': {
+          const stack = c.stack ? resolveName(c.stack, folderNames) : s.currentFolder();
+          if (!stack) return { ok: false, note: c.stack ? `No stack called “${c.stack}”` : 'Open a stack first' };
+          const shelf = resolveName(c.shelf, s.shelves.map((x) => x.name)) ?? s.addShelf(c.shelf);
+          get().shelve([stack], shelf);
+          return { ok: true, note: `${stack} is on ${shelf}` };
         }
         case 'search': {
           const top = s.path[s.path.length - 1];
@@ -548,17 +719,17 @@ const cap1 = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 export const isWritten = (n: Note) => n.kind === 'text' || n.kind === 'poem';
 export const doneCount = (n: Note) => n.list.items.filter((i) => i.checked).length;
 /** A text note's paragraphs, or a poem's lines (an empty string marks the gap between verses). */
-export const paragraphs = (n: Note) => (n.body ?? '').split(/\n\s*\n/).map((p) => p.replace(/\n/g, ' ').trim()).filter(Boolean);
+export const paragraphs = (n: Note) => plainBody(n.body ?? '').split('\n').map((p) => p.trim()).filter(Boolean);
 export const poemLines = (n: Note) => (n.body ?? '').replace(/\n{3,}/g, '\n\n').split('\n').map((l) => l.trim());
 /** The lines to show for any kind of note: on a stack's front page, in previews, in search. */
-export const linesOf = (n: Note): string[] => n.kind === 'poem' ? poemLines(n).filter(Boolean) : n.kind === 'text' ? paragraphs(n).flatMap((p) => p.split(/(?<=[.!?])\s+/)) : n.list.items.map((i) => i.name);
+export const linesOf = (n: Note): string[] => n.kind === 'poem' ? poemLines(n).filter(Boolean).map(bare) : n.kind === 'text' ? wordsOf(n.body ?? '').flatMap((p) => p.split(/(?<=[.!?])\s+/)) : n.list.items.map((i) => i.name);
 export const preview = (n: Note) => {
   if (n.kind === 'poem') { const l = poemLines(n).filter(Boolean); return l.length ? l.slice(0, 2).join(' / ') : 'Empty'; }
   if (n.kind === 'text') return paragraphs(n).join(' ') || 'Empty';
   return n.list.items.length ? n.list.items.slice(0, 6).map((i) => i.name).join(', ') : 'Empty';
 };
-export const wordCount = (n: Note) => (n.body ?? '').split(/\s+/).filter(Boolean).length;
-export const plainText = (n: Note) => isWritten(n) ? `${n.title}\n${n.body ?? ''}` : `${n.title}\n${n.list.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.name}${i.qty ? ` (${i.qty})` : ''}`).join('\n')}`;
+export const wordCount = (n: Note) => wordsOf(n.body ?? '').join(' ').split(/\s+/).filter(Boolean).length;
+export const plainText = (n: Note) => isWritten(n) ? `${n.title}\n${plainBody(n.body ?? '')}` : `${n.title}\n${n.list.items.map((i) => `${i.checked ? '[x]' : '[ ]'} ${i.name}${i.qty ? ` (${i.qty})` : ''}`).join('\n')}`;
 
 export function shortWhen(ms: number): string {
   const d = new Date(ms);

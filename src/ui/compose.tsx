@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { Animated, BackHandler, Easing, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
@@ -7,6 +7,8 @@ import { useVoice } from '../engine/voice';
 import { Bloom } from './bloom';
 import { BOTTOM, calm, ChipIcon, Icon, Press, TOP } from './parts';
 import { level } from './level';
+import { blocksOf, cellsFrom, parseAddTo } from '../core/format';
+import { Table } from './written';
 
 /** True for the page on top. Pages under it keep still. */
 export const OnTop = createContext(true);
@@ -252,6 +254,35 @@ function Line({ age, line, children }: { age: number; line: number; children: Re
   );
 }
 
+/** "In my TTG notes, add…": the note it will go to shows at the top while it is still being said, and a table fills in. */
+function GoesTo({ words }: { words: string[] }) {
+  const notes = useStore((s) => s.notes);
+  const said = words.join(' ');
+  const to = useMemo(() => {
+    const full = parseAddTo(said)[0];
+    const name = full?.name ?? said.match(/^(?:in|to|on) (?:my |the )(.+?)(?:[,.:]|$)/i)?.[1];
+    if (!name) return null;
+    const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/ (?:notes?|list)$/, '').trim();
+    const n = plain(name) ? [...notes].sort((a, b) => b.updatedAt - a.updatedAt).find((x) => plain(x.title) === plain(name)) : undefined;
+    return n ? { n, text: full?.text ?? '' } : null;
+  }, [said, notes]);
+  const v = useRef(new Animated.Value(0)).current;
+  useEffect(() => { Animated.timing(v, { toValue: to ? 1 : 0, duration: 320, easing: STAGE, useNativeDriver: true }).start(); }, [!!to]);
+  if (!to) return null;
+  const last = blocksOf(to.n.body ?? '').filter((b) => b.k !== 'gap').pop();
+  const table = to.n.kind === 'text' && last?.k === 'table' ? last : null;
+  return (
+    <Animated.View style={{ position: 'absolute', left: 24, right: 24, top: TOP + 66, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : -8, 0] }) }] }}>
+      <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft }}>Goes to</Text>
+      <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 12, marginBottom: 12 }}>
+        <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.serifBold, fontSize: 28, lineHeight: 34, color: colors.text }}>{to.n.title}</Text>
+        <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>in {to.n.folder}</Text>
+      </View>
+      {table && <Table table={{ ...table, rows: [...table.rows.slice(-1), ...(to.text ? [cellsFrom(to.text, table.head.length)] : [])] }} faded={table.rows.length ? 1 : undefined} />}
+    </Animated.View>
+  );
+}
+
 /** Talking into the New note button. The line being said stays in the middle of the screen. */
 function Heard({ on, tall }: { on: boolean; tall: number }) {
   const phase = useStore((s) => s.phase);
@@ -261,9 +292,12 @@ function Heard({ on, tall }: { on: boolean; tall: number }) {
   useEffect(() => { Animated.timing(v, { toValue: on ? 1 : 0, duration: on ? 280 : 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [on]);
   const words = on ? [...spoken, live].join(' ').split(/\s+/).filter(Boolean) : [];
   return (
+    <>
     <Animated.View pointerEvents="none" importantForAccessibility={on ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', left: 24, right: 24, top: tall * 0.5 - 40, opacity: v }}>
       <SpokenLines words={words} listening={phase === 'listening'} />
     </Animated.View>
+    <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { opacity: v }]}>{on && <GoesTo words={words} />}</Animated.View>
+    </>
   );
 }
 

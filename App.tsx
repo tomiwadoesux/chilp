@@ -8,6 +8,7 @@ import { VoiceProvider } from './src/engine/voice';
 import { Onboarding } from './src/ui/Onboarding';
 import { Flight, Home, NoteScreen, FolderScreen, FoldersScreen, RecentScreen } from './src/ui/screens';
 import { SearchScreen } from './src/ui/search';
+import { ShelfScreen, ShelvesScreen } from './src/ui/shelves';
 import { settingsBack } from './src/ui/settings';
 import { OnTop } from './src/ui/compose';
 import { calm, comingOf, Page, setInsets, stage } from './src/ui/parts';
@@ -29,7 +30,7 @@ function Pages({ path }: { path: Route[] }) {
   const all = st.leaving ? [...path, st.leaving] : path;
   /** How far in each page is. The one under it moves by the same number, so the two always go together. */
   const values = useRef(new Map<string, Animated.Value>()).current;
-  const keyOf = (r: Route, i: number) => i + ':' + r.name + ':' + (r.name === 'note' ? r.id : r.name === 'folder' ? r.folder : '');
+  const keyOf = (r: Route, i: number) => i + ':' + r.name + ':' + (r.name === 'note' ? r.id : r.name === 'folder' ? r.folder : r.name === 'shelf' ? r.shelf : '');
   const valueOf = (i: number) => { const k = keyOf(all[i], i); if (!values.has(k)) values.set(k, new Animated.Value(0)); return values.get(k)!; };
   const ways = useRef(new Map<string, ReturnType<typeof comingOf>>()).current;
   // How a page came is how it goes, whatever has changed since.
@@ -69,6 +70,8 @@ function Pages({ path }: { path: Route[] }) {
                 {r.name === 'folder' && <FolderScreen name={r.folder} flown={!!r.from} />}
                 {r.name === 'folders' && <FoldersScreen />}
                 {r.name === 'recent' && <RecentScreen />}
+                {r.name === 'shelves' && <ShelvesScreen />}
+                {r.name === 'shelf' && <ShelfScreen name={r.shelf} />}
                 {r.name === 'search' && <SearchScreen />}
               </OnTop.Provider>
             </Page>
@@ -119,6 +122,10 @@ function Root() {
           case 'notePoem': set({ path: [{ name: 'note', id: byTitle('The walk home') }] }); break;
           case 'makeFolder': useStore.getState().addFolder('Garden'); set({ path: [{ name: 'folders' }] }); break;
           case 'edit': set({ path: [], editing: true }); break;
+          case 'formats': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('Sunday service') }] }); break;
+          case 'formatLists': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('Album night') }] }); break;
+          case 'table': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('TTG notes') }] }); break;
+          case 'shelves': { const s2 = useStore.getState(); s2.addShelf('Home'); s2.addShelf('Work'); s2.shelve(['Hungkee', 'Inbox'], 'Work'); s2.shelve(['Lists', 'Poems'], 'Home'); set({ path: [] }); break; }
           default: set({ path: [] });
         }
       };

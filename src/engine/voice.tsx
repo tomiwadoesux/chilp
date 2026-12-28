@@ -9,6 +9,7 @@ import { transcribe } from './stt';
 import { cloudTranscribe } from './cloud';
 import { handleUtterance } from './pipeline';
 import { parseAppCommand } from '../core/appcmd';
+import { formatCommand } from '../core/format';
 import { Phrases } from '../core/phrases';
 import { thud } from '../ui/bloom';
 import { hearLevel } from '../ui/level';
@@ -288,7 +289,24 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (useStore.getState().compose === 'hear') { st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return; }
       st.set({ transcript: stt.text, error: '' });
 
-      // App commands first: "open lists", "pin this", "move this to work".
+      // "In my TTG notes, add…": it goes there, and this page stays.
+      const here = useStore.getState();
+      const there = here.addTo(stt.text, here.currentNoteId());
+      if (there) {
+        st.set({ lastNote: `Added to ${useStore.getState().notes.find((n) => n.id === there)?.title}`, change: '', lastTiming: null, tick: useStore.getState().tick + 1 });
+        landed(Haptics.NotificationFeedbackType.Success);
+        return;
+      }
+      // How the open note looks: "new heading, food", "make Friday bold", "put these in a table".
+      const open = here.notes.find((n) => n.id === here.currentNoteId());
+      const shaped = !open || open.kind === 'poem' ? null : open.kind === 'text' ? (formatCommand(open.body ?? '', stt.text, here.notes.map((n) => n.title)) ? here.say(open.id, stt.text) : null) : here.formatList(open.id, stt.text);
+      if (shaped) {
+        st.set({ lastNote: shaped, lastTiming: { totalMs: stt.ms, source: 'code', sttMs: stt.ms } as any, tick: useStore.getState().tick + 1 });
+        landed(Haptics.NotificationFeedbackType.Success);
+        return;
+      }
+
+      // Then app commands: "open lists", "pin this", "move this to work".
       const cmd = parseAppCommand(stt.text);
       if (cmd) {
         const out = useStore.getState().perform(cmd);
@@ -310,6 +328,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       // A text note or a poem takes the words as they are; only lists go through the list brain.
       if (note.kind === 'text' || note.kind === 'poem') {
         const said = useStore.getState().say(noteId, stt.text);
+        useStore.getState().nameSoon(noteId);
         st.set({ lastNote: said, lastTiming: { totalMs: stt.ms, source: 'code', sttMs: stt.ms } as any, tick: useStore.getState().tick + 1 });
         landed(Haptics.NotificationFeedbackType.Success);
         return;

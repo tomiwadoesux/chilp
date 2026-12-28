@@ -47,6 +47,18 @@ export async function cloudTranscribe(pcm16k: ArrayBuffer): Promise<{ text: stri
   return { text: String(out?.text ?? '').replace(/\s+/g, ' ').trim(), ms: Date.now() - t0 };
 }
 
+/** A short title for what was said. */
+export async function cloudTitle(text: string): Promise<string> {
+  const out = await post('/api/note', { job: 'title', text: text.slice(0, 1500) }, 9000);
+  return String(out?.title ?? '');
+}
+
+/** Spoken lines shared out over the columns of a table. */
+export async function cloudTable(columns: string[], lines: string[]): Promise<{ columns: string[]; rows: string[][] }> {
+  const out = await post('/api/note', { job: 'table', columns: columns.filter(Boolean).length ? columns : [], lines: lines.slice(0, 30).map((l) => l.slice(0, 400)) }, 9000);
+  return { columns: out?.columns ?? [], rows: out?.rows ?? [] };
+}
+
 export async function cloudIntent(state: ListState, said: string): Promise<{ ops: Op[]; raw: string; ms: number }> {
   const t0 = Date.now();
   const out = await post('/api/intent', { said, list: listForPrompt(state) }, 12000);

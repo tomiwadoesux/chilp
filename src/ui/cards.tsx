@@ -149,7 +149,7 @@ export function BottomBar({ folders, onRename, onMove }: { folders?: boolean; on
         [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => (folders ? st.deleteFolders(selected) : st.deleteSelected()) }],
       );
     };
-    const action = (icon: 'pencil' | 'trash' | 'pin' | 'stack', label: string, color: string, on: boolean, onPress: () => void) => (
+    const action = (icon: 'pencil' | 'trash' | 'pin' | 'stack' | 'shelf', label: string, color: string, on: boolean, onPress: () => void) => (
       <Pressable onPress={onPress} disabled={!on} accessibilityRole="button" accessibilityLabel={label} style={{ flex: 1, height: 56, alignItems: 'center', justifyContent: 'center', gap: 3, opacity: on ? 1 : 0.4 }}>
         <Icon name={icon} size={18} width={1.9} color={color} />
         <Text style={{ fontFamily: fonts.sansBold, fontSize: 12, color }}>{label}</Text>
@@ -159,6 +159,7 @@ export function BottomBar({ folders, onRename, onMove }: { folders?: boolean; on
       <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 8, paddingHorizontal: 16 }}>
         <Text style={{ alignSelf: 'center', fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft, backgroundColor: colors.paper, paddingHorizontal: 12, paddingVertical: 4, borderRadius: 12, overflow: 'hidden' }}>{count === 0 ? `Tap ${what}s to select them` : `${count} ${what}${count === 1 ? '' : 's'} selected`}</Text>
         <View style={[frost, { borderRadius: 22, flexDirection: 'row', alignItems: 'center', paddingHorizontal: 6 }]}>
+          {folders && action('shelf', 'Shelf', colors.ink, count > 0, () => useStore.getState().set({ shelving: { stacks: selected } }))}
           {folders && action('pencil', 'Rename', colors.ink, count === 1, () => onRename?.(selected[0]))}
           {!folders && action('pin', allPinned ? 'Unpin' : 'Pin', colors.ink, count > 0, () => { void Haptics.selectionAsync(); useStore.getState().pinSelected(!allPinned); })}
           {!folders && action('stack', 'Move', colors.ink, count > 0, () => onMove?.())}

@@ -70,6 +70,21 @@ export async function askModel(state: ListState, utterance: string): Promise<Mod
   };
 }
 
+/** A short title, from the model on the phone. */
+export async function titleOnPhone(text: string): Promise<string> {
+  const c = await loadLlm();
+  const res = await c.completion({
+    messages: [
+      { role: 'system', content: 'You name voice notes. Answer with the title only: two to four words saying what the note is about, in its own language. No quotes, no full stop.' },
+      { role: 'user', content: 'milk, eggs, tomatoes and coffee beans' }, { role: 'assistant', content: 'Groceries' },
+      { role: 'user', content: 'The landlord wants the second half of the rent before the 15th, not after.' }, { role: 'assistant', content: 'Rent before the 15th' },
+      { role: 'user', content: text.slice(0, 800) },
+    ],
+    n_predict: 16, temperature: 0, top_k: 1, stop: ['\n', '</s>'],
+  });
+  return res.text ?? res.content ?? '';
+}
+
 export async function releaseLlm(): Promise<void> {
   if (ctx) { await ctx.release(); ctx = null; }
 }

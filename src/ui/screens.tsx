@@ -2,13 +2,15 @@ import React, { useContext, useEffect, useLayoutEffect, useMemo, useRef, useStat
 import { Alert, Animated, Dimensions, Keyboard, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, UIManager, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { useStore, doneCount, shortWhen, isWritten, linesOf, paragraphs, poemLines, wordCount, plainText, type Note, type Spot } from '../store';
+import { useStore, doneCount, shortWhen, isWritten, linesOf, poemLines, wordCount, plainText, type Note, type Spot } from '../store';
 import { SmallStack, Stack, StackSprite } from './stack';
 import { NotePages, PinnedRows } from './pages';
 import { BottomBar, EditChip, NoteGrid, SelectAllChip, ViewButton } from './cards';
 import { ComposeHost, MicKey } from './compose';
 import { ChangePill, NoteHeard } from './talk';
 import { SettingsSide } from './settings';
+import { JustSay, Title, Written } from './written';
+import { NewShelfSheet, ShelfGrid, ShelvingSheet } from './shelves';
 import { Slide } from './bloom';
 import { useVoice } from '../engine/voice';
 import { BackChip, BottomFade, calm, ChipIcon, frost, Icon, PageWays, Press, spotOf, Rise, SectionHeading, SeeAll, SoftTop, TOP, BOTTOM, useKeyboard, TopBar } from './parts';
@@ -33,6 +35,7 @@ export function Home() {
   const folderList = useStore((s) => s.folderList);
   const folderNames = useStore((s) => s.folders);
   const newFolder = useStore((s) => s.newFolderOpen);
+  const shelves = useStore((s) => s.shelves);
   const setNewFolder = (v: boolean) => useStore.getState().set({ newFolderOpen: v });
 
   const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
@@ -63,6 +66,16 @@ export function Home() {
           <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="stack" text={`Stacks (${allFolders.length})`} right={<SeeAll onPress={() => push({ name: 'folders' })} />} /></View>
           <View style={{ marginTop: 8, paddingHorizontal: 16 }}><SmallFolders folders={allFolders.slice(0, 5)} newest={newest} /></View>
         </Rise>
+        <Rise order={3} style={{ marginTop: 14 }}>
+          <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="shelf" text={shelves.length ? `Shelves (${shelves.length})` : 'Shelves'} right={shelves.length ? <SeeAll onPress={() => push({ name: 'shelves' })} /> : undefined} /></View>
+          {shelves.length ? <View style={{ marginTop: 10, paddingHorizontal: 16 }}><ShelfGrid shelves={shelves.slice(0, 4)} /></View> : (
+            // Nothing yet: one quiet line, which makes the first one.
+            <Press onPress={() => useStore.getState().set({ newShelfOpen: true })} label="New shelf" scale={0.985} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginHorizontal: 20 }}>
+              <Text style={{ flex: 1, fontFamily: fonts.sansMed, fontSize: 16, color: colors.text }}>Make a shelf</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>Keeps stacks together</Text>
+            </Press>
+          )}
+        </Rise>
       </ScrollView>
       </SoftTop>
 
@@ -77,6 +90,7 @@ export function Home() {
     </SettingsSide>
       <NewFolderSheet visible={newFolder} onClose={() => setNewFolder(false)} />
       <MoveSheet />
+      <NewShelfSheet />
     </View>
   );
 }
@@ -146,7 +160,6 @@ export function NoteScreen({ id }: { id: string }) {
   const items = written ? [] : note.list.items;
   const sorted = note.list.grouped;
   const lines = note.kind === 'poem' ? poemLines(note) : [];
-  const paras = note.kind === 'text' ? paragraphs(note) : [];
   const words = wordCount(note);
   const lineCount = lines.filter(Boolean).length;
   const groups: { title: string; items: Item[] }[] = sorted ? groupBy(items) : [{ title: '', items }];
@@ -166,7 +179,7 @@ export function NoteScreen({ id }: { id: string }) {
       <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ flexGrow: 1 }}>
         {/* The empty page under the words: tap it to type. */}
         <Pressable onPress={startTyping} accessibilityLabel="Type here" accessible={false} style={{ flexGrow: 1, paddingTop: TOP + 54, paddingHorizontal: 24, paddingBottom: (kb > 0 ? kb + 80 : listening ? 270 : 140) + BOTTOM }}>
-        <Text style={H1}>{note.title}</Text>
+        <Title id={id} title={note.title} />
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 12, minHeight: written ? 18 : 30 }}>
           <Text style={SUB}>{note.kind === 'poem' ? (lineCount ? `${when} · ${lineCount} line${lineCount === 1 ? '' : 's'}` : `${when} · empty`) : note.kind === 'text' ? (words ? `${when} · ${words} word${words === 1 ? '' : 's'}` : `${when} · empty`) : items.length ? `${when} · ${items.length} item${items.length === 1 ? '' : 's'}, ${doneCount(note)} done` : `${when} · empty`}</Text>
           {items.length > 0 && (
@@ -178,7 +191,7 @@ export function NoteScreen({ id }: { id: string }) {
         </View>
 
         {/* Plain text: paragraphs in Newsreader. A poem: its own lines, in italic. A blank line between parts. */}
-        {paras.map((p, i) => <Text key={i} style={{ fontFamily: fonts.serif, fontSize: 19 * size1, lineHeight: 26 * size1, color: colors.text, marginTop: i ? 26 * size1 : 0 }}>{p}</Text>)}
+        {note.kind === 'text' && <Written id={id} body={note.body ?? ''} scale={size1} />}
         {lines.map((l, i) => l ? <Text key={i} style={{ fontFamily: fonts.serifItalic, fontSize: 19 * size1, lineHeight: 28 * size1, color: colors.text }}>{l}</Text> : <View key={i} style={{ height: 26 * size1 }} />)}
 
         {items.length === 0 && !words && !listening && !typing && (
@@ -252,6 +265,7 @@ function groupBy(items: Item[]): { title: string; items: Item[] }[] {
 }
 
 function NoteMenu({ note, visible, onClose }: { note: Note; visible: boolean; onClose: () => void }) {
+  const [saying, setSaying] = useState(false);
   const st = useStore.getState();
   const text = plainText(note);
   const row = (label: string, onPress: () => void, danger?: boolean) => (
@@ -260,22 +274,26 @@ function NoteMenu({ note, visible, onClose }: { note: Note; visible: boolean; on
     </Pressable>
   );
   return (
+    <>
+    <Sheet visible={saying} onClose={() => setSaying(false)}><JustSay /></Sheet>
     <Sheet visible={visible} onClose={onClose}>
       <View style={[frost, { borderRadius: 18, overflow: 'hidden' }]}>
         {row(note.pinned ? 'Unpin note' : 'Pin note', () => { if (!st.togglePin(note.id)) Alert.alert('Three notes are pinned already'); })}
         {row('Move to stack', () => st.set({ moving: true }))}
+        {row('What you can say', () => setTimeout(() => setSaying(true), 60))}
         {row('Share', () => { void Share.share({ message: text, title: note.title }); })}
         {row('Session log', async () => { const log = await readLog(); log ? void Share.share({ message: log, title: 'Xchilp session log' }) : Alert.alert('No sessions logged yet'); })}
         {row('Delete note', () => Alert.alert('Delete this note?', 'This cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete', style: 'destructive', onPress: () => st.deleteNote(note.id) }]), true)}
       </View>
     </Sheet>
+    </>
   );
 }
 
 // ---------- Folder, Recent, Search
 
 /** Large Newsreader title in cool black with a grey line under it. */
-function PageTitle({ title, sub, size = 34 }: { title: string; sub: string; size?: number }) {
+export function PageTitle({ title, sub, size = 34 }: { title: string; sub: string; size?: number }) {
   const big = size > 30;
   return (
     <View style={{ paddingHorizontal: 4, paddingBottom: big ? 20 : 14 }}>
@@ -364,7 +382,7 @@ export function RecentScreen() {
 
 /** Stacks three to a row, on Home, on All stacks and while editing. The first column's band starts on the page's left margin,
  *  the third one's ends on the right margin, and the middle one is centred. In edit mode a tap selects. */
-function SmallFolders({ folders, newest, editing }: { folders: { name: string; count: number; latest: number }[]; newest: Note[]; editing?: boolean }) {
+export function SmallFolders({ folders, newest, editing }: { folders: { name: string; count: number; latest: number }[]; newest: Note[]; editing?: boolean }) {
   const push = useStore((s) => s.push);
   const selected = useStore((s) => s.selected);
   const flying = useStore((s) => s.flying);
@@ -423,6 +441,8 @@ export function FoldersScreen() {
       />
     </ComposeHost>
       <NewFolderSheetHost />
+      <ShelvingSheet />
+      <NewShelfSheet />
       <RenameSheet name={renaming} onClose={() => setRenaming(null)} />
     </View>
   );
@@ -436,7 +456,7 @@ function NewFolderSheetHost() {
 // ---------- sheets
 
 /** Rises from the bottom: side gaps, rounded top corners, square bottom corners, no gap below. */
-function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
+export function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () => void; children: React.ReactNode }) {
   const kb = useKeyboard();
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => { if (visible) { v.setValue(0); Animated.spring(v, { toValue: 1, tension: 160, friction: 20, useNativeDriver: true }).start(); } }, [visible]);
