@@ -87,6 +87,9 @@ final class WalkthroughTests: XCTestCase {
         mark("scroll"); app.swipeUp(velocity: .slow); pause()
         tap(seeAll.element(boundBy: max(0, seeAll.count - 1)), "See all folders", expect: app.staticTexts["Folders"])
         tap(app.buttons["Edit"], "Edit on All folders", expect: app.buttons["Done"])
+        let poems = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Poems, ")).firstMatch
+        tap(poems, "Select the Poems folder", expect: any("1 folder selected"))
+        tap(poems, "Let it go again", gone: any("1 folder selected"))
         tap(app.buttons["Done"], "Done on All folders", expect: app.buttons["Edit"])
         let lists = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Lists, ")).firstMatch
         tap(lists, "Open the Lists folder", expect: any("last changed"))

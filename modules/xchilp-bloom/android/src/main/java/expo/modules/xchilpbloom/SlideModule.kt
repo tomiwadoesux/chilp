@@ -29,8 +29,7 @@ class SlideModule : Module() {
 
 /**
  * The New folder stack: 37 small drawings side by side, shown one at a time while the band slides from top to bottom
- * three times and stops where the new folder will keep it. What is written on the front page goes in as children,
- * which are drawn over the pages and under the band.
+ * three times and stops where the new folder will keep it.
  */
 class SlideView(context: Context, appContext: AppContext) : ExpoView(context, appContext) {
   var rest = 20
@@ -87,12 +86,8 @@ class SlideView(context: Context, appContext: AppContext) : ExpoView(context, ap
     src.set(n * 160, 0, n * 160 + 160, 160)
     dst.set(0f, 0f, width.toFloat(), height.toFloat())
     canvas.drawBitmap(pages, src, dst, crisp)
-  }
-
-  override fun dispatchDraw(canvas: Canvas) {
-    super.dispatchDraw(canvas)
     val u = width / 160f
-    val y = (44 + 2 * k.roundToInt().coerceIn(0, 36)) * u
+    val y = (44 + 2 * n) * u
     dst.set(24 * u, y, 136 * u, y + 26 * u)
     canvas.drawRect(dst, fill)
     canvas.drawBitmap(band, null, dst, crisp)

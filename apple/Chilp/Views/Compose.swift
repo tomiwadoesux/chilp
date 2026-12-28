@@ -14,7 +14,8 @@ struct ComposeHost<Stage: View>: View {
     @State private var button = CGPoint.zero
     @State private var frame = CGRect(x: 0, y: 0, width: 1, height: 1)
 
-    var state: Compose { active ? model.compose : .idle }
+    /// The new note is put on top while the white still covers this screen, so it stays covered until the note is there.
+    var state: Compose { active || model.compose == .solid ? model.compose : .idle }
     var away: Bool { state != .idle }
 
     var body: some View {

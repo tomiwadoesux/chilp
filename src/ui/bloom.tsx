@@ -12,7 +12,7 @@ type SlideProps = ViewProps & { rest: number; calm: boolean };
 /** The circle of blur and white that grows out of the New note button. */
 export const Bloom: React.ComponentType<BloomProps> = native ? requireNativeView<BloomProps>('XchilpBloom') : (View as any);
 
-/** The New folder stack: its band slides down three times and stops. Children are written on the front page. */
+/** The New folder stack: its band slides down three times and stops. */
 export const Slide: React.ComponentType<SlideProps> = native ? requireNativeView<SlideProps>('XchilpSlide') : (View as any);
 
 /** One short, firm tap in the hand: recording has begun. */

@@ -15,7 +15,7 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.RadialGradient
 import android.graphics.Shader
-import android.view.MotionEvent
+import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
 import android.view.animation.PathInterpolator
@@ -71,8 +71,6 @@ class BloomView(context: Context, appContext: AppContext) : ExpoView(context, ap
   private val stage = PathInterpolator(0.22f, 0.9f, 0.24f, 1f)
 
   init { setWillNotDraw(false) }
-
-  override fun onTouchEvent(event: MotionEvent?) = false
 
   fun apply() {
     if (wanted == state) return
@@ -189,11 +187,23 @@ class BloomView(context: Context, appContext: AppContext) : ExpoView(context, ap
     return Color.argb(one(Color.alpha(a), Color.alpha(b)), one(Color.red(a), Color.red(b)), one(Color.green(a), Color.green(b)), one(Color.blue(a), Color.blue(b)))
   }
 
-  /** A small picture of the screen beneath, which is the first view in the same parent, blurred five ways. */
+  /** The screen this lies over: the first view in the nearest parent that holds more than this one. */
+  private fun beneath(): View? {
+    var child: View = this
+    var p = child.parent
+    while (p is ViewGroup) {
+      if (p.childCount > 1 && p.getChildAt(0) !== child) return p.getChildAt(0)
+      child = p
+      p = child.parent
+    }
+    return null
+  }
+
+  /** A small picture of the screen beneath, blurred five ways. */
   private fun takePicture() {
     val mine = ++shot
-    val under = (parent as? ViewGroup)?.getChildAt(0) ?: return
-    if (under === this || under.width == 0) return
+    val under = beneath() ?: return
+    if (under.width == 0) return
     val k = 0.66f / dp   // two thirds of a pixel per point: plenty under a blur
     val w = maxOf(1, (width * k).roundToInt())
     val tall = maxOf(1, (height * k).roundToInt())

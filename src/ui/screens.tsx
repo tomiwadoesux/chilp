@@ -458,12 +458,14 @@ function FolderSlide({ rest, name }: { rest: number; name: string }) {
   const first = useRef(rest).current;
   useEffect(() => { if (!calm) Animated.timing(v, { toValue: 1, delay: 2320, duration: 300, useNativeDriver: true }).start(); }, []);
   return (
-    <Slide rest={[0, 10, 20, 30, 36][first]} calm={calm} style={{ width: 160, height: 160 }}>
+    <View style={{ width: 160, height: 160 }}>
+      <Slide rest={[0, 10, 20, 30, 36][first]} calm={calm} style={{ width: 160, height: 160 }} />
+      {/* Written only once the band has stopped, and never where it lies. */}
       <Animated.View style={{ position: 'absolute', left: 40, top: 21, width: 80, opacity: v }}>
         <Text numberOfLines={1} style={{ fontFamily: fonts.serifBold, fontSize: 12, lineHeight: 14, color: colors.ink, marginBottom: 5 }}>{name}</Text>
         {first !== 0 && <Text style={{ fontFamily: fonts.sans, fontSize: 8, lineHeight: 11, color: colors.inkSoft }}>No notes yet</Text>}
       </Animated.View>
-    </Slide>
+    </View>
   );
 }
 

@@ -18,7 +18,8 @@ const STAGE = Easing.bezier(0.22, 0.9, 0.24, 1);
  */
 export function ComposeHost({ children }: { children: React.ReactNode }) {
   const active = useContext(OnTop);
-  const state = useStore((s) => (active ? s.compose : 'idle'));
+  // The new note is put on top while the white still covers this screen, so it stays covered until the note is there.
+  const state = useStore((s) => (active || s.compose === 'solid' ? s.compose : 'idle'));
   const editing = useStore((s) => s.editing);
   const { cancel } = useVoice();
   const [size, setSize] = useState({ w: 0, h: 0 });
@@ -41,7 +42,10 @@ export function ComposeHost({ children }: { children: React.ReactNode }) {
       >
         {children}
       </Animated.View>
-      <Bloom state={state} centerX={cx} centerY={cy} calm={calm} jump={!active} pointerEvents="none" style={StyleSheet.absoluteFill} />
+      {/* A view of Android's own takes every touch it covers, so it sits inside one that takes none. */}
+      <View collapsable={false} pointerEvents="none" importantForAccessibility="no-hide-descendants" style={StyleSheet.absoluteFill}>
+        <Bloom state={state} centerX={cx} centerY={cy} calm={calm} jump={!active} style={StyleSheet.absoluteFill} />
+      </View>
       {(state === 'open' || state === 'hear') && <Pressable onPress={cancel} accessibilityRole="button" accessibilityLabel="Close New note" style={StyleSheet.absoluteFill} />}
       <Heard on={state === 'hear'} />
       {!editing && <ComposeButton state={state} />}
