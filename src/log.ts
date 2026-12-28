@@ -22,6 +22,13 @@ export async function logTurn(before: ListState, turn: Turn): Promise<void> {
     timing: turn.timing,
     raw: turn.raw,
   });
+  await append(line);
+}
+
+/** One request to the cloud brain: what was said, what it answered, and what came of it. */
+export const logSaid = (said: string, acts: unknown, note: string): Promise<void> => append(JSON.stringify({ at: new Date().toISOString(), said, acts, note }));
+
+async function append(line: string): Promise<void> {
   try {
     const info = await FS.getInfoAsync(file());
     const prev = info.exists ? await FS.readAsStringAsync(file()) : '';

@@ -54,10 +54,26 @@ type Store = Saved & {
   setTitle: (id: string, title: string) => void;
   /** Something said for a note that is not on screen: "in my TTG notes, add…". The note it went to, or null. */
   addTo: (said: string, except?: string | null) => string | null;
+  /** The note somebody means by its name, when the name is really a note's. */
+  meant: (name: string, except?: string | null) => Note | null;
   /** A list that is given a heading, a table or bold words becomes a written note. What happened, or null when it was only list talk. */
   formatList: (noteId: string, said: string) => string | null;
   /** Names a note once it has been left alone for a moment. */
   nameSoon: (id: string) => void;
+  /** The last thing said, and the last thing added, ticked or written, so that "it" and "and eggs" mean something. */
+  saidLast: { text: string; at: number } | null;
+  touched: { id: string; items?: string[]; row?: boolean; text?: string; at: number } | null;
+  /** Words that go on from where a written note ends, exactly as they are. */
+  jot: (id: string, text: string) => void;
+  /** A written note, laid out anew. `did` says what happened. */
+  reshape: (id: string, body: string, did: string) => void;
+  /** Changes to a list. What was done, or why not. */
+  work: (id: string, ops: Op[]) => { ok: boolean; note: string };
+  edit: (id: string, f: (n: Note) => Note) => void;
+  /** The white of the New note button hands over to this note. */
+  showNote: (id: string) => void;
+  /** Everything one spoken request changes is one step, and goes back in one step. */
+  oneStep: <T>(f: () => T) => T;
   /** A tap on a tick or a heading inside a written note. */
   touchBody: (id: string, at: number) => void;
   prefs: Prefs;
@@ -148,7 +164,40 @@ type Store = Saved & {
 const file = () => `${FS.documentDirectory}xchilp.json`;
 const oldFile = () => `${FS.documentDirectory}list.json`;
 
+/** All that a spoken request can change. */
+const KEEP = ['notes', 'folders', 'shelves', 'bands', 'made', 'histories', 'bodies', 'path'] as const;
+type Snap = Pick<Store, (typeof KEEP)[number]>;
+
 export const useStore = create<Store>((set, get) => {
+  const snap = (): Snap => Object.fromEntries(KEEP.map((k) => [k, get()[k]])) as Snap;
+  /** What each spoken request changed: how it was before, and just after. */
+  const steps: { before: Snap; after: Snap; at: number }[] = [];
+  /** True when the last spoken request is what Undo means here: it changed this note or was only just said, and nothing was changed by hand since. */
+  const stepIsLast = (id: string | null): boolean => {
+    const s = steps[steps.length - 1];
+    if (!s) return false;
+    const same = <T,>(a: T[] = [], b: T[] = []) => a.length === b.length && a[a.length - 1] === b[b.length - 1];
+    const hit = !!id && s.before.notes.find((n) => n.id === id) !== s.after.notes.find((n) => n.id === id);
+    if (!hit && Date.now() - s.at > 2 * 60_000) return false;
+    return !id || (same(get().histories[id], s.after.histories[id]) && same(get().bodies[id], s.after.bodies[id]));
+  };
+  /** Puts back what the last spoken request changed, and leaves everything else as it is now. */
+  const stepBack = () => {
+    const { before, after } = steps.pop()!;
+    const was = new Map(before.notes.map((n) => [n.id, n])), became = new Map(after.notes.map((n) => [n.id, n]));
+    const gone = before.notes.filter((n) => !became.has(n.id)), made = new Set(after.notes.filter((n) => !was.has(n.id)).map((n) => n.id));
+    const hit = new Set([...before.notes.filter((n) => became.get(n.id) !== n).map((n) => n.id), ...made]);
+    const notes = [...get().notes.filter((n) => !made.has(n.id)).map((n) => (hit.has(n.id) ? was.get(n.id)! : n)), ...gone.filter((n) => !get().notes.some((x) => x.id === n.id))];
+    const back = <T,>(now: Record<string, T[]>, old: Record<string, T[]>) => Object.fromEntries([...Object.entries(now).filter(([k]) => !hit.has(k)), ...[...hit].filter((k) => old[k]).map((k) => [k, old[k]] as const)]);
+    const renamed = before.folders !== after.folders;
+    const folders = renamed ? [...before.folders, ...get().folders.filter((f) => !after.folders.includes(f) && !before.folders.includes(f))] : get().folders;
+    const has = (r: Route) => (r.name === 'note' ? notes.some((n) => n.id === r.id) : r.name === 'folder' ? folders.includes(r.folder) || notes.some((n) => n.folder === r.folder) : true);
+    const lost = before.path.some((r) => !after.path.includes(r) && ((r.name === 'note' && gone.some((n) => n.id === r.id)) || (r.name === 'folder' && !after.folders.includes(r.folder))));
+    set({ notes, folders, histories: back(get().histories, before.histories), bodies: back(get().bodies, before.bodies), touched: null,
+      ...(before.shelves !== after.shelves ? { shelves: before.shelves } : {}), ...(renamed ? { bands: { ...get().bands, ...before.bands }, made: { ...get().made, ...before.made } } : {}),
+      path: lost ? before.path : get().path.every(has) ? get().path : before.path.every(has) ? before.path : [] });
+    persist();
+  };
   const persist = () => {
     const { notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs, shelves } = get();
     FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs, shelves } satisfies Saved)).catch(() => {});
@@ -242,6 +291,34 @@ export const useStore = create<Store>((set, get) => {
       patchNote(id, (x) => ({ ...x, title, named: 'auto', sized, list: { ...x.list, title } }));
     },
     nameSoon: (id) => later(id, 1500),
+    saidLast: null,
+    touched: null,
+    jot: (id, text) => {
+      const n = get().notes.find((x) => x.id === id), t = text.trim();
+      if (!n || !t) return;
+      const body = n.body ?? '';
+      change(id, n.kind === 'poem' ? { body: body && !body.endsWith('\n\n') ? body + '\n' + t : body + t, note: `Added “${t}”` } : goOn(body, t));
+    },
+    reshape: (id, body, did) => change(id, { body, note: did }),
+    work: (id, ops) => {
+      const n = get().notes.find((x) => x.id === id);
+      if (!n) return { ok: false, note: '' };
+      const r = applyOps(n.list, ops, get().histories[id] ?? []);
+      if (!r.applied.length) return { ok: false, note: r.rejected.map((x) => x.reason).join('; ') };
+      const note = told(r.applied);
+      set({ histories: { ...get().histories, [id]: r.history.slice(-50) }, change: note });
+      patchNote(id, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
+      return { ok: true, note };
+    },
+    edit: patchNote,
+    showNote: handOver,
+    oneStep: (f) => {
+      const before = snap();
+      const out = f();
+      const after = snap();
+      if (before.notes !== after.notes || before.folders !== after.folders || before.shelves !== after.shelves) { steps.push({ before, after, at: Date.now() }); if (steps.length > 20) steps.shift(); }
+      return out;
+    },
     formatList: (noteId, said) => {
       const n = get().notes.find((x) => x.id === noteId);
       if (!n || isWritten(n) || (!aboutLooks(said) && route(said, pointersFor(n.list.items)))) return null;
@@ -258,21 +335,20 @@ export const useStore = create<Store>((set, get) => {
       const r = touch(n?.body ?? '', at);
       if (r) change(id, { ...r });
     },
+    meant: (name, except) => {
+      const key = name.toLowerCase().replace(/^(?:the|my) /, '').trim();
+      if (/^(?:it|this|that|the|list|note|notes|shopping|top|bottom|end)$/.test(key)) return null;
+      const all = [...get().notes].filter((n) => n.id !== except).sort((a, b) => b.updatedAt - a.updatedAt);
+      const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
+      const q = plain(key), short = q.replace(/ (?:notes?|list)$/, '');
+      return all.find((x) => plain(x.title) === q) ?? all.find((x) => plain(x.title) === short || plain(x.title).replace(/ (?:notes?|list)$/, '') === short) ?? null;
+    },
     addTo: (said, except) => {
       for (const c of parseAddTo(said)) {
-        const key = c.name.toLowerCase().replace(/^(?:the|my) /, '').trim();
-        if (/^(?:it|this|that|the|list|note|notes|shopping|top|bottom|end)$/.test(key)) continue;
-        const newest = [...get().notes].filter((n) => n.id !== except).sort((a, b) => b.updatedAt - a.updatedAt);
-        const plain = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N} ]/gu, '').replace(/\s+/g, ' ').trim();
-        const q = plain(key), short = q.replace(/ (?:notes?|list)$/, '');
-        const n = newest.find((x) => plain(x.title) === q) ?? newest.find((x) => plain(x.title) === short || plain(x.title).replace(/ (?:notes?|list)$/, '') === short);
+        const n = get().meant(c.name, except);
         if (!n) continue;
-        if (isWritten(n)) get().say(n.id, /^add\b/i.test(c.text) ? c.text : c.text);
-        else {
-          const r = applyOps(n.list, route('add ' + c.text, pointersFor(n.list.items)) ?? [{ op: 'add', items: [{ name: c.text.replace(/[.!?]+$/, '') }] }], get().histories[n.id] ?? []);
-          set({ histories: { ...get().histories, [n.id]: r.history.slice(-50) }, change: told(r.applied) });
-          patchNote(n.id, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
-        }
+        if (isWritten(n)) get().say(n.id, c.text);
+        else get().work(n.id, route('add ' + c.text, pointersFor(n.list.items)) ?? [{ op: 'add', items: [{ name: c.text.replace(/[.!?]+$/, '') }] }]);
         return n.id;
       }
       return null;
@@ -569,7 +645,7 @@ export const useStore = create<Store>((set, get) => {
       set({ notes: get().notes.filter((n) => n.id !== id), path: get().path.filter((r) => !(r.name === 'note' && r.id === id)) });
       persist();
     },
-    deleteAll: () => { set({ notes: [], histories: {}, path: [] }); persist(); },
+    deleteAll: () => { steps.length = 0; set({ notes: [], histories: {}, path: [], touched: null, saidLast: null }); persist(); },
 
     setGrouped: (id, on) => patchNote(id, (n) => ({ ...n, list: { ...n.list, grouped: on } })),
 
@@ -584,6 +660,7 @@ export const useStore = create<Store>((set, get) => {
 
     undo: (id) => {
       set({ change: '', transcript: '', lastNote: '' });
+      if (stepIsLast(id || null)) { stepBack(); return true; }
       const cur = get().notes.find((n) => n.id === id);
       if (cur && wasList[id] && cur.body === wasList[id].body) {
         const { list } = wasList[id];

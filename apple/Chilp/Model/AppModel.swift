@@ -324,15 +324,7 @@ final class AppModel {
         return c.note
     }
 
-    /// The last sentence goes, or the whole last line when it is a point, a row or a line of a poem.
-    static func withoutLast(_ body: String, poem: Bool) -> String {
-        var all = body.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression).components(separatedBy: "\n")
-        let last = all.popLast() ?? ""
-        let marked = last.range(of: "^(?:\\| |#|> |` |\\s*(?:\\* |- |1\\. |\\[))", options: .regularExpression) != nil
-        let rest = poem || marked ? [] : Note.sentences(last).dropLast()
-        if !rest.isEmpty { all.append(rest.joined(separator: " ")) }
-        return all.joined(separator: "\n").replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
-    }
+    static func withoutLast(_ body: String, poem: Bool) -> String { Format.withoutLast(body, poem: poem) }
 
     // MARK: sample notes and test launches
 
@@ -815,27 +807,7 @@ final class AppModel {
     }
 
     /// One change to a list, said back in a few words.
-    static func told(_ op: Op) -> String? {
-        func few(_ n: [String]) -> String {
-            switch n.count {
-            case 0: return ""
-            case 1: return n[0]
-            case 2: return n[0] + " and " + n[1]
-            default: return n[0] + ", " + n[1] + " and \(n.count - 2) more"
-            }
-        }
-        switch op {
-        case .add(let items): return "Added " + few(items.map { $0.name })
-        case .check(let n): return "Ticked " + few(n)
-        case .uncheck(let n): return "Unticked " + few(n)
-        case .remove(let n): return "Removed " + few(n)
-        case .rename(let a, let b): return "Changed \(a) to \(b)"
-        case .move(let item, let to): return "Moved \(item) to the \(to.rawValue)"
-        case .regroup(let by): return by == .section ? "Sorted the list" : "Back in spoken order"
-        case .clear: return "Cleared the list"
-        case .undo, .noop: return nil
-        }
-    }
+    static func told(_ op: Op) -> String? { Ops.told(op) }
 
     /// A typed line goes into the note as it is. Only clear list commands ("tick milk") are carried out.
     func typed(_ line: String, in noteId: String) {

@@ -11,7 +11,7 @@ const NUMBER_WORDS: Record<string, string> = {
   'a dozen': '12', 'half a dozen': '6', 'a couple of': '2', 'a couple': '2', 'a few': '3',
 };
 
-const UNITS = '(?:cartons?|bottles?|packs?|packets?|bags?|boxes?|tins?|cans?|loaves?|loaf|dozen|kg|kilos?|litres?|liters?|pieces?|bunch(?:es)?|cups?|sachets?|crates?|tubers?|heads?|jars?)';
+const UNITS = '(?:cartons?|bottles?|packs?|packets?|bags?|boxes?|tins?|cans?|loaves?|loaf|dozen|kg|kilos?|litres?|liters?|pieces?|bunch(?:es)?|cups?|sachets?|crates?|tubers?|heads?|jars?|gallons?|pints?|dozens?)';
 
 const COMPOUNDS = ['mac and cheese', 'fish and chips', 'rice and beans', 'beans and rice', 'salt and pepper', 'bread and butter', 'rice and stew', 'peanut butter and jelly', 'gin and tonic', 'cream and sugar', 'oil and vinegar', 'macaroni and cheese'];
 

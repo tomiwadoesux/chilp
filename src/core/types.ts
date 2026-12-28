@@ -18,7 +18,7 @@ export type Op =
   | { op: 'check'; items: string[] }
   | { op: 'uncheck'; items: string[] }
   | { op: 'remove'; items: string[] }
-  | { op: 'rename'; from: string; to: string }
+  | { op: 'rename'; from: string; to: string; qty?: string }
   | { op: 'move'; item: string; to: 'top' | 'bottom' }
   | { op: 'regroup'; by: 'section' | 'none' }
   | { op: 'clear' }

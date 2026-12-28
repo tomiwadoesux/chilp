@@ -299,6 +299,7 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
   const error = useStore((s) => s.error);
   const timing = useStore((s) => s.lastTiming);
   const undo = useStore((s) => s.undo);
+  const change = useStore((s) => s.change);
   const set = useStore((s) => s.set);
   const composing = useStore((s) => s.compose !== 'idle');
   const live = phase === 'listening';
@@ -306,7 +307,8 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
   const visible = !composing && !live && (!!error || !!transcript || (!!noteId && phase !== 'idle'));
   useEffect(() => {
     if (phase !== 'idle' || (!transcript && !error)) return;
-    const t = setTimeout(() => set({ transcript: '', lastNote: '', error: '' }), error ? 9000 : 6000);
+    // A question, or something that can be taken back, stays a little longer.
+    const t = setTimeout(() => set({ transcript: '', lastNote: '', error: '', ...(noteId ? {} : { change: '' }) }), error || change || note.endsWith('?') ? 10000 : 6000);
     return () => clearTimeout(t);
   }, [phase, transcript, error]);
   const v = useRef(new Animated.Value(0)).current;
@@ -321,10 +323,10 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
       {live && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live, marginTop: 7 }} />}
       <View style={{ flex: 1 }}>
         <Text numberOfLines={3} style={{ fontFamily: fonts.serif, fontSize: 16, lineHeight: 21, color: colors.text }}>{line}</Text>
-        {!!meta && <Text numberOfLines={2} style={{ fontFamily: fonts.sans, fontSize: 11.5, color: colors.inkSoft, marginTop: 2 }}>{meta}</Text>}
+        {!!meta && <Text numberOfLines={3} style={{ fontFamily: fonts.sans, fontSize: meta.endsWith('?') ? 15 : 13, lineHeight: meta.endsWith('?') ? 20 : 17, color: meta.endsWith('?') ? colors.text : colors.inkSoft, marginTop: 2 }}>{meta}</Text>}
       </View>
-      {!!noteId && phase === 'idle' && !!transcript && !!timing && !error && (
-        <Press onPress={() => { if (undo(noteId)) void Haptics.selectionAsync(); }} label="Undo" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2 }}>
+      {phase === 'idle' && !!transcript && !error && (noteId ? !!timing : !!change) && (
+        <Press onPress={() => { if (undo(noteId ?? '')) void Haptics.selectionAsync(); }} label="Undo" style={{ flexDirection: 'row', alignItems: 'center', gap: 4, paddingVertical: 2 }}>
           <Icon name="undo" size={13} width={2.2} />
           <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>Undo</Text>
         </Press>

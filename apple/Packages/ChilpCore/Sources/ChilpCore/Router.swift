@@ -39,7 +39,7 @@ public enum Router {
         ("half a dozen", "6"), ("a dozen", "12"), ("a couple of", "2"), ("a couple", "2"), ("a few", "3"),
         ("one", "1"), ("two", "2"), ("three", "3"), ("four", "4"), ("five", "5"), ("six", "6"), ("seven", "7"), ("eight", "8"), ("nine", "9"), ("ten", "10"),
     ]
-    static let units = "(?:cartons?|bottles?|packs?|packets?|bags?|boxes?|tins?|cans?|loaves?|loaf|dozen|kg|kilos?|litres?|liters?|pieces?|bunch(?:es)?|cups?|sachets?|crates?|tubers?|heads?|jars?)"
+    static let units = "(?:cartons?|bottles?|packs?|packets?|bags?|boxes?|tins?|cans?|loaves?|loaf|dozen|kg|kilos?|litres?|liters?|pieces?|bunch(?:es)?|cups?|sachets?|crates?|tubers?|heads?|jars?|gallons?|pints?|dozens?)"
     static let compounds = ["mac and cheese", "fish and chips", "rice and beans", "beans and rice", "salt and pepper", "bread and butter", "rice and stew", "peanut butter and jelly", "gin and tonic", "cream and sugar", "oil and vinegar", "macaroni and cheese"]
 
     static let stripTail = "\\s+(?:to|on|onto|in)\\s+(?:the\\s+|my\\s+|our\\s+)?(?:list|grocery list|shopping list)\\s*$"

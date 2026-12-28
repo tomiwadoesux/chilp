@@ -39,7 +39,7 @@ public enum Op: Equatable, Sendable {
     case check([String])
     case uncheck([String])
     case remove([String])
-    case rename(from: String, to: String)
+    case rename(from: String, to: String, qty: String? = nil)
     case move(item: String, to: MoveTarget)
     case regroup(by: GroupBy)
     case clear

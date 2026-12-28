@@ -75,7 +75,7 @@ public enum TestSet {
             case .check(let x): return "check:" + x.map { $0.lowercased() }.joined(separator: ",")
             case .uncheck(let x): return "uncheck:" + x.map { $0.lowercased() }.joined(separator: ",")
             case .remove(let x): return "remove:" + x.map { $0.lowercased() }.joined(separator: ",")
-            case .rename(let f, let t): return "rename:\(f.lowercased())>\(t.lowercased())"
+            case .rename(let f, let t, _): return "rename:\(f.lowercased())>\(t.lowercased())"
             case .move(let i, let to): return "move:\(i.lowercased())>\(to.rawValue)"
             case .regroup(let by): return "regroup:\(by.rawValue)"
             case .clear: return "clear"

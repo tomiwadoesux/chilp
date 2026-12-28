@@ -73,13 +73,14 @@ public enum Ops {
                 }
                 if !problems.isEmpty { rejected.append(Rejection(op: op, reason: problems.joined(separator: "; "))) }
 
-            case .rename(let from, let to):
+            case .rename(let from, let to, let qty):
                 let r = Fuzzy.resolveItem(from, in: cur.items)
                 guard let it = r.item, let i = cur.items.firstIndex(where: { $0.id == it.id }) else {
                     rejected.append(Rejection(op: op, reason: "\"\(from)\" is not on the list")); break
                 }
                 snapshot()
                 cur.items[i].name = cleanName(to)
+                if let qty, !qty.isEmpty { cur.items[i].qty = qty }
                 if cur.grouped { cur.items[i].section = Sections.sectionFor(cur.items[i].name); cur.items = sortGrouped(cur.items) }
                 applied.append(op)
 
@@ -123,6 +124,29 @@ public enum Ops {
             }
         }
         return OpResult(state: cur, applied: applied, rejected: rejected, history: hist)
+    }
+
+    /// One change to a list, said back in a few words.
+    public static func told(_ op: Op) -> String? {
+        func few(_ n: [String]) -> String {
+            switch n.count {
+            case 0: return ""
+            case 1: return n[0]
+            case 2: return n[0] + " and " + n[1]
+            default: return n[0] + ", " + n[1] + " and \(n.count - 2) more"
+            }
+        }
+        switch op {
+        case .add(let items): return "Added " + few(items.map { $0.name })
+        case .check(let n): return "Ticked " + few(n)
+        case .uncheck(let n): return "Unticked " + few(n)
+        case .remove(let n): return "Removed " + few(n)
+        case .rename(let a, let b, _): return "Changed \(a) to \(b)"
+        case .move(let item, let to): return "Moved \(item) to the \(to.rawValue)"
+        case .regroup(let by): return by == .section ? "Sorted the list" : "Back in spoken order"
+        case .clear: return "Cleared the list"
+        case .undo, .noop: return nil
+        }
     }
 
     /// Compact text form of the list for the model prompt.

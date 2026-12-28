@@ -246,7 +246,7 @@ function Inside({ k }: { k: Key }) {
     <>
       <Fact icon="stack" t="Your notes" d="They are saved on this phone." />
       <Fact icon="mic" t="Your voice" d="The sound is never saved. Only the words are." />
-      <Fact icon="cloud" t="The cloud" d="If you choose the cloud, what you say is sent there to be written down and understood, and so are the words of a note when it needs a title." />
+      <Fact icon="cloud" t="The cloud" d="If you choose the cloud, what you say is sent there to be written down and understood. The note you are in and the names of your notes and stacks go with it, so that it knows what you mean. The words of a note are also sent when it needs a title." />
     </>
   );
   if (k === 'export') return (

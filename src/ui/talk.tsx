@@ -27,12 +27,12 @@ export function ChangePill({ noteId }: { noteId: string }) {
   // A change stays while it can be undone. Anything else is seen, then out of the way.
   useEffect(() => {
     if (phase !== 'idle' || change || !(note || said || error)) return;
-    const t = setTimeout(() => useStore.getState().set({ transcript: '', lastNote: '', error: '' }), error ? 9000 : 5000);
+    const t = setTimeout(() => useStore.getState().set({ transcript: '', lastNote: '', error: '' }), error || note.endsWith('?') ? 9000 : 5000);
     return () => clearTimeout(t);
   }, [phase, change, note, said, error]);
   return (
-    <Animated.View pointerEvents={text ? 'box-none' : 'none'} importantForAccessibility={text ? 'auto' : 'no-hide-descendants'} style={{ height: 44, borderRadius: 22, paddingLeft: 16, paddingRight: canUndo ? 6 : 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(253,252,249,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', elevation: text ? 3 : 0, shadowColor: colors.ink, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 8, 0] }) }] }}>
-      <Text numberOfLines={1} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft }}>{shown}</Text>
+    <Animated.View pointerEvents={text ? 'box-none' : 'none'} importantForAccessibility={text ? 'auto' : 'no-hide-descendants'} style={{ minHeight: 44, borderRadius: 22, paddingVertical: 4, paddingLeft: 16, paddingRight: canUndo ? 6 : 16, flexDirection: 'row', alignItems: 'center', gap: 8, backgroundColor: 'rgba(253,252,249,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', elevation: text ? 3 : 0, shadowColor: colors.ink, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 8, 0] }) }] }}>
+      <Text numberOfLines={canUndo ? 1 : 3} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 14, lineHeight: 19, color: colors.inkSoft }}>{shown}</Text>
       {canUndo && (
         <Press onPress={() => { if (useStore.getState().undo(noteId)) void Haptics.selectionAsync(); }} label="Undo" style={{ height: 32, borderRadius: 16, paddingHorizontal: 14, justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.18)' }}>
           <Text style={{ fontFamily: fonts.sansBold, fontSize: 14, color: colors.ink }}>Undo</Text>
