@@ -209,7 +209,8 @@ def here(t,expect,what,gone=False):
     tell(t); tap('Keep talking',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,18,gone=gone),what); time.sleep(1.2)
 def there(t,expect,what,exact=False):
     tell(t); tap('New note','New note',expect='Say a new note',pause=.4); tap('Say a new note',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,16,exact),what); time.sleep(1.6)
-film('brain'); demo('home'); tap('Grocery list,','Open the list',exact=False,expect='Keep talking')
+def top(): [(sh(f'input swipe {W//2} {H*30//100} {W//2} {H*85//100} 250'),time.sleep(.5)) for _ in range(4)]; time.sleep(.6)
+film('brain'); demo('home'); top(); tap('Grocery list,','Open the list',exact=False,expect='Keep talking')
 here('we are out of butter, and get two tins of tomatoes','Tomatoes','Two things are understood from ordinary talk'); check(wait('Butter',3,True),'Butter is on the list too')
 say('NOTE list:',' | '.join(n[0] for n in nodes() if n[0]))
 tap('Undo','Undo takes back both',pause=.6); check(wait('Butter',5,True,gone=True) and wait('Tomatoes',5,True,gone=True),'Both are gone again')
@@ -219,7 +220,7 @@ there('delete the packing list','Deleted Packing list','A note is deleted from H
 there('what did I say about the deposit','Supplier wants','A question finds the note'); say('NOTE found:',' | '.join(n[0] for n in nodes() if n[0])[:200]); demo('home')
 there('new stack called gym and put a list in it called week one with squats, rows and press ups','Week one','A stack and a list in it, in one go'); say('NOTE stack:',' | '.join(n[1] or n[0] for n in nodes() if n[1] or n[0])[:240]); demo('home')
 there('delete the dealer call','?','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
-tap('Call notes,','Open a written note',exact=False,expect='Keep talking')
+demo('home'); top(); tap('Call notes,','Open a written note',exact=False,expect='Keep talking')
 here('the instructions said open the box and remove the battery first','remove the battery first','Words that only sound like an order are written down')
 here('call this supplier deposit','Supplier deposit','The note is given a name')
 cut(); sh('rm -f /data/data/com.xchilp.app/files/said.txt')
