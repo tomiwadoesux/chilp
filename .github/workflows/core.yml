@@ -11,5 +11,5 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: swift --version
-      - run: swiftc -frontend -parse $(find apple/Chilp apple/ChilpUITests -name '*.swift') || true
-      - run: swift test --package-path apple/Packages/ChilpCore 2>&1 | tail -60
+      - run: swiftc -frontend -parse $(find apple/Chilp apple/ChilpUITests -name '*.swift')
+      - run: set -o pipefail; swift test --package-path apple/Packages/ChilpCore 2>&1 | tail -60
