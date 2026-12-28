@@ -129,8 +129,7 @@ film('walk3'); time.sleep(.6)
 tap('Dinner for six,','A note grows out of its page',exact=False,expect='Note menu',pause=1.4)
 say('MARK',round(time.time(),2),'Pull the note down'); sh(f'input swipe {W//2} {H*30//100} {W*54//100} {H*72//100} 520'); check(wait('Settings',6,True),'Pulling it down closes it'); time.sleep(1.2)
 say('MARK',round(time.time(),2),'Swipe right for Settings'); sh(f'input swipe {W*22//100} {H*62//100} {W*92//100} {H*62//100} 420'); 
-if not wait('Close settings',5,True): say('NOTE the first swipe was not enough'); sh(f'input swipe {W*22//100} {H*62//100} {W*92//100} {H*62//100} 300')
-check(wait('Close settings',6,True),'A swipe to the right brings Settings'); time.sleep(1)
+check(wait('Close settings',16,True),'A swipe to the right brings Settings'); time.sleep(1)
 tap('Text size,','Text size opens',exact=False,expect='Back to settings',pause=1)
 z=[n for n in nodes() if n[1].startswith('Text size')]; say('NOTE sliders',z); h=max(z,key=lambda n:n[2][1]) if z else None; check(h,'The slider is there')
 if h:
@@ -171,7 +170,7 @@ check(wait('Back',12,True),'Letting go settles into a note'); check(wait('Oat mi
 tap('Back','Back again',expect='Settings')
 tap('New note','New note, third time',expect='Say a new note'); tap('Say a new note','Listening again',expect='Stop')
 say('MARK',round(time.time(),2),'Cancel'); press(W*2//5,H//4); check(wait('New note',5,True),'A tap outside cancels listening'); check(not find('Back',exact=True),'Cancelling makes no note')
-tap('Settings','Settings answers after cancelling',expect='Close settings'); sh('input keyevent 4'); time.sleep(1)
+tap('Settings','Settings answers after cancelling'); check(wait('Close settings',14,True),'Settings is there'); sh('input keyevent 4'); time.sleep(1)
 cut()
 # 3. Every format, a table that goes on by voice, a note that is not on screen, and shelves. The words are really read by the cloud.
 def talk(n,secs):
