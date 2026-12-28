@@ -31,7 +31,8 @@ final class WalkthroughTests: XCTestCase {
     func tap(_ e: XCUIElement, _ what: String, expect: XCUIElement? = nil, gone: XCUIElement? = nil) {
         mark(what)
         guard e.waitForExistence(timeout: 8) else { check(false, "\(what): not on screen"); return }
-        if e.isHittable { e.tap() } else { e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap() }
+        // Always at its middle. When the test kit thinks something is out of reach, its own tap drags the page first, which opens whatever is under it.
+        e.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         var ok = true
         if let expect { ok = expect.waitForExistence(timeout: 6) }
         if let gone { ok = ok && gone.waitForNonExistence(timeout: 6) }
@@ -303,48 +304,7 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
-    /// Looks into taps that go missing after a swipe.
-    func testProbe() {
-        open("home", ["-logTouches", "YES"])
-        let edit = app.buttons["Edit"], done = app.buttons["Done"], settings = app.buttons["Settings"], back = app.buttons["Back"]
-        check(settings.waitForExistence(timeout: 15), "Home is up")
-        func tryEdit(_ what: String) {
-            if !edit.exists, back.exists { print("NOTE \(what): a page had opened"); back.tap(); pause(1) }
-            edit.tap(); let ok = done.waitForExistence(timeout: 3)
-            print("NOTE \(what): Edit \(ok ? "heard" : "LOST"), a page is open: \(back.exists)")
-            if ok { done.tap() } else if back.exists { back.tap() }
-            pause(1)
-        }
-        func from(_ a: CGFloat, _ b: CGFloat, _ v: XCUIGestureVelocity) { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: a)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: b)), withVelocity: v, thenHoldForDuration: 0); pause() }
-        tryEdit("At rest")
-        func gone(_ a: CGFloat, _ b: CGFloat, _ y: CGFloat, _ v: XCUIGestureVelocity) { app.coordinate(withNormalizedOffset: CGVector(dx: a, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: b, dy: y)), withVelocity: v, thenHoldForDuration: 0.1); pause() }
-        for i in 1...2 {
-            mark("settings by hand \(i)"); gone(0.005, 0.8, 0.5, 260); gone(0.9, 0.1, 0.7, 300)
-            tryEdit("After Settings came and went by hand, \(i)")
-            mark("again \(i)"); gone(0.005, 0.8, 0.5, 260); gone(0.9, 0.1, 0.7, 300); app.swipeDown(velocity: .slow); pause()
-            tryEdit("The same, then a swipe down, \(i)")
-        }
-        mark("search, and nothing is said")
-        any("Search anything").tap()
-        for _ in 0..<14 {
-            pause(1)
-            print("NOTE search: type instead \(app.buttons["Type instead"].exists), keyboard \(app.keyboards.firstMatch.exists), back \(back.exists), home \(settings.exists)")
-        }
-        if back.exists { back.tap(); pause() }
-        // The size slider, twice each way.
-        settings.tap(); pause(); any("Text size").tap(); pause()
-        let slider = any("Note size")
-        if slider.waitForExistence(timeout: 4) {
-            func at(_ x: CGFloat) -> XCUICoordinate { slider.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.97 - 40 / slider.frame.height)) }
-            for (n, a, b) in [("right", 0.32, 0.9), ("left", 0.88, 0.31), ("right", 0.32, 0.9), ("left", 0.88, 0.31)] as [(String, CGFloat, CGFloat)] {
-                mark("slide \(n)"); at(a).press(forDuration: 0.1, thenDragTo: at(b), withVelocity: 240, thenHoldForDuration: 0.3); pause()
-                print("NOTE slide \(n): \(slider.exists ? "\(slider.value ?? "")" : "the page has gone") at \(slider.exists ? slider.frame : .zero)")
-                if !slider.exists { break }
-            }
-        }
-    }
-
-    /// Pulls a sheet down by its top edge, as a finger does. (The test kit's own swipe on a word in it leaves the next tap unheard; seen on 28 December.)
+    /// Pulls a sheet down by its top edge, as a finger does. 
     func pullDown(_ y: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: 1200, thenHoldForDuration: 0)
     }

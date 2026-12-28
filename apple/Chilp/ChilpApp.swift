@@ -21,11 +21,7 @@ struct RootView: View {
         if onboarded {
             HomeView()
                 .task { await model.boot() }
-                #if DEBUG
-                .background { TouchLogger() }
-                .onChange(of: model.path) { NSLog("SPEECH path now %@", String(describing: model.path)) }
-                .onChange(of: model.editing) { NSLog("SPEECH editing %d", model.editing ? 1 : 0) }
-                #endif
+
         } else {
             Onboarding()
         }
