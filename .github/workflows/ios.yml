@@ -10,6 +10,10 @@ on:
         description: "Upload to TestFlight (needs the Apple secrets)"
         type: boolean
         default: false
+      runner:
+        description: "Which kind of cloud Mac: macos-15, macos-26 or macos-15-intel"
+        type: string
+        default: macos-15
 
 # Runs on GitHub's macOS machines, free for a public repo. No Mac needed anywhere.
 permissions:
@@ -17,11 +21,11 @@ permissions:
 
 jobs:
   build:
-    # GitHub's free Macs are short on capacity; ask for three kinds and use whichever turns up.
+    # GitHub's free Macs are short on capacity: a run asks for one kind, and another run can ask for another.
     strategy:
       fail-fast: false
       matrix:
-        runner: [macos-15-intel]
+        runner: ["${{ inputs.runner || 'macos-15' }}"]
     runs-on: ${{ matrix.runner }}
     continue-on-error: true
     timeout-minutes: 80
@@ -53,6 +57,7 @@ jobs:
           tail -3 build.log
 
       - name: Run it on a simulated iPhone and take screenshots
+        if: ${{ github.event.inputs.testflight != 'true' }}
         timeout-minutes: 14
         continue-on-error: true
         run: |
@@ -94,7 +99,7 @@ jobs:
           cat shots/alive.txt
 
       - name: Save screenshots to the test-shots branch
-        if: always()
+        if: ${{ always() && github.event.inputs.testflight != 'true' }}
         run: |
           cd shots || exit 0
           git init -q -b test-shots && git config user.name ci && git config user.email ci@chilp.local
