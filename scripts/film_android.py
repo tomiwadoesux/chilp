@@ -206,7 +206,7 @@ def tell(t):
     d='/data/data/com.xchilp.app/files'; open('said.txt','w').write(t); adb('push','said.txt','/data/local/tmp/said.txt')
     sh(f'cp /data/local/tmp/said.txt {d}/said.txt; chown $(stat -c %u:%g /data/data/com.xchilp.app) {d}/said.txt; restorecon {d}/said.txt; chmod 600 {d}/said.txt'); clip('head')
 def here(t,expect,what,gone=False):
-    tell(t); tap('Keep talking',f'Say: {t}',expect='Stop',pause=0); ok=wait(expect,18,gone=gone); check(ok,what); tap('Stop','Stop',pause=.8)
+    tell(t); tap('Keep talking',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,18,gone=gone),what); time.sleep(1.2)
 def there(t,expect,what,exact=False):
     tell(t); tap('New note','New note',expect='Say a new note',pause=.4); tap('Say a new note',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,16,exact),what); time.sleep(1.6)
 film('brain'); demo('home'); tap('Grocery list,','Open the list',exact=False,expect='Keep talking')

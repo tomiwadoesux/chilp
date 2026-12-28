@@ -286,18 +286,18 @@ final class WalkthroughTests: XCTestCase {
         let back = app.buttons["Back"], settings = app.buttons["Settings"], stop = app.buttons["Stop"], talk = app.buttons["Keep talking"], undo = app.buttons["Undo"]
         func note(_ t: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t)).firstMatch }
         func seen(_ what: String) { print("NOTE \(what): " + app.staticTexts.allElementsBoundByIndex.prefix(26).map { $0.label }.joined(separator: " | ")) }
-        func here(_ expect: String, _ what: String, _ wait: TimeInterval = 20) { tap(talk, "Say it", expect: stop); check(any(expect).waitForExistence(timeout: wait), what); tap(stop, "Stop", gone: stop) }
+        func here(_ secs: Double, _ expect: String, _ what: String) { tap(talk, "Say it", expect: stop); pause(secs); tap(stop, "Stop", gone: stop); check(any(expect).waitForExistence(timeout: 14), what); pause(1) }
         func there(_ secs: Double, _ expect: XCUIElement, _ what: String) {
             tap(app.buttons["New note"], "New note", expect: app.buttons["Say a new note"]); tap(app.buttons["Say a new note"], "Say it", expect: stop)
             pause(secs); tap(stop, "Stop"); check(expect.waitForExistence(timeout: 14), what); pause(1.4)
         }
         open("home", ["-speechTurns", "we are out of butter, and get two tins of tomatoes||remove the last two||delete the packing list||what did I say about the deposit"])
         tap(note("Grocery list"), "Open the list", expect: talk)
-        here("Tomatoes", "Two things are understood from ordinary talk")
+        here(4, "Tomatoes", "Two things are understood from ordinary talk")
         check(any("Butter").exists, "Butter is on the list too"); seen("list")
         tap(undo, "Undo takes back both", gone: any("Butter"))
         check(!any("Tomatoes").exists, "Both are gone again")
-        here("Removed", "Counting is done right"); seen("list")
+        here(2.4, "Removed", "Counting is done right"); seen("list")
         tap(undo, "Undo")
         tap(back, "Back to Home", expect: settings)
         there(2.6, any("Deleted Packing list"), "A note is deleted from Home")
@@ -311,8 +311,8 @@ final class WalkthroughTests: XCTestCase {
 
         open("home", ["-speechTurns", "the instructions said open the box and remove the battery first||call this supplier deposit"])
         tap(note("Call notes"), "Open a written note", expect: talk)
-        here("remove the battery first", "Words that only sound like an order are written down")
-        here("Supplier deposit", "The note is given a name"); seen("note")
+        here(4.4, "remove the battery first", "Words that only sound like an order are written down")
+        here(2.4, "Supplier deposit", "The note is given a name"); seen("note")
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
