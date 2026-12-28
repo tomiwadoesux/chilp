@@ -315,6 +315,32 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
+    /// Is the first tap after a sheet was pulled down heard? One try for each way of pulling and each wait.
+    func testSheets() {
+        open("shelf")
+        let bin = app.buttons["Take down the shelf"], choose = app.buttons["Choose stacks"], sheet = any("On Home")
+        check(bin.waitForExistence(timeout: 15), "The shelf is up")
+        func bins(_ what: String) {
+            bin.tap()
+            let first = app.alerts.firstMatch.waitForExistence(timeout: 2.5)
+            print("NOTE \(what): first tap \(first ? "heard" : "LOST")")
+            if !first { bin.tap(); print("NOTE \(what): second tap \(app.alerts.firstMatch.waitForExistence(timeout: 2.5) ? "heard" : "LOST")") }
+            if app.alerts.firstMatch.exists { app.alerts.buttons["Cancel"].tap() }
+            pause(1.2)
+        }
+        func shut(_ how: () -> Void, _ wait: Double) {
+            choose.tap(); _ = sheet.waitForExistence(timeout: 5); pause(1)
+            how(); _ = sheet.waitForNonExistence(timeout: 5); pause(wait)
+        }
+        bins("Before any sheet")
+        shut({ sheet.swipeDown(velocity: .fast) }, 1); bins("Fast swipe on the title, one second")
+        shut({ sheet.swipeDown(velocity: .fast) }, 5); bins("Fast swipe on the title, five seconds")
+        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97))
+        shut({ top.press(forDuration: 0.05, thenDragTo: low, withVelocity: 700, thenHoldForDuration: 0) }, 1); bins("Drag by the handle")
+        shut({ app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }, 1); bins("Tap outside")
+        shut({ app.buttons["Poems"].firstMatch.tap(); pause(0.5); sheet.swipeDown(velocity: .fast) }, 1); bins("After a tick, fast swipe")
+    }
+
     /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.
     func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"], hold: 8) }
 
