@@ -101,8 +101,18 @@ final class SpeechEngine {
         try startLegacy()
     }
 
+    /// Called as a finger lands on the mic, so the session is set up before it is asked to start.
+    func warm() {
+        guard clipFile == nil else { return }
+        let session = AVAudioSession.sharedInstance()
+        if session.category != .playAndRecord { try? session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth]) }
+        // Recording silences the phone's haptics unless this is on.
+        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
+    }
+
     private func openSession() throws {
         let session = AVAudioSession.sharedInstance()
+        try? session.setAllowHapticsAndSystemSoundsDuringRecording(true)
         try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
         try session.setActive(true, options: .notifyOthersOnDeactivation)
     }
@@ -183,7 +193,7 @@ final class SpeechEngine {
         legacyWords = []; legacyCommitted = 0
         let req = SFSpeechAudioBufferRecognitionRequest()
         req.shouldReportPartialResults = true
-        req.addsPunctuation = false
+        req.addsPunctuation = true   // commas are what tell one item from the next
         req.requiresOnDeviceRecognition = onDeviceOnly && recognizer.supportsOnDeviceRecognition
         request = req
         feed.request = req

@@ -1,3 +1,5 @@
+import AVFoundation
+import UIKit
 import Foundation
 import Observation
 import ChilpCore
@@ -95,8 +97,10 @@ final class AppModel {
     var phase: Phase = .booting
     var transcript = ""
     var liveTranscript = ""
-    /// The New note button is open into mic and pen.
-    var newOpen = false
+    /// The New note button and the white that grows out of it.
+    var compose = Compose.idle
+    /// Finished phrases said into a new note, before it is written.
+    var spoken: [String] = []
     /// The step the app was on if it closed unexpectedly last time. Shown in Settings.
     var lastCrash = ""
     var lastTiming: Timing?
@@ -381,6 +385,7 @@ final class AppModel {
     private var logFile: URL { URL.documentsDirectory.appending(path: "sessions.jsonl") }
 
     func boot() async {
+        watchForInterruptions()
         load()
         if notes.isEmpty {
             notes = [Note(title: "Grocery list", folder: "Lists", list: ListState(title: "Grocery list"))]
@@ -434,6 +439,7 @@ final class AppModel {
         } catch {
             listenWhenReady = false
             phase = .error(error.localizedDescription)
+            composeFailed()
         }
     }
 
@@ -457,10 +463,13 @@ final class AppModel {
                     onLive: { [weak self] live in self?.liveTranscript = live },
                     onSegment: { [weak self] said in self?.heard(said) },
                     onFail: { [weak self] why in self?.speechFailed(why) })
+                // The microphone is running: this is the moment to feel it.
+                if phase == .listening { startTap.impactOccurred() }
                 crumb("listening:\(speech.engineName)")
             } catch {
                 crumb("")
                 phase = .error("Mic: \(error.localizedDescription)")
+                composeFailed()
                 try? await Task.sleep(for: .seconds(3))
                 if case .error = phase { phase = .idle }
             }
@@ -471,10 +480,12 @@ final class AppModel {
     func speechFailed(_ why: String) {
         guard phase == .listening else { return }
         Task {
-            _ = await speech.stop()
+            let rest = await stopSpeech()
+            if compose == .hear, !rest.isEmpty { spoken.append(rest) }
             liveTranscript = ""
             crumb("")
             phase = .error("Speech stopped: \(why)")
+            composeFailed()
             try? await Task.sleep(for: .seconds(4))
             if case .error = phase { phase = .idle }
         }
@@ -487,7 +498,7 @@ final class AppModel {
             await startTask?.value
             guard phase == .transcribing else { return }
             crumb("listen-stop")
-            let rest = await speech.stop()
+            let rest = await stopSpeech()
             liveTranscript = ""
             if !rest.isEmpty { heard(rest) }
             while draining || !queue.isEmpty { try? await Task.sleep(for: .milliseconds(40)) }
@@ -500,6 +511,8 @@ final class AppModel {
     func heard(_ said: String) {
         let t = said.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty else { return }
+        // Said into the New note button: keep the words on the white until the talking is done.
+        if compose == .hear { spoken.append(t); return }
         queue.append(t)
         guard !draining else { return }
         draining = true
@@ -672,13 +685,158 @@ final class AppModel {
     }
     var freshId: String?
 
-    /// New note from Home: by voice (starts listening in it) or by typing.
+    /// One short, firm tap in the hand, for the moment recording has begun.
+    private let startTap = UIImpactFeedbackGenerator(style: .rigid)
+
+    /// A finger is on the mic: get the audio session and the tap ready so neither is late.
+    func warmMic() {
+        startTap.prepare()
+        if phase == .idle { speech.warm() }
+    }
+
+    /// Turning the recogniser off never takes longer than three seconds, whatever state it is in.
+    func stopSpeech() async -> String {
+        let live = liveTranscript
+        return await withCheckedContinuation { (c: CheckedContinuation<String, Never>) in
+            var done = false
+            Task { let r = await speech.stop(); if !done { done = true; c.resume(returning: r) } }
+            Task { try? await Task.sleep(for: .seconds(3)); if !done { done = true; c.resume(returning: live) } }
+        }
+    }
+
+    // MARK: the New note button
+
     var wantsKeyboard = false
-    func newNote(typing: Bool) {
-        let fresh = addNote(in: currentFolder ?? "Inbox")
-        freshId = fresh.id
-        path.append(.note(fresh.id))
-        if typing { wantsKeyboard = true } else { micTap() }
+    /// Listening was asked for before the phone had allowed the mic, so letting go does not end it.
+    private var handsFree = false
+
+    func composeOpen() { guard compose == .idle else { return }; compose = .open }
+
+    func composeListen() {
+        guard compose == .idle || compose == .open else { return }
+        spoken = []; liveTranscript = ""
+        handsFree = phase != .idle
+        compose = .hear
+        if phase != .listening { micTap() }
+    }
+
+    /// The finger came up after a hold.
+    func composeLetGo() {
+        guard compose == .hear else { return }
+        if handsFree && phase != .listening { return }
+        composeFinish()
+    }
+
+    /// Done talking: the words become a note, or Home comes back when there were none.
+    func composeFinish() {
+        guard compose == .hear else { return }
+        listenWhenReady = false
+        guard phase == .listening else { if phase != .transcribing { settle() }; return }
+        phase = .transcribing
+        Task {
+            await startTask?.value
+            if phase == .transcribing {
+                let rest = await stopSpeech()
+                if !rest.isEmpty { spoken.append(rest) }
+                liveTranscript = ""
+                crumb("")
+                phase = .idle
+            }
+            if compose == .hear { settle() }
+        }
+    }
+
+    /// A tap outside: nothing is kept.
+    func composeCancel() {
+        guard compose == .open || compose == .hear else { return }
+        listenWhenReady = false
+        let was = phase
+        compose = .idle
+        spoken = []
+        guard was == .listening else { return }
+        phase = .transcribing
+        Task {
+            await startTask?.value
+            _ = await stopSpeech()
+            liveTranscript = ""; spoken = []
+            crumb("")
+            if phase == .transcribing { phase = .idle }
+        }
+    }
+
+    /// The mic could not start, or gave up. What was already heard is kept; otherwise Home comes back with the reason.
+    func composeFailed() {
+        guard compose == .hear else { return }
+        settle()
+    }
+
+    /// The pen: the same new note, with the keyboard up.
+    func composePen() {
+        guard compose == .open else { return }
+        let n = addNote(in: currentFolder ?? "Inbox")
+        freshId = n.id
+        wantsKeyboard = true
+        handOver(n.id)
+    }
+
+    private func settle() {
+        let said = spoken.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        spoken = []
+        guard !said.isEmpty else { compose = .idle; return }
+        transcript = ""
+        let whole = said.joined(separator: " ")
+        // "Open lists", "new poem": the button also takes orders.
+        if let cmd = AppCommands.parse(whole) {
+            let out = perform(cmd)
+            transcript = whole; lastNote = out.note; lastTiming = nil
+            if out.ok { tick += 1 } else { warn += 1 }
+            compose = .idle
+            return
+        }
+        // Things to get or do become a list. Anything else is kept word for word as a text note.
+        var list = ListState(title: "New list"), hist: [ListState] = []
+        var isList = true
+        for p in said {
+            guard let ops = Router.route(p, pointers: Pointers(list.items)) else { isList = false; break }
+            let r = Ops.apply(ops, to: list, history: hist)
+            list = r.state; hist = r.history
+        }
+        let n = addNote(in: currentFolder ?? "Inbox", kind: isList && !list.items.isEmpty ? "list" : "text")
+        if n.kind == "list", let i = notes.firstIndex(where: { $0.id == n.id }) { notes[i].list = list; history[n.id] = hist; save() }
+        else { for p in said { _ = say(n.id, p) } }
+        freshId = n.id
+        tick += 1
+        handOver(n.id)
+    }
+
+    /// The white turns to paper, then the note is simply there on it, so nothing slides or flashes.
+    private func handOver(_ id: String) {
+        compose = .solid
+        Task {
+            try? await Task.sleep(for: .milliseconds(300))
+            var t = Transaction(); t.disablesAnimations = true
+            withTransaction(t) { path.append(.note(id)) }
+            try? await Task.sleep(for: .milliseconds(400))
+            withTransaction(t) { compose = .idle }
+        }
+    }
+
+    /// A phone call, or leaving the app, ends listening and keeps what was said.
+    func interrupted() {
+        if compose == .hear { composeFinish() } else if phase == .listening { stopListening() }
+    }
+
+    private var watching = false
+    private func watchForInterruptions() {
+        guard !watching else { return }
+        watching = true
+        NotificationCenter.default.addObserver(forName: AVAudioSession.interruptionNotification, object: nil, queue: .main) { [weak self] n in
+            guard (n.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt) == AVAudioSession.InterruptionType.began.rawValue else { return }
+            Task { @MainActor in self?.interrupted() }
+        }
+        NotificationCenter.default.addObserver(forName: UIApplication.didEnterBackgroundNotification, object: nil, queue: .main) { [weak self] _ in
+            Task { @MainActor in self?.interrupted() }
+        }
     }
 
     func log(before: ListState, result: Pipeline.Outcome, said: String) {

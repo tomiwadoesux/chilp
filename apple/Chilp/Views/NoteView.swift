@@ -6,6 +6,9 @@ struct NoteView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     let noteId: String
+    /// Just made from what was said: its lines rise into place once.
+    @State private var fresh: Bool
+    init(noteId: String, fresh: Bool = false) { self.noteId = noteId; _fresh = State(initialValue: fresh) }
     @State private var showLog = false
     @State private var sorting = false
     @State private var confirmDelete = false
@@ -43,9 +46,9 @@ struct NoteView: View {
                             }
                         }
 
-                        if note.list.items.isEmpty && note.body.isEmpty && model.phase != .listening {
+                        if note.list.items.isEmpty && note.body.isEmpty && model.phase != .listening && !typing {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text(typing ? "Type it, line by line." : "Tap the mic and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
+                                Text("Tap the mic and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
                                 Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
                             }
                             .padding(.top, 40)
@@ -71,6 +74,7 @@ struct NoteView: View {
                                 .frame(minHeight: 46)
                                 .contentShape(Rectangle())
                                 .onTapGesture { model.toggleItem(noteId, item.id) }
+                                .modifier(SettleIn(order: i, on: fresh))
                                 .transition(.blurReplace.combined(with: .offset(y: 6)))
                                 if i < g.items.count - 1 { Rectangle().fill(Ink.rule).frame(height: 1) }
                             }
@@ -86,10 +90,22 @@ struct NoteView: View {
                             .padding(.top, 4)
                             .animation(.house, value: model.liveTranscript)
                         }
+                        if typing {
+                            TextField(note.isWritten ? "Type, then return" : "Type an item, then return", text: $draft)
+                                .font(Face.ui(17)).foregroundStyle(Ink.text)
+                                .padding(.horizontal, 16).frame(height: 50)
+                                .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
+                                .focused($keyboard)
+                                .submitLabel(.next)
+                                .onSubmit { let t = draft; draft = ""; model.typed(t, in: noteId); keyboard = true }
+                                .padding(.top, 14)
+                                .transition(.opacity)
+                        }
                     }
-                    .padding(.horizontal, 22)
+                    .padding(.horizontal, 20)
                     .padding(.top, 58)
-                    .padding(.bottom, 210)
+                    .padding(.bottom, typing ? 90 : 170)
                     .animation(.house, value: note.list)
                     .animation(.house, value: note.body)
                     Color.clear.frame(height: 1).id("end")
@@ -103,7 +119,7 @@ struct NoteView: View {
             .onChange(of: model.phase == .listening) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } }
             }
 
-            BottomFade().frame(height: 200).ignoresSafeArea(edges: .bottom)
+            BottomFade().frame(height: typing ? 110 : 158).ignoresSafeArea(edges: .bottom)
             bottomBar
         }
         .overlay(alignment: .top) {
@@ -125,8 +141,8 @@ struct NoteView: View {
             guard model.wantsKeyboard else { return }
             model.wantsKeyboard = false
             typing = true
-            // Focus asked for while the page is still sliding in is dropped, so wait for it to settle.
-            try? await Task.sleep(for: .milliseconds(380))
+            // Focus asked for before the page is on screen is dropped.
+            try? await Task.sleep(for: .milliseconds(120))
             keyboard = true
         }
         .onChange(of: keyboard) { _, up in
@@ -144,6 +160,7 @@ struct NoteView: View {
             Button("Cancel", role: .cancel) {}
         } message: { Text("This cannot be undone.") }
         .onAppear { if let note { model.open(note) } }
+        .task { if fresh { try? await Task.sleep(for: .milliseconds(900)); fresh = false } }
         .sensoryFeedback(.success, trigger: model.tick)
         .sensoryFeedback(.warning, trigger: model.warn)
     }
@@ -182,36 +199,28 @@ struct NoteView: View {
             TranscriptStrip(noteId: noteId)
                 .animation(.house, value: model.phase)
                 .animation(.house, value: model.transcript)
-            HStack(spacing: 10) {
-                Button {
-                    if typing { keyboard = false; draft = ""; typing = false }
-                    else { typing = true; Task { try? await Task.sleep(for: .milliseconds(30)); keyboard = true } }
-                } label: {
+            HStack {
+                Button { if typing { stopTyping() } else { startTyping() } } label: {
                     Image(systemName: typing ? "keyboard.chevron.compact.down" : "pencil").font(.system(size: 17, weight: .medium)).foregroundStyle(Ink.ink)
                         .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 50, height: 50).frost(25)
+                        .frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
                         .contentShape(Circle())
                 }
                 .buttonStyle(Press(scale: 0.9))
                 .accessibilityLabel(typing ? "Hide the keyboard" : "Type instead")
-                if typing {
-                    TextField(note?.isWritten == true ? "Type, then return" : "Add an item", text: $draft)
-                        .font(Face.serif(18)).foregroundStyle(Ink.text)
-                        .padding(.horizontal, 16).frame(height: 50)
-                        .background(Ink.card, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
-                        .overlay(RoundedRectangle(cornerRadius: 25, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
-                        .focused($keyboard)
-                        .submitLabel(.next)
-                        .onSubmit { let t = draft; draft = ""; model.typed(t, in: noteId); keyboard = true }
-                        .transition(.opacity.combined(with: .scale(scale: 0.94)))
-                }
-                TalkButton(small: typing) { if typing { keyboard = false; draft = ""; typing = false } }
+                Spacer()
+                TalkButton { if typing { stopTyping() } }
             }
-            .animation(.house, value: typing)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
     }
+
+    func startTyping() {
+        withAnimation(.house) { typing = true }
+        Task { try? await Task.sleep(for: .milliseconds(60)); keyboard = true }
+    }
+    func stopTyping() { keyboard = false; draft = ""; withAnimation(.house) { typing = false } }
 
     func subtitle(_ n: Note) -> String {
         let when = n.updatedAt.shortWhen + ", " + n.updatedAt.formatted(date: .omitted, time: .shortened)
@@ -241,7 +250,7 @@ struct TranscriptStrip: View {
 
     var listening: Bool { model.phase == .listening }
     /// In a note the live words show in the note itself, so the strip only speaks up afterwards.
-    var visible: Bool { (listening && noteId.isEmpty) || model.phase == .transcribing || model.phase == .thinking || (!listening && !model.transcript.isEmpty) || isError }
+    var visible: Bool { ((model.phase == .transcribing || model.phase == .thinking) && model.compose == .idle && !noteId.isEmpty) || (!listening && !model.transcript.isEmpty) || isError }
     var isError: Bool { if case .error = model.phase { return true }; return false }
 
     var body: some View {
@@ -295,57 +304,40 @@ struct TranscriptStrip: View {
     }
 }
 
-/// Tap to talk, tap to stop. A round button beside the field while typing.
+/// The mic inside a note: the same round button, in the same place, as New note on the list screens.
+/// Tap to talk and tap to stop, or hold while talking.
 struct TalkButton: View {
     @Environment(AppModel.self) private var model
-    var small = false
     var before: () -> Void = {}
-
     var listening: Bool { model.phase == .listening }
     var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
 
     var body: some View {
-        Button { before(); model.micTap() } label: {
-            HStack(spacing: 10) {
-                if listening { LevelBars() } else { Image(systemName: "mic.fill").font(.system(size: 18, weight: .medium)) }
-                if !small { Text(label).font(Face.ui(16, .semibold)).lineLimit(1).contentTransition(.interpolate) }
-            }
-            .foregroundStyle(Ink.paper)
-            .frame(width: small ? 50 : nil, height: small ? 50 : 60)
-            .frame(maxWidth: small ? 50 : .infinity)
-            .background(listening ? Ink.live : Ink.ink, in: Capsule())
-            .contentShape(Capsule())
-            .shadow(color: (listening ? Ink.live : Ink.ink).opacity(listening ? 0.3 : 0.14), radius: listening ? 16 : 8, y: 5)
-        }
-        .buttonStyle(Press(scale: 0.97))
-        .animation(.spring(duration: 0.3, bounce: 0.2), value: listening)
-        .sensoryFeedback(.impact(weight: .medium), trigger: listening)
-        .opacity(busy ? 0.55 : 1)
-        .disabled(busy)
-        .accessibilityLabel(label)
-    }
-
-    var label: String {
-        switch model.phase {
-        case .idle: return "Tap to talk"
-        case .listening: return "Tap to stop"
-        case .booting: return model.listenWhenReady ? "Getting ready" : "Tap to talk"
-        case .error: return "Try the mic again"
-        default: return "One moment"
-        }
+        MicKey(face: listening ? .stop : .mic,
+               label: listening ? "Stop" : busy ? "One moment" : "Keep talking",
+               tap: { before(); model.micTap() },
+               hold: { before(); if !listening { model.micTap() } },
+               letGo: { model.listenWhenReady = false; model.stopListening() })
+            .sensoryFeedback(.impact(weight: .light), trigger: listening) { _, on in !on }
+            .opacity(busy ? 0.55 : 1)
+            .allowsHitTesting(!busy)
     }
 }
 
-struct LevelBars: View {
-    @State private var on = false
-    var body: some View {
-        HStack(spacing: 3) {
-            ForEach(0..<5) { i in
-                Capsule().fill(Ink.paper).frame(width: 4, height: on ? 22 : 8)
-                    .animation(.easeInOut(duration: 0.45).repeatForever().delay(Double(i) * 0.07), value: on)
+/// A line rising into place, one after another, when a new note first shows.
+struct SettleIn: ViewModifier {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    let order: Int
+    let on: Bool
+    @State private var there = false
+    func body(content: Content) -> some View {
+        content
+            .opacity(!on || there ? 1 : 0)
+            .offset(y: !on || there || calm ? 0 : 18)
+            .onAppear {
+                guard on, !there else { return }
+                withAnimation(.timingCurve(0.22, 0.9, 0.24, 1, duration: 0.4).delay(0.05 * Double(min(order, 3) + 1))) { there = true }
             }
-        }
-        .onAppear { on = true }
     }
 }
 

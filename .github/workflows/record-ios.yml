@@ -43,7 +43,7 @@ jobs:
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
           # Dictation is off on a fresh simulator, and a voice for it is made here.
           for k in "Dictation Enabled" "Assistant Enabled"; do xcrun simctl spawn "$DEV" defaults write com.apple.assistant.support "$k" -bool true || true; done
-          say -r 165 -o /tmp/clip.aiff "Add milk, eggs and bread. [[slnc 2200]] And two onions. [[slnc 2200]] Tick milk. [[slnc 500]]"
+          say -r 165 -o /tmp/clip.aiff "[[slnc 500]] Oat milk, eggs, [[slnc 350]] tomatoes, and coffee beans. [[slnc 300]]"
           afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/clip.aiff /tmp/xchilp-clip.wav; cp /tmp/xchilp-clip.wav out/clip.wav; afinfo /tmp/xchilp-clip.wav | grep dur
           xcrun simctl spawn "$DEV" log stream --style compact --predicate 'process == "Chilp" AND eventMessage CONTAINS "SPEECH"' > out/app.log 2>&1 & LOG=$!
           set +e; RC=0

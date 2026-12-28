@@ -47,38 +47,40 @@ final class WalkthroughTests: XCTestCase {
         allowAlerts()
         let settings = app.buttons["Settings"], back = app.buttons["Back"]
         check(settings.waitForExistence(timeout: 20), "Home is up")
-        // Speech setup may take a while on a fresh simulator; note how long New note stays off.
-        let new = app.buttons["New note"]
-        let t0 = Date()
-        while !(new.exists && new.isEnabled), Date().timeIntervalSince(t0) < 40 { pause(0.5) }
-        print("NOTE New note usable after \(Int(Date().timeIntervalSince(t0))) s")
-        allowAlerts(1)
         pause(1.5)
 
-        // New note, typed.
-        tap(new, "New note opens into mic and pen", expect: app.buttons["Type a new note"])
+        // The New note button, closed again, then the pen.
+        let new = app.buttons["New note"], pen = app.buttons["Type a new note"]
+        tap(new, "New note turns into the mic, with the pen above", expect: pen)
         check(app.buttons["Say a new note"].exists, "The blue button became the mic")
         pause(1)
+        mark("Tap outside"); app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.3)).tap()
+        check(new.waitForExistence(timeout: 4), "A tap outside puts it back")
+        tap(app.buttons["Edit"], "A top button answers straight after closing", expect: app.buttons["Done"])
+        tap(app.buttons["Done"], "Done on Home, first time", expect: app.buttons["Edit"])
+        tap(new, "New note again", expect: pen)
         let field = app.textFields.firstMatch
-        tap(app.buttons["Type a new note"], "Pen opens a note with a field", expect: field)
+        tap(pen, "Pen opens a new note with a field", expect: field)
         check(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard is up without a second tap")
         if !app.keyboards.firstMatch.exists && field.exists { field.tap(); pause() }
-        for item in ["Milk", "Eggs"] where field.exists {
+        for item in ["Bread", "Oranges"] where field.exists {
             mark("Type \(item)")
             field.typeText(item)
-            pause(0.5)
+            pause(0.4)
             field.typeText("\n")
-            check(app.staticTexts[item].waitForExistence(timeout: 12), "\(item) landed in the list")
-            pause()
+            check(app.staticTexts[item].waitForExistence(timeout: 6), "\(item) landed in the list")
+            pause(0.6)
         }
         let hide = app.buttons["Hide the keyboard"]
         if hide.exists { tap(hide, "Hide the keyboard", gone: app.keyboards.firstMatch) }
-        if app.staticTexts["Milk"].exists {
-            mark("Tick Milk"); app.staticTexts["Milk"].tap()
-            check(any("1 done").waitForExistence(timeout: 4), "Milk is ticked")
+        if app.staticTexts["Bread"].exists {
+            mark("Tick Bread"); app.staticTexts["Bread"].tap()
+            check(any("1 done").waitForExistence(timeout: 4), "Bread is ticked")
             pause()
         }
         tap(back, "Back from the note", expect: settings)
+        check(any("Bread, Oranges").waitForExistence(timeout: 3), "The new note is in Recent")
+        pause(1)
 
         // Folders.
         let seeAll = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "See all"))
@@ -129,28 +131,46 @@ final class WalkthroughTests: XCTestCase {
     }
 
     /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.
-    func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"]) }
+    func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"], hold: 8) }
 
     /// The same talk with no recogniser at all, for when the cloud phone has none. Must be labelled as simulated.
-    func testSimulatedSpeech() { speak(["-speechWords", "add milk eggs and bread|and two onions|tick milk"]) }
+    func testSimulatedSpeech() { speak(["-speechWords", "Oat milk, eggs, tomatoes and coffee beans"], hold: 4) }
 
-    func speak(_ how: [String]) {
+    func speak(_ how: [String], hold: TimeInterval) {
         app.launchArguments = ["-onboarded", "YES", "-screen", "home"] + how
         app.launch()
         allowAlerts()
-        let settings = app.buttons["Settings"]
+        let settings = app.buttons["Settings"], new = app.buttons["New note"]
         check(settings.waitForExistence(timeout: 20), "Home is up")
-        pause(1.5)
-        tap(app.buttons["New note"], "New note opens into mic and pen", expect: app.buttons["Say a new note"])
-        tap(app.buttons["Say a new note"], "Mic starts a new note", expect: app.buttons["Tap to stop"])
-        allowAlerts(2)
-        for w in ["Milk", "Eggs", "onions"] { check(any(w).waitForExistence(timeout: 25), "\(w) was written while talking") }
-        check(any("1 done").waitForExistence(timeout: 12), "Saying tick milk ticked it")
+        pause(2)
+        // Tap, talk hands-free, tap to stop.
+        tap(new, "New note turns into the mic", expect: app.buttons["Say a new note"])
+        tap(app.buttons["Say a new note"], "The mic listens", expect: app.buttons["Stop"])
+        for w in ["milk", "eggs", "beans"] { check(any(w).waitForExistence(timeout: 20), "\(w) shows on the white while talking") }
+        pause(0.8)
+        tap(app.buttons["Stop"], "Tap to stop settles into a note", expect: app.buttons["Back"])
+        check(app.staticTexts["Oat milk"].waitForExistence(timeout: 4), "Oat milk is a line in the new note")
+        check(app.staticTexts["Eggs"].exists, "Eggs is a line in the new note")
         print("NOTE on screen: " + app.staticTexts.allElementsBoundByIndex.prefix(30).map { $0.label }.joined(separator: " | "))
+        pause(1.2)
+        tap(app.buttons["Back"], "Back from the spoken note", expect: settings)
+        check(any("Oat milk").waitForExistence(timeout: 3), "The spoken note is in Recent")
         pause(1)
-        tap(app.buttons["Tap to stop"], "Tap to stop", expect: app.buttons["Tap to talk"])
-        pause(1.5)
-        tap(app.buttons["Back"], "Back from the note", expect: settings)
+        // Hold from Home, let go to finish.
+        mark("Hold to talk"); new.press(forDuration: hold)
+        check(app.buttons["Back"].waitForExistence(timeout: 8), "Letting go settles into a note")
+        check(app.staticTexts["Oat milk"].waitForExistence(timeout: 4), "The held words are in the note")
+        pause(1.2)
+        tap(app.buttons["Back"], "Back again", expect: settings)
+        // Listening, then a change of mind.
+        tap(new, "New note, third time", expect: app.buttons["Say a new note"])
+        tap(app.buttons["Say a new note"], "Listening again", expect: app.buttons["Stop"])
+        mark("Cancel"); app.coordinate(withNormalizedOffset: CGVector(dx: 0.4, dy: 0.25)).tap()
+        check(new.waitForExistence(timeout: 5), "A tap outside cancels listening")
+        check(!app.buttons["Back"].exists, "Cancelling makes no note")
+        pause(1)
+        tap(settings, "Settings answers after cancelling", expect: app.buttons["Close"])
+        tap(app.buttons["Close"], "Settings closes", gone: app.buttons["Close"])
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }

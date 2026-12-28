@@ -18,6 +18,7 @@ struct HomeView: View {
     var body: some View {
         @Bindable var model = model
         NavigationStack(path: $model.path) {
+            ComposeHost(active: model.path.isEmpty) {
             ZStack(alignment: .bottom) {
                 Ink.paper.ignoresSafeArea()
                 ScrollView {
@@ -46,7 +47,7 @@ struct HomeView: View {
                             NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
                         }
                         .padding(.leading, 4).padding(.top, 10).frame(minHeight: 36)
-                        FolderGrid(folders: Array(model.folders.prefix(4)), zoom: zoom).riseIn(2)
+                        FolderGrid(folders: Array(model.folders.prefix(5)), zoom: zoom).riseIn(2)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 52)
@@ -55,12 +56,6 @@ struct HomeView: View {
                 .scrollIndicators(.hidden)
 
                 BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
-                if model.newOpen {
-                    // Tapping anywhere else puts the New note button back.
-                    Ink.paper.opacity(0.55).ignoresSafeArea().contentShape(Rectangle())
-                        .onTapGesture { model.newOpen = false }
-                        .accessibilityLabel("Close").transition(.opacity)
-                }
                 BottomBar()
             }
             .overlay(alignment: .top) {
@@ -75,11 +70,11 @@ struct HomeView: View {
                         .accessibilityLabel("New folder")
                 }
             }
-            .animation(.easeOut(duration: 0.2), value: model.newOpen)
+            }
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { r in
                 switch r {
-                case .note(let id): NoteView(noteId: id)
+                case .note(let id): NoteView(noteId: id, fresh: model.freshId == id)
                 case .folder(let name): FolderView(name: name).navigationTransition(.zoom(sourceID: name, in: zoom))
                 case .folders: AllFoldersView()
                 case .recent: RecentView()
@@ -148,21 +143,25 @@ struct FolderGrid: View {
     let folders: [(name: String, count: Int)]
     let zoom: Namespace.ID
 
+    /// Three to a row. The bands run from margin to margin with equal gaps, each drawing at one point per dither pixel;
+    /// only a phone too narrow for that gets smaller ones.
+    static func scale(_ w: CGFloat) -> CGFloat { min(1, (w - 16) / 336) }
+
     var body: some View {
         GeometryReader { g in
             let w = g.size.width
-            let u = min(1.5, (w - 8 - 36) / 224)
-            let size = 160 * u
+            let u = Self.scale(w)
+            let step = 112 * u + (w - 336 * u) / 2
             ZStack(alignment: .topLeading) {
-                ForEach(Array(folders.prefix(4).enumerated()), id: \.offset) { i, f in
-                    Button { model.path.append(.folder(f.name)) } label: { tile(f.name, f.count, size) }
-                        .buttonStyle(Press(scale: 0.97))
+                ForEach(Array(folders.prefix(5).enumerated()), id: \.offset) { i, f in
+                    Button { model.path.append(.folder(f.name)) } label: { tile(f.name, f.count, 160 * u) }
+                        .buttonStyle(Press(scale: 0.95))
                         .matchedTransitionSource(id: f.name, in: zoom)
-                        .offset(x: i % 2 == 0 ? 4 - 24 * u : w - 4 - 136 * u, y: CGFloat(i / 2) * (size + 58))
+                        .offset(x: CGFloat(i % 3) * step - 24 * u, y: CGFloat(i / 3) * (160 * u + 50))
                 }
             }
         }
-        .frame(height: CGFloat((min(folders.count, 4) + 1) / 2) * (160 * min(1.5, (UIScreen.main.bounds.width - 32 - 8 - 36) / 224) + 58))
+        .frame(height: CGFloat((min(folders.count, 5) + 2) / 3) * (160 * Self.scale(UIScreen.main.bounds.width - 32) + 50))
     }
 
     func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
@@ -170,12 +169,14 @@ struct FolderGrid: View {
         return VStack(spacing: 2) {
             StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size)
             VStack(spacing: 1) {
-                Text(name).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
+                Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(maxWidth: 112)
                 Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)
             }
             .padding(.top, 2)
         }
         .frame(width: size)
+        // The drawing is wider than its band; only the band's width answers a tap, so neighbours never steal one.
+        .contentShape(Rectangle().size(width: size * 0.7, height: size + 40).offset(x: size * 0.15))
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name), \(count) notes")
     }
@@ -384,7 +385,8 @@ struct BottomBar: View {
                 }
                 .buttonStyle(Press(scale: 0.98))
 
-                NewNoteControl()
+                // The New note button sits here; ComposeHost draws it above everything else.
+                Color.clear.frame(width: 56, height: 56)
             }
         }
         .padding(.horizontal, 16).padding(.bottom, 10)
@@ -403,6 +405,7 @@ struct ListScreen<Content: View, T: View>: View {
     @ViewBuilder var trailing: T
 
     var body: some View {
+        ComposeHost(active: !model.path.isEmpty) {
         ZStack(alignment: .bottom) {
             Ink.paper.ignoresSafeArea()
             ScrollView {
@@ -411,12 +414,6 @@ struct ListScreen<Content: View, T: View>: View {
             }
             .scrollIndicators(.hidden)
             BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
-            if model.newOpen {
-                // Tapping anywhere else puts the New note button back.
-                Ink.paper.opacity(0.55).ignoresSafeArea().contentShape(Rectangle())
-                    .onTapGesture { model.newOpen = false }
-                    .accessibilityLabel("Close").transition(.opacity)
-            }
             BottomBar(folders: folders)
         }
         .overlay(alignment: .top) {
@@ -424,7 +421,7 @@ struct ListScreen<Content: View, T: View>: View {
                 if folders && model.editing { SelectAllChip() } else { BackChip() }
             } trailing: { trailing }
         }
-        .animation(.easeOut(duration: 0.2), value: model.newOpen)
+        }
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear { model.editing = false; model.selected = []; model.selectedFolders = [] }
     }
@@ -703,60 +700,5 @@ struct NoteRowCard: View {
             .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(on ? Ink.ink : Ink.cardRule, lineWidth: 1))
             .shadow(color: Ink.ink.opacity(0.05), radius: 8, y: 6)
         }
-    }
-}
-
-
-/// Bottom right on every list page. It starts as New note. Tapped, it opens into two:
-/// the pen above (type the note) and the mic in its place (say the note). While listening it is the stop button.
-struct NewNoteControl: View {
-    @Environment(AppModel.self) private var model
-    @Namespace private var glass
-
-    var open: Bool { model.newOpen }
-    var listening: Bool { model.phase == .listening }
-    var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
-
-    var body: some View {
-        // The container's spacing decides when the two circles melt into one another on the way out.
-        GlassEffectContainer(spacing: 20) {
-            VStack(spacing: 12) {
-                if open && !listening {
-                    Button { model.newOpen = false; model.newNote(typing: true) } label: {
-                        Image(systemName: "pencil").font(.system(size: 20, weight: .medium)).foregroundStyle(Ink.ink)
-                            .frame(width: 56, height: 56)
-                            .contentShape(Circle())
-                            .glassEffect(.regular, in: .circle)
-                            .glassEffectID("pen", in: glass)
-                            .glassEffectTransition(.matchedGeometry)
-                    }
-                    .buttonStyle(Press(scale: 0.92))
-                    .accessibilityLabel("Type a new note")
-                }
-                Button {
-                    if listening { model.stopListening() }
-                    else if open { model.newOpen = false; model.newNote(typing: false) }
-                    else { model.newOpen = true }
-                } label: {
-                    Image(systemName: listening ? "stop.fill" : open ? "mic.fill" : "square.and.pencil")
-                        .font(.system(size: 21, weight: .medium))
-                        .foregroundStyle(Ink.paper)
-                        .contentTransition(.symbolEffect(.replace.downUp))
-                        .frame(width: 56, height: 56)
-                        .contentShape(Circle())
-                        .glassEffect(.regular.tint(listening ? Ink.live : Ink.ink), in: .circle)
-                        .glassEffectID("main", in: glass)
-                }
-                .buttonStyle(Press(scale: 0.92))
-                .disabled(busy)
-                .opacity(busy ? 0.55 : 1)
-                .accessibilityLabel(listening ? "Stop listening" : open ? "Say a new note" : "New note")
-            }
-        }
-        .frame(width: 56, height: 56, alignment: .bottom)
-        .animation(.spring(duration: 0.38, bounce: 0.26), value: open)
-        .animation(.spring(duration: 0.3), value: listening)
-        .sensoryFeedback(.impact(weight: .medium), trigger: open)
-        .onChange(of: model.path) { model.newOpen = false }
     }
 }
