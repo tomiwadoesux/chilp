@@ -50,7 +50,11 @@ def named(what):
         time.sleep(.6)
     say(f'NOTE {what} is called "{t}"'); check(t and t not in ('New list','New note') and len(t)<=40 and len(t.split())<=6,what+': a short title of its own'); return t or 'New list'
 def demo(s,secs=2.5): sh(f"am start -a android.intent.action.VIEW -d 'xchilp://demo/{s}' com.xchilp.app"); time.sleep(secs)
-def clip(n): adb('push',f'clip-{n}.wav' if n else 'clip.wav','/sdcard/Android/data/com.xchilp.app/files/clip.wav')
+def clip(n):
+    """Puts a recorded voice into the app's own files, as the app itself would have saved it."""
+    d='/data/data/com.xchilp.app/files'; adb('push',f'clip-{n}.wav' if n else 'clip.wav','/data/local/tmp/clip.wav')
+    sh(f'mkdir -p {d}; cp /data/local/tmp/clip.wav {d}/clip.wav; chown $(stat -c %u:%g /data/data/com.xchilp.app) {d}/clip.wav; restorecon {d}/clip.wav; chmod 600 {d}/clip.wav')
+    if not n: say('NOTE the voice:',sh(f'ls -laZ {d}/clip.wav').strip() or 'NOT THERE')
 rec=None
 def film(name):
     global rec
@@ -62,6 +66,7 @@ def cut():
 def play(): subprocess.Popen(['paplay','-d','voice','clip.wav'])
 
 time.sleep(20)
+print(adb('root')); time.sleep(6); subprocess.run(['adb','wait-for-device'],timeout=60)
 for _ in range(3):
     if not find('Wait',exact=True): break
     press(*at(find('Wait',exact=True)[2])); time.sleep(4)
@@ -142,7 +147,7 @@ cut()
 
 # 2. Talking.
 # The cloud phone has no sound card that works, so a recorded voice goes in where the microphone would, in this film-only build.
-KIND='clip'; sh('mkdir -p /sdcard/Android/data/com.xchilp.app/files'); clip('')
+KIND='clip'; clip('')
 sh("am start -a android.intent.action.VIEW -d 'xchilp://demo/home' com.xchilp.app"); time.sleep(3)
 say('NOTE speech source:',KIND,'; recogniser: the app\'s own cloud transcription')
 voice=play if KIND=='microphone' else (lambda:None)
@@ -163,7 +168,6 @@ say('MARK',round(time.time(),2),'Cancel'); press(W*2//5,H//4); check(wait('New n
 tap('Settings','Settings answers after cancelling',expect='Close settings'); sh('input keyevent 4'); time.sleep(1)
 cut()
 # 3. Every format, a table that goes on by voice, a note that is not on screen, and shelves. The words are really read by the cloud.
-sh('mkdir -p /sdcard/Android/data/com.xchilp.app/files')
 def talk(n,secs):
     clip(n); 
     if KIND=='microphone': subprocess.Popen(['paplay','-d','voice',f'clip-{n}.wav'])

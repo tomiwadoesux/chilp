@@ -131,7 +131,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
 
   /** Filming only: a recorded voice, handed over in tenth-of-a-second pieces at the speed it was spoken, as the mic would. */
   async function playClip(mine: number): Promise<boolean> {
-    const file = 'file:///sdcard/Android/data/com.xchilp.app/files/clip.wav';
+    const file = `${FS.documentDirectory}clip.wav`;
     if (!(await FS.getInfoAsync(file).catch(() => ({ exists: false }))).exists) return false;
     const raw = Buffer.from(await FS.readAsStringAsync(file, { encoding: 'base64' }), 'base64');
     const from = raw.indexOf('data') + 8;
