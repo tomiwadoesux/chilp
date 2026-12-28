@@ -1,0 +1,132 @@
+"""Walks through the Android app on the cloud phone with real taps, filmed. Every tap must do its job; a miss is written down and the walk goes on."""
+import re, subprocess, time, os, sys, html
+OUT='film'; os.makedirs(OUT,exist_ok=True)
+log=open(f'{OUT}/checks.txt','w')
+def say(*a): s=' '.join(map(str,a)); print(s,flush=True); log.write(s+'\n'); log.flush()
+def adb(*a,**k): return subprocess.run(['adb',*a],capture_output=True,text=True,timeout=k.get('t',60)).stdout
+def sh(c,**k): return adb('shell',c,**k)
+def nodes():
+    for _ in range(3):
+        sh('uiautomator dump /sdcard/ui.xml'); x=sh('cat /sdcard/ui.xml')
+        if '<hierarchy' in x: break
+        time.sleep(.5)
+    r=[]
+    for m in re.finditer(r'<node [^>]*>',x):
+        g=lambda k:html.unescape((re.search(k+r'="([^"]*)"',m[0]) or [0,''])[1])
+        b=list(map(int,re.findall(r'\d+',g('bounds'))))
+        if len(b)==4 and b[2]>b[0] and b[3]>b[1]: r.append((g('text'),g('content-desc'),b,g('class')))
+    return r
+def find(t,ns=None,exact=False):
+    hit=None
+    for n in (ns or nodes()):
+        for s in n[:2]:
+            if (s==t) if exact else (t.lower() in s.lower()) and s: hit=n   # the last one is the one on top
+    return hit
+def wait(t,secs=8,exact=False,gone=False):
+    end=time.time()+secs
+    while True:
+        h=find(t,exact=exact)
+        if bool(h)!=gone: return h or True
+        if time.time()>end: return None
+fails=[]
+def check(ok,what): say('CHECK','ok' if ok else 'FAIL',what); (ok or fails.append(what)); return ok
+def at(b): return (b[0]+b[2])//2,(b[1]+b[3])//2
+def press(x,y,ms=90): sh(f'input swipe {x} {y} {x} {y} {ms}',t=60)
+def tap(t,what,expect=None,gone=None,exact=True,expect_exact=True,pause=.9,ms=90):
+    say('MARK',round(time.time(),2),what)
+    h=wait(t,8,exact)
+    if not h: return check(False,what+': not on screen')
+    press(*at(h[2]),ms); ok=True
+    if expect: ok=bool(wait(expect,7,expect_exact))
+    if gone: ok=ok and bool(wait(gone,7,True,gone=True))
+    check(ok,what); time.sleep(pause); return ok
+rec=None
+def film(name):
+    global rec
+    sh('rm -f /sdcard/f.mp4'); rec=(subprocess.Popen(['adb','shell','screenrecord --bit-rate 10000000 --time-limit 178 /sdcard/f.mp4']),name); time.sleep(1.2); say('FILM',name,round(time.time(),2))
+def cut():
+    global rec
+    sh('pkill -INT screenrecord'); rec[0].wait(timeout=20); time.sleep(1.5); adb('pull','/sdcard/f.mp4',f'{OUT}/{rec[1]}.mp4',t=120); rec=None
+def play(): subprocess.Popen(['paplay','-d','voice','clip.wav'])
+
+time.sleep(20)
+for _ in range(3):
+    if not find('Wait',exact=True): break
+    press(*at(find('Wait',exact=True)[2])); time.sleep(4)
+for k in ('window_animation_scale','transition_animation_scale','animator_duration_scale'): sh(f'settings put global {k} 1')
+sh('settings put secure show_ime_with_hard_keyboard 1')
+sh('settings put global sysui_demo_allowed 1')
+for c in ('enter','clock -e hhmm 0941','battery -e level 100 -e plugged false','network -e wifi show -e level 4','notifications -e visible false'): sh('am broadcast -a com.android.systemui.demo -e command '+c)
+print(adb('install','-r','app.apk',t=300)); sh('pm grant com.xchilp.app android.permission.RECORD_AUDIO')
+sh('logcat -c'); sh("am start -a android.intent.action.VIEW -d 'xchilp://demo/home' com.xchilp.app"); time.sleep(22)
+check(wait('Settings',40,True),'Home is up')
+W,H=map(int,re.findall(r'\d+',sh('wm size'))[-2:])
+
+# 1. The walk
+film('walk1'); time.sleep(1)
+tap('New note','New note turns into the mic, with the pen above',expect='Type a new note',pause=1.2)
+check(find('Say a new note',exact=True),'The blue button became the mic')
+say('MARK',round(time.time(),2),'Tap outside'); press(W*2//5,H*3//10); check(wait('New note',5,True),'A tap outside puts it back'); time.sleep(.6)
+tap('Edit','A top button answers straight after closing',expect='Done'); tap('Done','Done on Home',expect='Edit')
+tap('New note','New note again',expect='Type a new note')
+tap('Type a new note','Pen opens a new note with a field',expect='Type an item')
+check('mInputShown=true' in sh('dumpsys input_method | grep mInputShown') or wait('Hide the keyboard',2,True),'The keyboard is up')
+for w in ('Bread','Oranges'):
+    say('MARK',round(time.time(),2),'Type '+w)
+    for ch in w: sh(f"input text '{ch}'")
+    time.sleep(.3); sh('input keyevent 66'); check(wait(w,6,True),w+' landed in the list'); time.sleep(.4)
+tap('Hide the keyboard','Hide the keyboard',expect='Type instead')
+tap('Bread','Tick Bread',expect='1 done',expect_exact=False)
+tap('Back','Back from the note',expect='Settings'); check(find('Bread, Oranges'),'The new note is in Recent'); time.sleep(1)
+cut()
+film('walk2')
+sh(f'input swipe {W//2} {H*7//10} {W//2} {H*3//10} 600'); time.sleep(1)
+ns=[n for n in nodes() if n[1]=='See all']; say('MARK',round(time.time(),2),'See all folders'); press(*at(ns[-1][2])); check(wait('8 folders',7) or wait('New folder',3,True),'See all folders'); time.sleep(1)
+tap('Lists,','Open the Lists folder',exact=False,expect='last changed',expect_exact=False,pause=1.4)
+tap('List view','Switch to list'); tap('Box view','Switch to boxes')
+tap('Back','Back from the folder',gone='List view')
+tap('New folder','New folder sheet',expect='Create',pause=3)
+for ch in 'Garden': sh(f"input text '{ch}'")
+time.sleep(.8); tap('Create','Create the folder',gone='Create',pause=1.4); check(find('Garden, 0'),'The Garden folder is there')
+tap('Back','Back from All folders',expect='Settings')
+sh(f'input swipe {W//2} {H*3//10} {W//2} {H*7//10} 500'); time.sleep(.8)
+tap('Settings','Settings opens',expect='Xchilp',expect_exact=False,pause=1.2); sh('input keyevent 4'); check(wait('Search anything',5),'Settings closes with the system back'); time.sleep(.8)
+tap('Search anything','Search opens',expect='Back',exact=False); sh('input keyevent 4'); time.sleep(.8); tap('Back','Back from Search',expect='Settings')
+cut()
+
+# 2. Talking. First see whether the cloud phone's own microphone hears the clip.
+def heard(secs): 
+    end=time.time()+secs
+    while time.time()<end:
+        if find('milk',[n for n in nodes() if 'milk' in (n[0]+n[1]).lower()] or [('','',[0,0,1,1],'')]): return True
+    return False
+KIND='microphone'
+tap('New note','Mic test: open',expect='Say a new note'); tap('Say a new note','Mic test: listen',expect='Stop',pause=0); play()
+if not heard(18):
+    KIND='clip'; say('NOTE the cloud phone microphone heard nothing; the clip goes in where the mic would, in a film-only build')
+    sh('mkdir -p /sdcard/Android/data/com.xchilp.app/files'); print(adb('push','clip.wav','/sdcard/Android/data/com.xchilp.app/files/clip.wav')); print(sh('ls -la /sdcard/Android/data/com.xchilp.app/files'))
+h=find('Close New note',exact=True)
+if h: press(W*2//5,H//4)
+wait('New note',6,True)
+sh("am start -a android.intent.action.VIEW -d 'xchilp://demo/home' com.xchilp.app"); time.sleep(3)
+say('NOTE speech source:',KIND,'; recogniser: the app\'s own cloud transcription')
+voice=play if KIND=='microphone' else (lambda:None)
+film('speech'); time.sleep(1)
+tap('New note','New note turns into the mic',expect='Say a new note',pause=.6)
+tap('Say a new note','The mic listens',expect='Stop',pause=0); voice()
+for w in ('milk','eggs','beans'): check(wait(w,20),w+' shows on the white while talking')
+time.sleep(1); tap('Stop','Tap to stop settles into a note',expect='Back')
+check(wait('Oat milk',6,True),'Oat milk is a line in the new note'); check(find('Eggs',exact=True),'Eggs is a line in the new note')
+say('NOTE on screen:',' | '.join(n[0] for n in nodes() if n[0]))
+time.sleep(1); tap('Back','Back from the spoken note',expect='Settings'); check(find('Oat milk'),'The spoken note is in Recent'); time.sleep(1)
+say('MARK',round(time.time(),2),'Hold to talk'); h=find('New note',exact=True); voice(); press(*at(h[2]),7500)
+check(wait('Back',12,True),'Letting go settles into a note'); check(wait('Oat milk',6,True),'The held words are in the note'); time.sleep(1.2)
+tap('Back','Back again',expect='Settings')
+tap('New note','New note, third time',expect='Say a new note'); tap('Say a new note','Listening again',expect='Stop')
+say('MARK',round(time.time(),2),'Cancel'); press(W*2//5,H//4); check(wait('New note',5,True),'A tap outside cancels listening'); check(not find('Back',exact=True),'Cancelling makes no note')
+tap('Settings','Settings answers after cancelling',expect='Xchilp',expect_exact=False); sh('input keyevent 4'); time.sleep(1)
+cut()
+c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]
+open(f'{OUT}/crashes.txt','w').write('\n'.join(c[-60:])); say('NOTE crash lines',len(c)); print('\n'.join(c[:30]))
+check(sh('pidof com.xchilp.app').strip(),'The app is still running')
+say('FAILED:',fails)

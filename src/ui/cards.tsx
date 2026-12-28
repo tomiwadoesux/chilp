@@ -4,7 +4,7 @@ import Svg, { Circle } from 'react-native-svg';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, shortWhen, isWritten, paragraphs, poemLines, preview, type Note, type View2 } from '../store';
-import { BOTTOM, frost, Icon, Press, TalkButton, TranscriptStrip } from './parts';
+import { BOTTOM, frost, Icon, Press, TranscriptStrip } from './parts';
 
 /** The small dithered square that stands for a note's folder. */
 export function Cover({ on }: { on?: boolean }) {
@@ -126,7 +126,7 @@ export function ViewSwitch({ view, onChange }: { view: View2; onChange: (v: View
   return (
     <View accessibilityLabel="View" style={[frost, { width: 38, borderRadius: 19, paddingVertical: 4, alignItems: 'center', gap: 2 }]}>
       {(['list', 'grid'] as const).map((v) => (
-        <Pressable key={v} onPress={() => { void Haptics.selectionAsync(); onChange(v); }} accessibilityRole="button" accessibilityLabel={v === 'list' ? 'List view' : 'Box view'} accessibilityState={{ selected: view === v }} hitSlop={4} style={{ width: 28, height: 28, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: view === v ? colors.ink : 'transparent' }}>
+        <Pressable key={v} onPress={() => { void Haptics.selectionAsync(); onChange(v); }} accessibilityRole="button" accessibilityLabel={v === 'list' ? 'List view' : 'Box view'} accessibilityState={{ selected: view === v }} hitSlop={{ left: 10, right: 10, top: 3, bottom: 3 }} style={{ width: 28, height: 30, borderRadius: 14, alignItems: 'center', justifyContent: 'center', backgroundColor: view === v ? colors.ink : 'transparent' }}>
           <Icon name={v} size={15} width={2.2} color={view === v ? colors.paper : colors.ink} />
         </Pressable>
       ))}
@@ -140,7 +140,7 @@ const named = (names: string[]) => {
   return q.length <= 2 ? q.join(' and ') : `${q.slice(0, 2).join(', ')} and ${q.length - 2} more`;
 };
 
-/** Search field and talk button, the same on every list screen. In edit mode it becomes the bar for what is selected:
+/** Search field and room for the New note button, the same on every list screen. In edit mode it becomes the bar for what is selected:
  *  Delete for notes, Rename and Delete for folders. Deleting asks once, with the phone's own alert. */
 export function BottomBar({ folders, onRename }: { folders?: boolean; onRename?: (name: string) => void }) {
   const editing = useStore((s) => s.editing);
@@ -186,7 +186,8 @@ export function BottomBar({ folders, onRename }: { folders?: boolean; onRename?:
           <Icon name="search" size={18} color={colors.inkSoft} />
           <Text style={{ fontFamily: fonts.sans, fontSize: 16, color: colors.inkSoft }}>Search anything</Text>
         </Press>
-        <TalkButton />
+        {/* The New note button sits here; ComposeHost draws it above everything else. */}
+        <View style={{ width: 56, height: 56 }} />
       </View>
     </View>
   );

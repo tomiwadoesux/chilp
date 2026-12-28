@@ -18,7 +18,7 @@ export function Onboarding() {
   const st = useStore.getState();
 
   if (page === 0) return (
-    <Page key="1" art={require('../../brand/swallows.png')} headline={'A notebook\nyou talk to.'} text="Hold one button and speak. Xchilp writes it down." dot={0} foot="Works straight away. A download is optional.">
+    <Page key="1" art={require('../../brand/swallows.png')} headline={'A notebook\nyou talk to.'} text="Tap one button and speak. Xchilp writes it down." dot={0} foot="Works straight away. A download is optional.">
       <Primary label="Continue" onPress={() => go(1)} />
     </Page>
   );
@@ -48,7 +48,7 @@ export function Onboarding() {
     );
   }
   return (
-    <Page key="4" art={require('../../brand/temple.png')} headline={'It listens only\nwhile you hold.'} text="Let go and it stops. What you say while holding the button becomes your notes." foot="Your phone will ask you to confirm.">
+    <Page key="4" art={require('../../brand/temple.png')} headline={'It listens only\nwhen you ask.'} text="Tap to talk and tap to stop, or hold and let go. What you say in between becomes your notes." foot="Your phone will ask you to confirm.">
       <Primary label="Allow microphone" icon="mic" onPress={async () => { await ask(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); st.set({ onboarded: true }); }} />
     </Page>
   );

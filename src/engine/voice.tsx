@@ -1,34 +1,77 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
+import { AppState } from 'react-native';
+import { Buffer } from 'buffer';
+import * as FS from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
 import { useAudioStream, requestRecordingPermissionsAsync, getRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
 import { useStore } from '../store';
-import { joinPcm, transcribe } from './stt';
+import { transcribe } from './stt';
 import { cloudTranscribe } from './cloud';
 import { handleUtterance } from './pipeline';
 import { parseAppCommand } from '../core/appcmd';
+import { Phrases } from '../core/phrases';
+import { thud } from '../ui/bloom';
 import { logTurn } from '../log';
 
 const RATE = 16000;
+/** Set only while the film build is made (film-android.yml). In every other build this is false and the clip code is dead. */
+const FILM = process.env.EXPO_PUBLIC_FILM === '1';
+/** How often the phrase still being said is read back, so words show before the pause. */
+const PEEK_MS = 2500;
 
-type Voice = { permitted: boolean; ask: () => Promise<boolean>; pressIn: () => void; pressOut: () => void };
-const Ctx = createContext<Voice>({ permitted: false, ask: async () => false, pressIn: () => {}, pressOut: () => {} });
+type Voice = {
+  permitted: boolean;
+  ask: () => Promise<boolean>;
+  /** The mic inside a note: start, or stop. */
+  toggle: () => void;
+  /** The mic inside a note, let go after a hold. */
+  release: () => void;
+  /** The New note button: listen, finger lifted after a hold, done, never mind. */
+  listen: () => void;
+  letGo: () => void;
+  finish: () => void;
+  cancel: () => void;
+};
+const none = () => {};
+const Ctx = createContext<Voice>({ permitted: false, ask: async () => false, toggle: none, release: none, listen: none, letGo: none, finish: none, cancel: none });
 export const useVoice = () => useContext(Ctx);
 
-/** One microphone for the whole app. Hold to talk from Home or from a note. */
+/**
+ * One microphone for the whole app. While it is on, every phrase is written at the pause after it, and the
+ * phrase in progress is read back every few seconds, so words land while the person is still talking.
+ */
 export function VoiceProvider({ children }: { children: React.ReactNode }) {
-  const chunks = useRef<ArrayBuffer[]>([]);
+  const phrases = useRef(new Phrases(RATE));
+  const rate = useRef(RATE);
+  const queue = useRef<ArrayBuffer[]>([]);
+  const draining = useRef<Promise<void> | null>(null);
+  /** Each time the mic is turned on is one take. Anything that comes back from an older take is ignored. */
+  const take = useRef(0);
+  const starting = useRef<Promise<void> | null>(null);
+  const askedNow = useRef(false);
+  const peeking = useRef(false);
   const [permitted, setPermitted] = useState(false);
 
   const { stream } = useAudioStream({
     sampleRate: RATE,
     channels: 1,
     encoding: 'int16',
-    onBuffer: (b) => { chunks.current.push(b.data); },
+    onBuffer: (b) => {
+      if (useStore.getState().phase !== 'listening') return;
+      for (const p of phrases.current.push(new Int16Array(b.data))) hear(p);
+    },
   });
 
   useEffect(() => {
     getRecordingPermissionsAsync().then((p) => setPermitted(p.granted)).catch(() => {});
     setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true }).catch(() => {});
+    // Never keep listening from the background; what was said is kept.
+    const sub = AppState.addEventListener('change', (a) => {
+      if (a !== 'background') return;
+      if (useStore.getState().compose === 'hear') void finish(); else void stop();
+    });
+    const timer = setInterval(() => void peek(), PEEK_MS);
+    return () => { sub.remove(); clearInterval(timer); };
   }, []);
 
   async function ask() {
@@ -37,38 +80,159 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     return p.granted;
   }
 
-  async function pressIn() {
+  function start() {
+    if (starting.current) return starting.current;
+    starting.current = begin().finally(() => { starting.current = null; });
+    return starting.current;
+  }
+
+  async function begin() {
     const st = useStore.getState();
-    if (st.phase !== 'idle') return;
-    if (!permitted && !(await ask())) { st.set({ error: 'Microphone access is off' }); return; }
-    chunks.current = [];
-    st.set({ error: '', transcript: '', lastNote: '' });
+    const mine = ++take.current;
+    askedNow.current = false;
+    st.set({ error: '', transcript: '', lastNote: '', live: '' });
     try {
-      await stream.start();
+      if (!permitted) {
+        askedNow.current = true;
+        if (!(await ask())) throw new Error('Xchilp cannot hear you. Allow the microphone in the phone’s settings.');
+        if (take.current !== mine) return;
+      }
+      queue.current = [];
+      phrases.current = new Phrases(RATE);
+      rate.current = RATE;
       st.set({ phase: 'listening' });
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      if (FILM && (await playClip(mine))) { thud(); return; }
+      await stream.start();
+      if (take.current !== mine) { try { stream.stop(); } catch { /* already stopped */ } return; }
+      rate.current = stream.sampleRate || RATE;
+      if (rate.current !== RATE) phrases.current = new Phrases(rate.current);
+      // The microphone is running: this is the moment to feel it.
+      thud();
     } catch (e: any) {
-      st.set({ error: `Microphone: ${e?.message ?? e}` });
+      if (take.current !== mine) return;
+      st.set({ phase: 'idle', error: String(e?.message ?? e) });
+      if (useStore.getState().compose === 'hear') useStore.getState().settle();
     }
   }
 
-  async function pressOut() {
+  /** Filming only: a recorded voice, handed over in tenth-of-a-second pieces at the speed it was spoken, as the mic would. */
+  async function playClip(mine: number): Promise<boolean> {
+    const file = 'file:///sdcard/Android/data/com.xchilp.app/files/clip.wav';
+    if (!(await FS.getInfoAsync(file).catch(() => ({ exists: false }))).exists) return false;
+    const raw = Buffer.from(await FS.readAsStringAsync(file, { encoding: 'base64' }), 'base64');
+    const from = raw.indexOf('data') + 8;
+    const pcm = new Int16Array(raw.buffer.slice(raw.byteOffset + from, raw.byteOffset + from + ((raw.length - from) & ~1)));
+    let at = 0;
+    const timer = setInterval(() => {
+      if (take.current !== mine || useStore.getState().phase !== 'listening') { clearInterval(timer); return; }
+      const piece = new Int16Array(1600);
+      piece.set(pcm.subarray(at, at + 1600)); at += 1600;
+      for (const p of phrases.current.push(piece)) hear(p);
+    }, 100);
+    return true;
+  }
+
+  /** Turn the mic off and wait for the last words. */
+  async function stop() {
     const st = useStore.getState();
     if (st.phase !== 'listening') return;
-    stream.stop();
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    const actualRate = stream.sampleRate || RATE;
     st.set({ phase: 'transcribing' });
-    try {
-      let pcm = joinPcm(chunks.current);
-      if (actualRate !== RATE) pcm = resample(pcm, actualRate, RATE);
-      if (pcm.byteLength < RATE * 2 * 0.3) return; // under 300 ms of audio
+    const mine = take.current;
+    await starting.current;
+    try { stream.stop(); } catch { /* already stopped */ }
+    const last = phrases.current.flush();
+    if (last) hear(last);
+    await draining.current;
+    if (take.current === mine) useStore.getState().set({ phase: 'idle', live: '' });
+  }
 
-      // Speech: on the phone once its model is loaded, otherwise through the cloud.
-      const onDevice = st.mode === 'device' && st.sttLoaded;
-      const stt = onDevice ? await transcribe(pcm) : await cloudTranscribe(pcm);
-      st.set({ transcript: stt.text });
+  async function finish() {
+    const st = useStore.getState();
+    if (st.compose !== 'hear') return;
+    if (st.phase === 'transcribing') return;
+    if (st.phase === 'listening') await stop();
+    else take.current++;   // let go before the mic was even on
+    if (useStore.getState().compose === 'hear') useStore.getState().settle();
+  }
+
+  function listen() {
+    const st = useStore.getState();
+    if (st.compose !== 'idle' && st.compose !== 'open') return;
+    if (st.phase !== 'idle') return;
+    st.set({ compose: 'hear', spoken: [], live: '' });
+    void start();
+  }
+
+  function letGo() {
+    // The phone was asking for permission, which takes the finger away: carry on hands-free.
+    if (askedNow.current && useStore.getState().phase !== 'listening') return;
+    void finish();
+  }
+
+  /** A tap outside: nothing is kept. */
+  function cancel() {
+    const st = useStore.getState();
+    if (st.compose !== 'open' && st.compose !== 'hear') return;
+    take.current++;
+    queue.current = [];
+    try { stream.stop(); } catch { /* not running */ }
+    st.set({ compose: 'idle', spoken: [], live: '', phase: 'idle' });
+  }
+
+  function toggle() {
+    const { phase } = useStore.getState();
+    if (phase === 'listening') { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); void stop(); }
+    else if (phase === 'idle') void start();
+  }
+
+  function samples(p: Int16Array): ArrayBuffer {
+    const pcm = p.buffer as ArrayBuffer;
+    return rate.current === RATE ? pcm : resample(pcm, rate.current, RATE);
+  }
+
+  /** Speech: on the phone once its model is loaded, otherwise through the cloud. */
+  function read(pcm: ArrayBuffer) {
+    const st = useStore.getState();
+    return st.mode === 'device' && st.sttLoaded ? transcribe(pcm) : cloudTranscribe(pcm);
+  }
+
+  /** Read back the phrase in progress. Only a glimpse: the finished phrase replaces it. */
+  async function peek() {
+    if (peeking.current || draining.current || useStore.getState().phase !== 'listening') return;
+    const so = phrases.current.peek();
+    if (!so) return;
+    const mine = take.current, which = phrases.current.count;
+    peeking.current = true;
+    try {
+      const r = await read(samples(so));
+      if (take.current === mine && phrases.current.count === which && useStore.getState().phase === 'listening') useStore.getState().set({ live: r.text });
+    } catch { /* the finished phrase will say what is wrong */ } finally { peeking.current = false; }
+  }
+
+  /** Phrases are written in the order they were said, one after another. */
+  function hear(p: Int16Array) {
+    queue.current.push(samples(p));
+    if (draining.current) return;
+    const mine = take.current;
+    draining.current = (async () => {
+      while (queue.current.length) {
+        const next = queue.current.shift()!;
+        await write(next, mine);
+      }
+      draining.current = null;
+    })();
+  }
+
+  async function write(pcm: ArrayBuffer, mine: number) {
+    const st = useStore.getState();
+    try {
+      const stt = await read(pcm);
+      if (take.current !== mine) return;
+      st.set({ live: '' });
       if (!stt.text) return;
+      // Said into the New note button: keep the words on the white until the talking is done.
+      if (useStore.getState().compose === 'hear') { st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return; }
+      st.set({ transcript: stt.text, error: '' });
 
       // App commands first: "open lists", "pin this", "move this to work".
       const cmd = parseAppCommand(stt.text);
@@ -80,7 +244,6 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Anything else is written into a note: the one on screen, or a fresh one.
-      st.set({ phase: 'thinking' });
       let now = useStore.getState();
       let noteId = now.currentNoteId();
       if (!noteId) {
@@ -108,14 +271,19 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
           : Haptics.NotificationFeedbackType.Success,
       );
     } catch (e: any) {
-      st.set({ error: String(e?.message ?? e) });
+      if (take.current !== mine) return;
+      st.set({ error: String(e?.message ?? e), live: '' });
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-    } finally {
-      useStore.getState().set({ phase: 'idle' });
+      // No connection while talking into the New note button: stop, and say so on Home.
+      if (useStore.getState().compose === 'hear' && useStore.getState().phase === 'listening') setTimeout(() => void finish(), 0);
     }
   }
 
-  return <Ctx.Provider value={{ permitted, ask, pressIn, pressOut }}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={{ permitted, ask, toggle, release: () => void stop(), listen, letGo, finish: () => void finish(), cancel }}>
+      {children}
+    </Ctx.Provider>
+  );
 }
 
 /** Linear resample int16 PCM if the mic refused 16 kHz. */

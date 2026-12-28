@@ -1,18 +1,45 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { BackHandler, Linking, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
-import { useStore } from './src/store';
+import { useStore, type Route } from './src/store';
 import { colors, fontFiles } from './src/ui/theme';
 import { VoiceProvider } from './src/engine/voice';
 import { Onboarding } from './src/ui/Onboarding';
 import { Home, NoteScreen, FolderScreen, FoldersScreen, RecentScreen, SearchScreen } from './src/ui/screens';
-import { Screen, setInsets } from './src/ui/parts';
+import { OnTop } from './src/ui/compose';
+import { Page, setInsets } from './src/ui/parts';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { modelsOnPhone, startDeviceSetup } from './src/engine/setup';
 
 export default function App() {
   return <SafeAreaProvider><Root /></SafeAreaProvider>;
+}
+
+/** The pages on top of Home. The one just left stays a moment to slide away. */
+function Pages({ path }: { path: Route[] }) {
+  const [st, setSt] = useState<{ path: Route[]; leaving: Route | null; settled: number }>({ path, leaving: null, settled: -1 });
+  if (st.path !== path) {
+    const back = path.length < st.path.length;
+    setSt({ path, leaving: back ? st.path[st.path.length - 1] : null, settled: Math.min(st.settled, path.length - 1) });
+  }
+  const fresh = useStore((s) => s.freshId);
+  const all = st.leaving ? [...path, st.leaving] : path;
+  return (
+    <>
+      {all.map((r, i) => (
+        <Page key={i + ':' + JSON.stringify(r)} leaving={i >= path.length} covered={i < st.settled} still={r.name === 'note' && r.id === fresh} onIn={() => setSt((s) => ({ ...s, settled: Math.min(i, s.path.length - 1) }))} onGone={() => setSt((s) => ({ ...s, leaving: null }))}>
+          <OnTop.Provider value={i === path.length - 1}>
+            {r.name === 'note' && <NoteScreen id={r.id} />}
+            {r.name === 'folder' && <FolderScreen name={r.folder} />}
+            {r.name === 'folders' && <FoldersScreen />}
+            {r.name === 'recent' && <RecentScreen />}
+            {r.name === 'search' && <SearchScreen />}
+          </OnTop.Provider>
+        </Page>
+      ))}
+    </>
+  );
 }
 
 function Root() {
@@ -77,22 +104,13 @@ function Root() {
 
   if (!hydrated || (!fontsReady && !fontError)) return <View style={{ flex: 1, backgroundColor: colors.paper }} />;
 
-  const top = path[path.length - 1];
   return (
     <VoiceProvider>
       <StatusBar style="dark" />
       {!onboarded ? <Onboarding key={`i${insets.top}:${insets.bottom}`} /> : (
         <View key={`i${insets.top}:${insets.bottom}`} style={{ flex: 1, backgroundColor: colors.paper }}>
-          <Home />
-          {top && (
-            <Screen key={path.length + ':' + JSON.stringify(top)}>
-              {top.name === 'note' && <NoteScreen id={top.id} />}
-              {top.name === 'folder' && <FolderScreen name={top.folder} />}
-              {top.name === 'folders' && <FoldersScreen />}
-              {top.name === 'recent' && <RecentScreen />}
-              {top.name === 'search' && <SearchScreen />}
-            </Screen>
-          )}
+          <OnTop.Provider value={path.length === 0}><Home /></OnTop.Provider>
+          <Pages path={path} />
         </View>
       )}
     </VoiceProvider>

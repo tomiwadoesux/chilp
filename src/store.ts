@@ -1,7 +1,8 @@
 import { create } from 'zustand';
 import * as FS from 'expo-file-system/legacy';
-import { emptyList, newId } from './core/ops';
-import { resolveName, type AppCommand } from './core/appcmd';
+import { applyOps, emptyList, newId } from './core/ops';
+import { pointersFor, route } from './core/router';
+import { parseAppCommand, resolveName, type AppCommand } from './core/appcmd';
 import type { ListState, Timing } from './core/types';
 import type { Turn } from './engine/pipeline';
 import { DEMO_FOLDERS, DEMO_NOTES } from './demo';
@@ -41,6 +42,16 @@ type Store = Saved & {
   folderView: View2;
   recentView: View2;
   newFolderOpen: boolean;
+  /** The New note button: at rest, open into mic and pen, listening, or handing over to the new note. */
+  compose: 'idle' | 'open' | 'hear' | 'solid';
+  /** Finished phrases said into a new note, before it is written. */
+  spoken: string[];
+  /** The phrase still being said, as far as it has been read back. */
+  live: string;
+  /** The next note to open should come up with the keyboard. */
+  wantsKeyboard: boolean;
+  /** The note just made by the New note button. Its lines rise into place once, and it is dropped if left empty. */
+  freshId: string;
   /** A name to start the New folder sheet with. Only the screenshot launches set it. */
   newFolderName: string;
   editing: boolean;
@@ -60,8 +71,11 @@ type Store = Saved & {
   deleteFolders: (names: string[]) => void;
   renameFolder: (from: string, to: string) => boolean;
   say: (noteId: string, said: string) => string;
+  typed: (noteId: string, line: string) => void;
+  settle: () => void;
+  pen: () => void;
   seedDemo: () => void;
-  addFolder: (name: string) => void;
+  addFolder: (name: string, band?: number) => void;
   addNote: (folder: string, title?: string, kind?: Kind) => Note;
   togglePin: (id: string) => boolean;
   deleteNote: (id: string) => void;
@@ -90,6 +104,15 @@ export const useStore = create<Store>((set, get) => {
     set({ histories: { ...get().histories, [id]: h } });
   };
 
+  /** The white turns to paper, then the note is simply there on it, so nothing slides or flashes. */
+  const handOver = (id: string) => {
+    set({ compose: 'solid', freshId: id });
+    setTimeout(() => {
+      set({ path: [...get().path, { name: 'note', id }], editing: false, selected: [] });
+      setTimeout(() => set({ compose: 'idle' }), 400);
+    }, 300);
+  };
+
   return {
     notes: [],
     folders: ['Inbox'],
@@ -114,6 +137,11 @@ export const useStore = create<Store>((set, get) => {
     folderView: 'grid',
     recentView: 'grid',
     newFolderOpen: false,
+    compose: 'idle',
+    spoken: [],
+    live: '',
+    wantsKeyboard: false,
+    freshId: '',
     newFolderName: '',
     editing: false,
     selected: [],
@@ -141,7 +169,18 @@ export const useStore = create<Store>((set, get) => {
       if ('mode' in p || 'onboarded' in p || 'folderView' in p || 'recentView' in p) persist();
     },
     push: (r) => set({ path: [...get().path, r], editing: false, selected: [] }),
-    pop: () => set({ path: get().path.slice(0, -1), editing: false, selected: [] }),
+    pop: () => {
+      const top = get().path[get().path.length - 1];
+      set({ path: get().path.slice(0, -1), editing: false, selected: [] });
+      // Leaving a note that was just made and never written in leaves nothing behind.
+      if (top?.name === 'note' && top.id === get().freshId) {
+        set({ freshId: '' });
+        if (get().phase !== 'idle') return;
+        const n = get().notes.find((x) => x.id === top.id);
+        // The page is still sliding away, so the note goes a moment later.
+        if (n && !n.list.items.length && !n.body) setTimeout(() => { set({ notes: get().notes.filter((x) => x.id !== n.id) }); persist(); }, 400);
+      }
+    },
     home: () => set({ path: [], editing: false, selected: [] }),
 
     currentNoteId: () => {
@@ -224,6 +263,59 @@ export const useStore = create<Store>((set, get) => {
       return note;
     },
 
+    /** A typed line goes into the note as it is. Only clear list commands ("tick milk") are carried out. */
+    typed: (noteId, line) => {
+      const t = line.trim();
+      const n = get().notes.find((x) => x.id === noteId);
+      if (!t || !n) return;
+      if (isWritten(n)) { get().say(noteId, t); set({ tick: get().tick + 1 }); return; }
+      const ops = route(t, pointersFor(n.list.items)) ?? route('add ' + t) ?? [{ op: 'add' as const, items: [{ name: t }] }];
+      const r = applyOps(n.list, ops, get().histories[noteId] ?? []);
+      set({ histories: { ...get().histories, [noteId]: r.history.slice(-50) }, tick: get().tick + 1 });
+      patchNote(noteId, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
+    },
+
+    /** Done talking into the New note button: the words become a note, or Home comes back when there were none. */
+    settle: () => {
+      const said = get().spoken.map((x) => x.trim()).filter(Boolean);
+      set({ spoken: [], live: '' });
+      if (!said.length) { set({ compose: 'idle' }); return; }
+      set({ transcript: '' });
+      const whole = said.join(' ');
+      // "Open lists", "new poem": the button also takes orders.
+      const cmd = parseAppCommand(whole);
+      if (cmd) {
+        const out = get().perform(cmd);
+        set({ transcript: whole, lastNote: out.note, lastTiming: null, tick: get().tick + 1, compose: 'idle' });
+        return;
+      }
+      // Things to get or do become a list. Anything else is kept word for word as a text note.
+      let list = emptyList('New list');
+      let hist: ListState[] = [];
+      let isList = true;
+      for (const p of said) {
+        const ops = route(p, pointersFor(list.items));
+        if (!ops) { isList = false; break; }
+        const r = applyOps(list, ops, hist);
+        list = r.state; hist = r.history;
+      }
+      isList = isList && list.items.length > 0;
+      const n = get().addNote(get().currentFolder() ?? 'Inbox', undefined, isList ? 'list' : 'text');
+      if (isList) {
+        set({ histories: { ...get().histories, [n.id]: hist } });
+        patchNote(n.id, (x) => ({ ...x, list }));
+      } else for (const p of said) get().say(n.id, p);
+      handOver(n.id);
+    },
+
+    /** The pen: the same new note, with the keyboard up. */
+    pen: () => {
+      if (get().compose !== 'open') return;
+      const n = get().addNote(get().currentFolder() ?? 'Inbox');
+      set({ wantsKeyboard: true });
+      handOver(n.id);
+    },
+
     /** Sample notes that match the design boards, for screenshots and first looks. */
     seedDemo: () => {
       const now = Date.now();
@@ -237,10 +329,10 @@ export const useStore = create<Store>((set, get) => {
       persist();
     },
 
-    addFolder: (name) => {
+    addFolder: (name, band) => {
       const n = name.trim();
       if (!n || get().folderList().some((f) => f.name.toLowerCase() === n.toLowerCase())) return;
-      set({ folders: [...get().folders, n], bands: { ...get().bands, [n]: Math.floor(Math.random() * BAND_POS.length) }, made: { ...get().made, [n]: Date.now() } });
+      set({ folders: [...get().folders, n], bands: { ...get().bands, [n]: band ?? Math.floor(Math.random() * BAND_POS.length) }, made: { ...get().made, [n]: Date.now() } });
       persist();
     },
 

@@ -1,11 +1,14 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
-import { Alert, Animated, Dimensions, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, UIManager, View } from 'react-native';
+import { Alert, Animated, Dimensions, Keyboard, LayoutAnimation, Modal, Platform, Pressable, ScrollView, Share, Text, TextInput, UIManager, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, preview, shortWhen, isWritten, linesOf, paragraphs, poemLines, wordCount, plainText, type Mode, type Note } from '../store';
 import { Stack, StackSprite } from './stack';
 import { BottomBar, EditChip, NoteGrid, SelectAllChip, ViewSwitch } from './cards';
-import { BackChip, BottomFade, ChipIcon, ChipText, FolderGlyph, FolderTile, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TalkButton, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
+import { ComposeHost, MicKey } from './compose';
+import { Slide } from './bloom';
+import { useVoice } from '../engine/voice';
+import { BackChip, BottomFade, calm, ChipIcon, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
 import { SECTION_ORDER, sectionFor } from '../core/sections';
 import { tokens } from '../core/fuzzy';
 import { startDeviceSetup, totalMb } from '../engine/setup';
@@ -37,11 +40,9 @@ export function Home() {
   const pinned = newest.filter((n) => n.pinned).slice(0, 3);
   const recent = newest.filter((n) => !n.pinned).slice(0, 6);
   const allFolders = useMemo(() => folderList(), [notes, folderNames]);
-  const folders = allFolders.slice(0, 5);
-  const cardsFor = (name: string) => newest.filter((n) => n.folder === name).slice(0, 3).map((n) => ({ title: n.title, snippet: preview(n) }));
-
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View style={{ flex: 1 }}>
+    <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
         {pinned.length > 0 && (
           <Rise order={0}>
@@ -53,20 +54,13 @@ export function Home() {
           <SectionHeading icon="clock" text="Recent" right={<SeeAll onPress={() => push({ name: 'recent' })} />} />
           {recent.length ? <NoteRows notes={recent} /> : (
             <View style={[frost, { borderRadius: 20, padding: 16 }]}>
-              <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft }}>Nothing yet. Hold the talk button and say it.</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft }}>Nothing yet. Tap New note and say it.</Text>
             </View>
           )}
         </Rise>
         <Rise order={2} style={{ marginTop: 10 }}>
           <SectionHeading icon="folder" text={`Folders (${allFolders.length})`} right={<SeeAll onPress={() => push({ name: 'folders' })} />} />
-          <View style={{ flexDirection: 'row', justifyContent: folders.length >= 3 ? 'space-between' : 'flex-start', gap: folders.length >= 3 ? 0 : 26, paddingHorizontal: 12 }}>
-            {folders.slice(0, 3).map((f) => <FolderTile key={f.name} name={f.name} count={f.count} cards={cardsFor(f.name)} size={96} onPress={() => push({ name: 'folder', folder: f.name })} />)}
-          </View>
-          {folders.length > 3 && (
-            <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 28, marginTop: 10 }}>
-              {folders.slice(3, 5).map((f) => <FolderTile key={f.name} name={f.name} count={f.count} cards={cardsFor(f.name)} size={100} onPress={() => push({ name: 'folder', folder: f.name })} />)}
-            </View>
-          )}
+          <HomeFolders folders={allFolders.slice(0, 5)} newest={newest} />
         </Rise>
       </ScrollView>
 
@@ -77,6 +71,7 @@ export function Home() {
         left={<ChipIcon name="gear" label="Settings" onPress={() => setSettings(true)} />}
         right={<><EditChip /><ChipIcon name="folderPlus" label="New folder" onPress={() => setNewFolder(true)} /></>}
       />
+    </ComposeHost>
       <SettingsSheet visible={settings} onClose={() => setSettings(false)} />
       <NewFolderSheet visible={newFolder} onClose={() => setNewFolder(false)} />
     </View>
@@ -90,9 +85,36 @@ export function NoteScreen({ id }: { id: string }) {
   const pop = useStore((s) => s.pop);
   const [sorting, setSorting] = useState(false);
   const [menu, setMenu] = useState(false);
-  const tick = useStore((s) => s.tick);
-  useEffect(() => { ease(); }, [tick]);
+  const [typing, setTyping] = useState(() => useStore.getState().wantsKeyboard);
+  const [draft, setDraft] = useState('');
+  // Just made from what was said: its lines rise into place once.
+  const [fresh, setFresh] = useState(() => useStore.getState().freshId === id);
+  const field = useRef<React.ComponentRef<typeof TextInput>>(null);
+  const scroll = useRef<React.ComponentRef<typeof ScrollView>>(null);
+  const kb = useKeyboard();
+  const { toggle, release } = useVoice();
+  const phase = useStore((s) => s.phase);
+  const live = useStore((s) => s.live);
+  const listening = phase === 'listening';
+  // Words land with a short settle, not a jump. The change is prepared before it is drawn.
+  const size = (note?.list.items.length ?? 0) + (note?.body?.length ?? 0);
+  const last = useRef(size);
+  if (last.current !== size) { if (size > last.current) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 60); last.current = size; ease(); }
+  useEffect(() => { if (listening || kb > 0) setTimeout(() => scroll.current?.scrollToEnd({ animated: true }), 80); }, [listening, kb > 0]);
+  useEffect(() => {
+    const done = setTimeout(() => setFresh(false), 900);
+    if (!useStore.getState().wantsKeyboard) return () => clearTimeout(done);
+    useStore.getState().set({ wantsKeyboard: false });
+    const t = setTimeout(() => field.current?.focus(), 120);
+    return () => { clearTimeout(t); clearTimeout(done); };
+  }, []);
+  // Putting the keyboard away with the system button also ends typing.
+  const up = useRef(false);
+  useEffect(() => { if (up.current && kb === 0 && !draft) { ease(); setTyping(false); } up.current = kb > 0; }, [kb]);
   if (!note) return null;
+  const startTyping = () => { void Haptics.selectionAsync(); ease(); setTyping(true); setTimeout(() => field.current?.focus(), 60); };
+  const stopTyping = () => { up.current = false; Keyboard.dismiss(); setDraft(''); ease(); setTyping(false); };
+  const enter = () => { const t = draft; setDraft(''); if (t.trim()) { useStore.getState().typed(id, t); void Haptics.selectionAsync(); } };
 
   const written = isWritten(note);
   const items = written ? [] : note.list.items;
@@ -114,7 +136,7 @@ export function NoteScreen({ id }: { id: string }) {
 
   return (
     <View style={{ flex: 1, backgroundColor: colors.paper }}>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 54, paddingHorizontal: 22, paddingBottom: 240 + BOTTOM }}>
+      <ScrollView ref={scroll} keyboardShouldPersistTaps="handled" showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 54, paddingHorizontal: 20, paddingBottom: (kb > 0 ? kb + 80 : 150) + BOTTOM }}>
         <Text style={H1}>{note.title}</Text>
         <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 2, marginBottom: 12, minHeight: 30 }}>
           <Text style={SUB}>{note.kind === 'poem' ? (lineCount ? `${when} · ${lineCount} line${lineCount === 1 ? '' : 's'}` : `${when} · empty`) : note.kind === 'text' ? (words ? `${when} · ${words} word${words === 1 ? '' : 's'}` : `${when} · empty`) : items.length ? `${when} · ${items.length} item${items.length === 1 ? '' : 's'}, ${doneCount(note)} done` : `${when} · empty`}</Text>
@@ -130,9 +152,9 @@ export function NoteScreen({ id }: { id: string }) {
         {paras.map((p, i) => <Text key={i} style={{ fontFamily: fonts.serif, fontSize: 19, lineHeight: 29, color: colors.text, marginBottom: 18 }}>{p}</Text>)}
         {lines.map((l, i) => l ? <Text key={i} style={{ fontFamily: fonts.serifItalic, fontSize: 19, lineHeight: 31, color: colors.text }}>{l}</Text> : <View key={i} style={{ height: 22 }} />)}
 
-        {items.length === 0 && !words && (
+        {items.length === 0 && !words && !listening && !typing && (
           <View style={{ marginTop: 40, gap: 4 }}>
-            <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.text }}>Hold the button and say it.</Text>
+            <Text style={{ fontFamily: fonts.serif, fontSize: 22, color: colors.text }}>Tap the mic and say it.</Text>
             <Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.inkSoft }}>A list, a line, a whole poem.</Text>
           </View>
         )}
@@ -141,26 +163,45 @@ export function NoteScreen({ id }: { id: string }) {
           <View key={g.title || 'all'}>
             {!!g.title && <Text style={[SUB, { marginTop: 14, marginBottom: 2 }]}>{g.title}</Text>}
             {g.items.map((it, i) => (
-              <Pressable key={it.id} onPress={() => { void Haptics.selectionAsync(); ease(); useStore.getState().toggleItem(id, it.id); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderBottomWidth: i < g.items.length - 1 ? 1 : 0, borderColor: colors.rule }}>
+              <Rise key={it.id} still={!fresh} order={Math.min(i, 3) + 1} far={18}>
+              <Pressable onPress={() => { void Haptics.selectionAsync(); ease(); useStore.getState().toggleItem(id, it.id); }} style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 48, borderBottomWidth: i < g.items.length - 1 ? 1 : 0, borderColor: colors.rule }}>
                 <View style={{ width: 22, height: 22, borderRadius: 11, borderWidth: 1.5, borderColor: it.checked ? colors.inkSoft : colors.ink, backgroundColor: it.checked ? colors.inkSoft : 'transparent', alignItems: 'center', justifyContent: 'center' }}>
                   {it.checked && <Icon name="check" size={13} width={2.8} color={colors.paper} />}
                 </View>
                 <Text style={{ flex: 1, fontFamily: fonts.serif, fontSize: 19, color: it.checked ? colors.inkSoft : colors.text, textDecorationLine: it.checked ? 'line-through' : 'none' }}>{it.name}</Text>
                 {!!it.qty && <Text style={SUB}>{it.qty}</Text>}
               </Pressable>
+              </Rise>
             ))}
           </View>
         ))}
+        {listening && (
+          // A red dot marks where the words are landing.
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, minHeight: 48 }}>
+            <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live }} />
+            <Text style={{ flex: 1, fontFamily: note.kind === 'poem' ? fonts.serifItalic : fonts.serif, fontSize: 19, lineHeight: 27, color: colors.inkSoft }}>{live || 'Listening'}</Text>
+          </View>
+        )}
+        {typing && (
+          <TextInput ref={field} value={draft} onChangeText={setDraft} onSubmitEditing={enter} submitBehavior="submit" returnKeyType="next" placeholder={written ? 'Type, then return' : 'Type an item, then return'} placeholderTextColor="#9A958B" accessibilityLabel="Type an item" style={{ height: 50, borderRadius: 16, marginTop: 14, paddingHorizontal: 16, paddingVertical: 0, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
+        )}
       </ScrollView>
 
-      <BottomFade height={210} />
-      <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
+      <BottomFade height={kb > 0 ? kb + 40 : 150} />
+      <View pointerEvents="box-none" style={{ position: 'absolute', left: 0, right: 0, bottom: kb > 0 ? kb + 10 : BOTTOM, gap: 10 }}>
         <TranscriptStrip noteId={id} />
-        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
-          <View style={[frost, { width: 52, height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center' }]} accessibilityLabel="Type instead, coming later">
-            <Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: 'rgba(25,56,130,0.45)' }}>aa</Text>
-          </View>
-          <TalkButton wide />
+        <View pointerEvents="box-none" style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingHorizontal: 16 }}>
+          <Press onPress={typing ? stopTyping : startTyping} label={typing ? 'Hide the keyboard' : 'Type instead'} scale={0.9} style={{ width: 44, height: 44, borderRadius: 22, alignItems: 'center', justifyContent: 'center', backgroundColor: '#FFFFFF', elevation: 3, shadowColor: colors.ink }}>
+            <Icon name={typing ? 'keyboard' : 'pencil'} size={19} width={1.9} />
+          </Press>
+          <MicKey
+            face={listening ? 'stop' : 'mic'}
+            label={listening ? 'Stop' : phase !== 'idle' ? 'One moment' : 'Keep talking'}
+            disabled={phase === 'transcribing' || phase === 'thinking'}
+            tap={() => { if (typing) stopTyping(); toggle(); }}
+            hold={() => { if (typing) stopTyping(); if (!listening) toggle(); }}
+            letGo={release}
+          />
         </View>
       </View>
 
@@ -220,7 +261,8 @@ export function FolderScreen({ name }: { name: string }) {
   const view = useStore((s) => s.folderView);
   const inside = useMemo(() => notes.filter((n) => n.folder === name).sort((a, b) => b.updatedAt - a.updatedAt), [notes, name]);
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View style={{ flex: 1 }}>
+    <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, paddingBottom: 16 }}>
           <StackSprite />
@@ -235,6 +277,7 @@ export function FolderScreen({ name }: { name: string }) {
       <BottomFade />
       <BottomBar />
       <TopBar left={<BackChip onPress={pop} />} right={<><EditChip /><ViewSwitch view={view} onChange={(v) => { ease(); useStore.getState().set({ folderView: v }); }} /></>} />
+    </ComposeHost>
     </View>
   );
 }
@@ -246,7 +289,8 @@ export function RecentScreen() {
   const view = useStore((s) => s.recentView);
   const all = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View style={{ flex: 1 }}>
+    <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
         <PageTitle title="Recent" sub="Every note, newest first" />
         <NoteGrid notes={all} view={view} />
@@ -254,6 +298,37 @@ export function RecentScreen() {
       <BottomFade />
       <BottomBar />
       <TopBar left={<BackChip onPress={pop} />} right={<><EditChip /><ViewSwitch view={view} onChange={(v) => { ease(); useStore.getState().set({ recentView: v }); }} /></>} />
+    </ComposeHost>
+    </View>
+  );
+}
+
+/** Folders on Home, three to a row. The bands run from margin to margin with equal gaps, each stack drawn at its own
+ *  size; only a phone too narrow for that gets smaller ones. */
+function HomeFolders({ folders, newest }: { folders: { name: string; count: number; latest: number }[]; newest: Note[] }) {
+  const push = useStore((s) => s.push);
+  const st = useStore.getState();
+  const W = Dimensions.get('window').width - 32;
+  const u = Math.min(1, (W - 16) / 336);
+  const step = 112 * u + (W - 336 * u) / 2;
+  const size = 160 * u, rowH = size + 50;
+  return (
+    <View style={{ height: Math.ceil(folders.length / 3) * rowH }}>
+      {folders.map((f, i) => {
+        const front = frontPage(newest.find((n) => n.folder === f.name));
+        return (
+          <View key={f.name} pointerEvents="box-none" style={{ position: 'absolute', left: (i % 3) * step, top: Math.floor(i / 3) * rowH, width: 112 * u, height: rowH }}>
+            <Press scale={0.95} label={`${f.name}, ${f.count} notes`} onPress={() => { void Haptics.selectionAsync(); push({ name: 'folder', folder: f.name }); }} style={{ width: 112 * u, alignItems: 'center' }}>
+              {/* The drawing is wider than its band, and hangs over it evenly on both sides. */}
+              <View style={{ width: size, height: size, marginHorizontal: -24 * u }}>
+                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} />
+              </View>
+              <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 19, color: colors.text, marginTop: 4 }}>{f.name}</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>
+            </Press>
+          </View>
+        );
+      })}
     </View>
   );
 }
@@ -277,7 +352,8 @@ export function FoldersScreen() {
   const u = Math.min(1.5, (W - 40 - 36) / 224);
   const size = 160 * u;
   return (
-    <View style={{ flex: 1, backgroundColor: colors.paper }}>
+    <View style={{ flex: 1 }}>
+    <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingBottom: 170 + BOTTOM }}>
         <View style={{ paddingHorizontal: 16 }}><PageTitle title="Folders" sub={editing ? 'Tap folders to select them' : `${folders.length} folder${folders.length === 1 ? '' : 's'}`} /></View>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
@@ -301,6 +377,7 @@ export function FoldersScreen() {
         left={editing ? <SelectAllChip ids={folders.map((f) => f.name)} /> : <BackChip onPress={pop} />}
         right={<><EditChip />{!editing && <ChipIcon name="folderPlus" label="New folder" onPress={() => st.set({ newFolderOpen: true })} />}</>}
       />
+    </ComposeHost>
       <NewFolderSheetHost />
       <RenameSheet name={renaming} onClose={() => setRenaming(null)} />
     </View>
@@ -348,7 +425,6 @@ export function SearchScreen() {
             <Icon name="search" size={18} color={colors.inkSoft} />
             <TextInput value={query} onChangeText={setQuery} placeholder="Search anything" placeholderTextColor={colors.inkSoft} autoFocus={!spoken} autoCorrect={false} returnKeyType="search" style={{ flex: 1, fontFamily: fonts.sans, fontSize: 16, color: colors.ink, padding: 0 }} />
           </View>
-          <TalkButton />
         </View>
       </View>
       <TopBar left={<BackChip onPress={pop} />} />
@@ -376,25 +452,42 @@ function Sheet({ visible, onClose, children }: { visible: boolean; onClose: () =
   );
 }
 
+/** The plain stack with its band sliding down three times, then the name written on it. */
+function FolderSlide({ rest, name }: { rest: number; name: string }) {
+  const v = useRef(new Animated.Value(calm ? 1 : 0)).current;
+  const first = useRef(rest).current;
+  useEffect(() => { if (!calm) Animated.timing(v, { toValue: 1, delay: 2320, duration: 300, useNativeDriver: true }).start(); }, []);
+  return (
+    <Slide rest={[0, 10, 20, 30, 36][first]} calm={calm} style={{ width: 160, height: 160 }}>
+      <Animated.View style={{ position: 'absolute', left: 40, top: 21, width: 80, opacity: v }}>
+        <Text numberOfLines={1} style={{ fontFamily: fonts.serifBold, fontSize: 12, lineHeight: 14, color: colors.ink, marginBottom: 5 }}>{name}</Text>
+        {first !== 0 && <Text style={{ fontFamily: fonts.sans, fontSize: 8, lineHeight: 11, color: colors.inkSoft }}>No notes yet</Text>}
+      </Animated.View>
+    </Slide>
+  );
+}
+
 function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () => void }) {
   const [name, setName] = useState('');
   const prefill = useStore((s) => s.newFolderName);
-  useEffect(() => { if (visible) setName(prefill); }, [visible, prefill]);
-  const create = () => { if (!name.trim()) return; ease(); useStore.getState().addFolder(name); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onClose(); };
+  // Where the band stops, and stays on the folder that is made.
+  const [rest, setRest] = useState(() => Math.floor(Math.random() * 5));
+  useEffect(() => { if (visible) { setName(prefill); setRest(Math.floor(Math.random() * 5)); } }, [visible, prefill]);
+  const create = () => { if (!name.trim()) return; ease(); useStore.getState().addFolder(name, rest); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onClose(); };
   const shown = name.trim() || 'Recipes';
   return (
     <Sheet visible={visible} onClose={onClose}>
       <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>New folder</Text>
       <Text style={[SUB, { marginTop: 6, lineHeight: 18 }]}>The name goes on the front page as you type.</Text>
       {/* The typed name is written on the front page of the stack as it is typed. */}
-      <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 4 }}>
-        <Stack title={shown} lines={[]} empty="No notes yet" band={96} size={160} />
+      <View importantForAccessibility="no-hide-descendants" style={{ alignItems: 'center', marginTop: 2, marginBottom: 4 }}>
+        {visible && <FolderSlide rest={rest} name={shown} />}
       </View>
       <Text style={[SUB, { marginLeft: 4, marginBottom: 6 }]}>Name</Text>
       <TextInput value={name} onChangeText={setName} placeholder="Recipes" placeholderTextColor="#9A958B" autoFocus={!prefill} returnKeyType="done" onSubmitEditing={create} style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginLeft: 4 }}>
         <Icon name="mic" size={16} width={1.8} color={colors.inkSoft} />
-        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or hold the talk button and say “{name.trim() || 'new folder'}”.</Text>
+        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or tap the mic and say “{name.trim() || 'new folder'}”.</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
         <View style={{ flex: 1 }}><Press onPress={onClose} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>

@@ -1,11 +1,10 @@
 import React, { useEffect, useRef } from 'react';
-import { Animated, Dimensions, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle, Keyboard } from 'react-native';
+import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle, Keyboard } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, preview, shortWhen, type Note } from '../store';
-import { useVoice } from '../engine/voice';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 
 // The app draws edge to edge, so everything keeps clear of the status bar and the system navigation.
@@ -21,7 +20,7 @@ export function setInsets(top: number, bottom: number) {
 
 // ---------- icons (drawn, so no icon font is needed)
 
-type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'folderPlus' | 'folder' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash';
+type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'folderPlus' | 'folder' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash' | 'compose' | 'keyboard' | 'stop';
 
 export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name: IconName; size?: number; color?: string; width?: number }) {
   const p = { stroke: color, strokeWidth: width, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
@@ -45,6 +44,9 @@ export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name:
       {name === 'list' && <Path d="M5 7h14M5 12h14M5 17h14" {...p} />}
       {name === 'grid' && <><Rect x="4" y="4" width="7" height="7" rx="1.5" {...p} /><Rect x="13" y="4" width="7" height="7" rx="1.5" {...p} /><Rect x="4" y="13" width="7" height="7" rx="1.5" {...p} /><Rect x="13" y="13" width="7" height="7" rx="1.5" {...p} /></>}
       {name === 'pencil' && <><Path d="M4 20l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L8 19z" {...p} /><Path d="M14.5 6.5l3 3" {...p} /></>}
+      {name === 'compose' && <><Path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-6" {...p} /><Path d="M18.4 3.6a2 2 0 0 1 2.9 2.9L12.5 15.3l-3.9 1 1-3.9z" {...p} /></>}
+      {name === 'keyboard' && <><Rect x="3" y="4" width="18" height="11" rx="2" {...p} /><Path d="M7 8h.01M11 8h.01M15 8h.01M8 11.5h8M9 19l3 2.5 3-2.5" {...p} /></>}
+      {name === 'stop' && <Rect x="7" y="7" width="10" height="10" rx="2.5" fill={color} />}
       {name === 'trash' && <><Path d="M4 7h16M10 3h4M6 7l1 13h10l1-13M10 11v6M14 11v6" {...p} /></>}
       {name === 'cloud' && <Path d="M7 18a4.5 4.5 0 0 1-.6-8.96A6 6 0 0 1 18 10.5 3.8 3.8 0 0 1 17.5 18z" {...p} />}
       {name === 'phone' && <><Rect x="7" y="2.5" width="10" height="19" rx="2.5" {...p} /><Path d="M11 18.5h2" {...p} /></>}
@@ -67,15 +69,20 @@ export function Logo({ size = 34, color = colors.ink }: { size?: number; color?:
 
 // ---------- motion
 
-const SPRING = { tension: 300, friction: 20, useNativeDriver: true };
+/** True when the phone asks for less motion: things then fade in place instead of moving. */
+export let calm = false;
+AccessibilityInfo.isReduceMotionEnabled().then((v) => { calm = v; }).catch(() => {});
+AccessibilityInfo.addEventListener('reduceMotionChanged', (v) => { calm = v; });
 
-/** Every tappable thing answers the finger at once: a small, fast, interruptible scale. */
+/** Every tappable thing answers the finger at once: down is near instant, up springs back. */
 export function Press({ onPress, children, style, outer, scale = 0.96, label, disabled }: { onPress?: () => void; children: React.ReactNode; style?: StyleProp<ViewStyle>; outer?: StyleProp<ViewStyle>; scale?: number; label?: string; disabled?: boolean }) {
   const v = useRef(new Animated.Value(0)).current;
-  const to = (x: number) => Animated.spring(v, { toValue: x, ...SPRING }).start();
+  const down = () => Animated.timing(v, { toValue: 1, duration: 70, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
+  // A quick tap still gets its full dip before it springs back.
+  const up = () => Animated.sequence([Animated.timing(v, { toValue: 1, duration: 50, useNativeDriver: true }), Animated.spring(v, { toValue: 0, tension: 260, friction: 13, useNativeDriver: true })]).start();
   return (
-    <Pressable onPress={onPress} onPressIn={() => to(1)} onPressOut={() => to(0)} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={outer}>
-      <Animated.View style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, scale] }) }], opacity: v.interpolate({ inputRange: [0, 1], outputRange: [disabled ? 0.4 : 1, 0.86] }) }]}>
+    <Pressable onPress={onPress} onPressIn={down} onPressOut={up} disabled={disabled} accessibilityRole="button" accessibilityLabel={label} hitSlop={6} style={outer}>
+      <Animated.View style={[style, { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, calm ? 1 : scale] }) }], opacity: v.interpolate({ inputRange: [0, 1], outputRange: [disabled ? 0.4 : 1, 0.8], extrapolate: 'clamp' }) }]}>
         {children}
       </Animated.View>
     </Pressable>
@@ -83,22 +90,34 @@ export function Press({ onPress, children, style, outer, scale = 0.96, label, di
 }
 
 /** Content that rises into place when a screen appears, one piece after another. */
-export function Rise({ order = 0, children, style }: { order?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
-  const v = useRef(new Animated.Value(0)).current;
+export function Rise({ order = 0, still, far = 10, children, style }: { order?: number; still?: boolean; far?: number; children: React.ReactNode; style?: StyleProp<ViewStyle> }) {
+  const v = useRef(new Animated.Value(still ? 1 : 0)).current;
   useEffect(() => {
-    Animated.spring(v, { toValue: 1, tension: 120, friction: 16, delay: order * 50, useNativeDriver: true }).start();
+    if (still) return;
+    Animated.timing(v, { toValue: 1, duration: 320, delay: order * 45, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   }, []);
-  return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }]}>{children}</Animated.View>;
+  return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : far, 0] }) }] }]}>{children}</Animated.View>;
 }
 
-/** A whole screen sliding in from the right. */
-export function Screen({ children }: { children: React.ReactNode }) {
-  const v = useRef(new Animated.Value(0)).current;
+/**
+ * One page on top of the others. It slides in from the right when opened and back out when left.
+ * The page under it stays alive, so going back finds it where it was, scroll and all.
+ * `still`: the page is simply there, because the white it comes out of already covers the screen.
+ */
+export function Page({ children, leaving, covered, still, onIn, onGone }: { children: React.ReactNode; leaving: boolean; covered: boolean; still: boolean; onIn: () => void; onGone: () => void }) {
+  const v = useRef(new Animated.Value(still ? 1 : 0)).current;
   useEffect(() => {
-    Animated.spring(v, { toValue: 1, tension: 180, friction: 22, useNativeDriver: true }).start();
-  }, []);
+    if (leaving) Keyboard.dismiss();
+    if (still && !leaving) { const t = setTimeout(onIn, 450); return () => clearTimeout(t); }
+    Animated.timing(v, { toValue: leaving ? 0 : 1, duration: leaving ? 210 : 280, easing: leaving ? Easing.in(Easing.quad) : Easing.bezier(0.2, 0, 0, 1), useNativeDriver: true })
+      .start(({ finished }) => { if (finished) (leaving ? onGone : onIn)(); });
+  }, [leaving]);
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper, opacity: v, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [28, 0] }) }] }]}>
+    <Animated.View
+      pointerEvents={leaving || covered ? 'none' : 'auto'}
+      importantForAccessibility={leaving || covered ? 'no-hide-descendants' : 'auto'}
+      style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper, opacity: covered ? 0 : v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }), transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 90, 0] }) }] }]}
+    >
       {children}
     </Animated.View>
   );
@@ -110,7 +129,7 @@ export const frost: ViewStyle = { backgroundColor: 'rgba(255,255,255,0.6)', bord
 
 export function ChipIcon({ name, onPress, label }: { name: IconName; onPress?: () => void; label: string }) {
   return (
-    <Press onPress={onPress} label={label} style={[frost, { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }]}>
+    <Press onPress={onPress} label={label} scale={0.88} style={[frost, { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }]}>
       <Icon name={name} size={17} width={1.9} />
     </Press>
   );
@@ -186,75 +205,6 @@ export function NoteRows({ notes }: { notes: Note[] }) {
   );
 }
 
-/** Dots on a 4 pt grid over the lower half of the folder front, stronger toward the bottom. */
-function dotRows(w: number, h: number): { x: number; y: number; o: number }[] {
-  const out: { x: number; y: number; o: number }[] = [];
-  for (let y = 1; y < h; y += 4) {
-    const t = (y / h - 0.48) / 0.52;
-    if (t <= 0) continue;
-    for (let x = 1; x < w; x += 4) out.push({ x, y, o: 0.6 * t });
-  }
-  return out;
-}
-
-/** The drawn folder: accent back, up to three note cards, frosted front with the count. It opens under the finger. */
-export function FolderGlyph({ cards, count, size = 96, open }: { cards: { title: string; snippet: string }[]; count: number; size?: number; open: Animated.Value }) {
-  const u = size / 100;
-  const x = [12, 33.5, 55];
-  const y = [19, 11, 18];
-  const rot = ['-9deg', '1.5deg', '10deg'];
-  const lift = [5, 7.5, 5];
-  return (
-    <View style={{ width: size, height: size }}>
-      <Svg width={size} height={size} viewBox="0 0 100 100" style={StyleSheet.absoluteFill}>
-        <Path d="M3,30 a9 9 0 0 1 9,-9 h19 c4 0 6.2 1.3 8.4 3.9 l2.6 3.1 c2.2 2.6 4.4 3.9 8.4 3.9 h37.6 a9 9 0 0 1 9 9 v45.1 a9 9 0 0 1 -9 9 h-76 a9 9 0 0 1 -9 -9 z" fill={colors.ink} />
-      </Svg>
-      {cards.slice(0, 3).map((c, i) => (
-        <Animated.View
-          key={i}
-          style={{
-            position: 'absolute', left: x[i] * u, top: y[i] * u, width: 33 * u, height: 46 * u, borderRadius: 3.4 * u, backgroundColor: '#FFFFFF',
-            paddingHorizontal: 3.4 * u, paddingTop: 3.6 * u, overflow: 'hidden', elevation: 2,
-            transform: [{ translateY: open.interpolate({ inputRange: [0, 1], outputRange: [0, -lift[i] * u] }) }, { rotate: rot[i] }],
-          }}
-        >
-          <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 4.6 * u, color: colors.ink, marginBottom: 2 * u }}>{c.title}</Text>
-          <Text numberOfLines={6} style={{ fontFamily: fonts.sans, fontSize: 4 * u, lineHeight: 5.6 * u, color: colors.inkSoft }}>{c.snippet}</Text>
-        </Animated.View>
-      ))}
-      <Animated.View
-        style={{
-          position: 'absolute', left: 3 * u, right: 3 * u, top: 44 * u, bottom: 6 * u, borderRadius: 10.5 * u, overflow: 'hidden',
-          borderWidth: 1, borderColor: 'rgba(255,255,255,0.6)',
-          transform: [{ perspective: 300 }, { translateY: 25 * u }, { rotateX: open.interpolate({ inputRange: [0, 1], outputRange: ['-16deg', '-38deg'] }) }, { translateY: -25 * u }],
-        }}
-      >
-        {/* Frosted front: pale at the top edge, see-through lower down, with a fine dot pattern toward the bottom. */}
-        <LinearGradient colors={['rgba(255,255,255,0.80)', 'rgba(255,255,255,0.42)', 'rgba(255,255,255,0.20)']} locations={[0, 0.46, 1]} style={StyleSheet.absoluteFill} />
-        <Svg width={94 * u} height={50 * u} style={StyleSheet.absoluteFill}>
-          {dotRows(94 * u, 50 * u).map((d, i) => <Circle key={i} cx={d.x} cy={d.y} r={0.55} fill="#FFFFFF" opacity={d.o} />)}
-        </Svg>
-        <View style={{ position: 'absolute', right: 6 * u, bottom: 6 * u, minWidth: 22, height: 22, borderRadius: 11, paddingHorizontal: 7, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
-          <Text style={{ fontFamily: fonts.sansBold, fontSize: 12, color: colors.ink }}>{count}</Text>
-        </View>
-      </Animated.View>
-    </View>
-  );
-}
-
-export function FolderTile({ name, count, cards, size = 96, onPress }: { name: string; count: number; cards: { title: string; snippet: string }[]; size?: number; onPress: () => void }) {
-  const open = useRef(new Animated.Value(0)).current;
-  const to = (v: number) => Animated.spring(open, { toValue: v, tension: 220, friction: 14, useNativeDriver: true }).start();
-  return (
-    <Pressable onPress={onPress} onPressIn={() => { to(1); void Haptics.selectionAsync(); }} onPressOut={() => to(0)} accessibilityRole="button" accessibilityLabel={`${name}, ${count} notes`} style={{ alignItems: 'center', gap: 6 }}>
-      <Animated.View style={{ transform: [{ scale: open.interpolate({ inputRange: [0, 1], outputRange: [1, 0.97] }) }] }}>
-        <FolderGlyph cards={cards} count={count} size={size} open={open} />
-      </Animated.View>
-      <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.text, maxWidth: size + 8 }}>{name}</Text>
-    </Pressable>
-  );
-}
-
 /** Soft fade so content that scrolls under the bottom bar dissolves into the paper. */
 export function BottomFade({ height = 170 }: { height?: number }) {
   height += BOTTOM;
@@ -278,15 +228,23 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
   const error = useStore((s) => s.error);
   const timing = useStore((s) => s.lastTiming);
   const undo = useStore((s) => s.undo);
+  const set = useStore((s) => s.set);
+  const composing = useStore((s) => s.compose !== 'idle');
   const live = phase === 'listening';
-  const visible = live || phase !== 'idle' || !!transcript || !!error;
+  // While talking the words land in the note itself, so the strip only speaks up afterwards.
+  const visible = !composing && !live && (!!error || !!transcript || (!!noteId && phase !== 'idle'));
+  useEffect(() => {
+    if (phase !== 'idle' || (!transcript && !error)) return;
+    const t = setTimeout(() => set({ transcript: '', lastNote: '', error: '' }), error ? 9000 : 6000);
+    return () => clearTimeout(t);
+  }, [phase, transcript, error]);
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     Animated.spring(v, { toValue: visible ? 1 : 0, tension: 200, friction: 20, useNativeDriver: true }).start();
   }, [visible]);
   if (!visible) return null;
-  const line = error ? error : live ? 'Listening' : phase === 'transcribing' ? 'Hearing' : phase === 'thinking' ? 'Writing' : `“${transcript}”`;
-  const meta = error ? '' : note ? note : phase === 'idle' && timing ? `${(timing.totalMs / 1000).toFixed(2)} s · ${timing.source === 'code' ? 'instant' : 'model'}` : '';
+  const line = error ? error : phase !== 'idle' ? 'Writing' : `“${transcript}”`;
+  const meta = error ? '' : note;
   return (
     <Animated.View style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: live ? 'rgba(217,72,43,0.10)' : 'rgba(255,255,255,0.72)', borderWidth: 1, borderColor: live ? 'rgba(217,72,43,0.25)' : 'rgba(255,255,255,0.8)', opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
       {live && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live, marginTop: 7 }} />}
@@ -301,56 +259,6 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
         </Press>
       )}
     </Animated.View>
-  );
-}
-
-/** Hold to talk. Grows under the finger and turns red while listening. */
-export function TalkButton({ wide }: { wide?: boolean }) {
-  const phase = useStore((s) => s.phase);
-  const { pressIn, pressOut } = useVoice();
-  const live = phase === 'listening';
-  const busy = phase !== 'idle' && !live;
-  const v = useRef(new Animated.Value(0)).current;
-  const to = (x: number) => Animated.spring(v, { toValue: x, tension: 260, friction: 13, useNativeDriver: true }).start();
-  const label = live ? 'Release when done' : busy ? 'One moment' : 'Hold to talk';
-  return (
-    <Pressable
-      onPressIn={() => { to(1); pressIn(); }}
-      onPressOut={() => { to(0); pressOut(); }}
-      disabled={busy}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-      style={wide ? { flex: 1 } : undefined}
-    >
-      <Animated.View
-        style={[
-          { backgroundColor: live ? colors.live : colors.ink, alignItems: 'center', justifyContent: 'center', flexDirection: 'row', gap: 10, opacity: busy ? 0.55 : 1, elevation: 6, shadowColor: colors.ink },
-          wide ? { height: 60, borderRadius: 30 } : { width: 58, height: 58, borderRadius: 29 },
-          { transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, wide ? 1.03 : 1.14] }) }] },
-        ]}
-      >
-        {live ? <Bars /> : <Icon name="mic" size={wide ? 20 : 24} color={colors.paper} />}
-        {wide && <Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.paper }}>{label}</Text>}
-      </Animated.View>
-    </Pressable>
-  );
-}
-
-function Bars() {
-  const v = useRef([0, 1, 2, 3, 4].map(() => new Animated.Value(0.35))).current;
-  useEffect(() => {
-    const loops = v.map((a, i) =>
-      Animated.loop(Animated.sequence([
-        Animated.timing(a, { toValue: 1, duration: 380, delay: i * 70, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-        Animated.timing(a, { toValue: 0.35, duration: 380, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      ])));
-    loops.forEach((l) => l.start());
-    return () => loops.forEach((l) => l.stop());
-  }, []);
-  return (
-    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 3, height: 22 }}>
-      {v.map((a, i) => <Animated.View key={i} style={{ width: 4, height: 22, borderRadius: 2, backgroundColor: colors.paper, transform: [{ scaleY: a }] }} />)}
-    </View>
   );
 }
 
