@@ -1,31 +1,48 @@
-import React, { useEffect, useRef } from 'react';
+import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
 import { AccessibilityInfo, Animated, Dimensions, Easing, Pressable, StatusBar, StyleSheet, Text, View, type StyleProp, type ViewStyle, Keyboard } from 'react-native';
 import Svg, { Circle, Path, Rect } from 'react-native-svg';
 import { LinearGradient } from 'expo-linear-gradient';
+import { pullLive, Soft, softLive } from './bloom';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { useStore, preview, shortWhen, type Note } from '../store';
+import { useStore, type Route, type Spot } from '../store';
 import { initialWindowMetrics } from 'react-native-safe-area-context';
 
 // The app draws edge to edge, so everything keeps clear of the status bar and the system navigation.
 // The first reading can be missing or zero when the window is not attached yet, so App keeps these
 // up to date from the live safe-area insets and redraws when they change.
 const inset = initialWindowMetrics?.insets;
-export let TOP = Math.max(inset?.top ?? 0, StatusBar.currentHeight ?? 0, 24) + 8;
+/** The top buttons start exactly where the phone's own status bar ends, as Apple Notes does it. No gap of ours on top. */
+export let TOP = Math.max(inset?.top ?? 0, StatusBar.currentHeight ?? 0, 24);
 export let BOTTOM = (inset?.bottom ?? 0) + 14;
 export function setInsets(top: number, bottom: number) {
-  TOP = Math.max(top, StatusBar.currentHeight ?? 0, 24) + 8;
+  TOP = Math.max(top, StatusBar.currentHeight ?? 0, 24);
   BOTTOM = bottom + 14;
 }
 
 // ---------- icons (drawn, so no icon font is needed)
 
-type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'stackPlus' | 'stack' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash' | 'compose' | 'keyboard' | 'stop';
+type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'stackPlus' | 'stack' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash' | 'compose' | 'keyboard' | 'stop' | 'up' | keyof typeof LINES;
+
+/** Outline icons made of a single line each. */
+const LINES = {
+  globe: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM3 12h18M12 3c2.6 2.6 3.8 5.7 3.8 9s-1.2 6.4-3.8 9c-2.6-2.6-3.8-5.7-3.8-9s1.2-6.4 3.8-9z',
+  talk: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM12 8.5a3.5 3.5 0 1 0 0 7a3.5 3.5 0 0 0 0-7z',
+  say: 'M6.5 4h11A2.5 2.5 0 0 1 20 6.5v7a2.5 2.5 0 0 1-2.5 2.500H12l-4.500 4v-4h-1A2.500 2.500 0 0 1 4 13.500v-7A2.500 2.500 0 0 1 6.500 4zM8 8.500h8M8 12h5',
+  lists: 'M4 7l1.500 1.500 3-3M4 14.500L5.500 16l3-3M12 7.500h8M12 15h8',
+  size: 'M2.500 18.500l4.800-13 4.800 13M4.200 14h6.200M14.500 18.500l3.500-9 3.500 9M15.700 15.500h4.600',
+  buzz: 'M8.500 4h7A1.500 1.500 0 0 1 17 5.500v13a1.500 1.500 0 0 1-1.500 1.500h-7A1.500 1.500 0 0 1 7 18.500v-13A1.500 1.500 0 0 1 8.500 4zM3.500 9.500v5M20.500 9.500v5',
+  shield: 'M12 3l7.500 2.800v5.700c0 4.500-3 7.900-7.500 9.500c-4.500-1.600-7.500-5-7.500-9.500V5.800zM8.800 12l2.200 2.200 4.200-4.400',
+  share: 'M12 15V3.500M7.500 7.500L12 3l4.500 4.500M5 12.500V19a1.500 1.500 0 0 0 1.500 1.500h11A1.500 1.500 0 0 0 19 19v-6.500',
+  help: 'M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18zM9.500 9.600a2.600 2.600 0 1 1 3.800 2.300c-.9.500-1.300 1-1.300 1.900M12 16.800v.2',
+} as const;
 
 export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name: IconName; size?: number; color?: string; width?: number }) {
   const p = { stroke: color, strokeWidth: width, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
   return (
     <Svg width={size} height={size} viewBox="0 0 24 24">
+      {name in LINES && <Path d={LINES[name as keyof typeof LINES]} {...p} />}
+      {name === 'up' && <Path d="M12 19V5M6 11l6-6 6 6" {...p} />}
       {name === 'chevR' && <Path d="M9 6l6 6-6 6" {...p} />}
       {name === 'chevL' && <Path d="M15 6l-6 6 6 6" {...p} />}
       {name === 'search' && <><Circle cx="11" cy="11" r="7" {...p} /><Path d="M20 20l-3.5-3.5" {...p} /></>}
@@ -100,47 +117,99 @@ export function Rise({ order = 0, still, far = 10, children, style }: { order?: 
   return <Animated.View style={[style, { opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : far, 0] }) }] }]}>{children}</Animated.View>;
 }
 
+/** The size of the whole app on the screen, kept by App.tsx, and the view everything is measured against. */
+export const stage: { w: number; h: number; root: React.ComponentRef<typeof View> | null } = { w: Dimensions.get('window').width, h: Dimensions.get('window').height, root: null };
+/** Where something is on the screen now, for a page to grow out of. */
+export function spotOf(v: React.ComponentRef<typeof View> | null, then: (s?: Spot) => void) {
+  if (!v || !stage.root || calm) { then(); return; }
+  stage.root.measureInWindow((rx, ry) => v.measureInWindow((x, y, w, h) => then(w > 0 && h > 0 ? { x: x - rx, y: y - ry, w, h } : undefined)));
+}
+
+export type Coming = 'grow' | 'slide' | 'still';
+export const comingOf = (r: Route, fresh: string): Coming => (r.name === 'search' || (r.name === 'note' && r.id === fresh) ? 'still' : r.name === 'note' && r.from && !calm ? 'grow' : 'slide');
+
+/** What a page may ask of the way it was opened: pull it down to close it, and whether it has arrived. */
+export const PageWays = createContext<{ pull?: (e: { dx: number; dy: number; vy: number; end: boolean }) => void; arrived: boolean }>({ arrived: true });
+
+const OUT = Easing.bezier(0.3, 0.78, 0.12, 1);
+/** Corners while a page is on its way, in its own full size. Scaled down to a small page they are its six points. */
+const ROUND = 26;
+
 /**
- * One page on top of the others. It slides in from the right when opened and back out when left.
- * The page under it stays alive, so going back finds it where it was, scroll and all.
- * `still`: the page is simply there, because the white it comes out of already covers the screen.
+ * One page on top of the others, driven by `v`: 0 is closed, 1 is in place. The page under it stays alive, so going back
+ * finds it where it was, scroll and all.
+ *  grow: a note comes out of its own small page and goes back into it. Pulling it down does the same under the finger.
+ *  slide: from the right, across the whole screen.
+ *  still: it is simply there, because the white it comes out of already covers the screen. It leaves to the right.
  */
-export function Page({ children, leaving, covered, still, onIn, onGone }: { children: React.ReactNode; leaving: boolean; covered: boolean; still: boolean; onIn: () => void; onGone: () => void }) {
-  const v = useRef(new Animated.Value(still ? 1 : 0)).current;
+export function Page({ children, v, way, from, leaving, covered, over, onIn, onLift, onGone, onClose }: { children: React.ReactNode; v: Animated.Value; way: Coming; from?: Spot; leaving: boolean; covered: boolean; /** Drawn above the page while it moves. */ over?: React.ReactNode; onIn: () => void; /** The page is off its place again: what is under it can be seen. */ onLift: () => void; onGone: () => void; onClose: () => void }) {
+  const dx = useRef(new Animated.Value(0)).current, dy = useRef(new Animated.Value(0)).current;
+  const [arrived, setArrived] = useState(way === 'still');
+  const { w: W, h: H } = stage;
+  const back = (to: number, ms: number) => Animated.parallel([
+    Animated.timing(v, { toValue: to, duration: ms, easing: to || way === 'grow' ? OUT : Easing.bezier(0.3, 0, 0.4, 1), useNativeDriver: true }),
+    Animated.timing(dx, { toValue: 0, duration: ms, easing: OUT, useNativeDriver: true }),
+    Animated.timing(dy, { toValue: 0, duration: ms, easing: OUT, useNativeDriver: true }),
+  ]);
   useEffect(() => {
-    if (leaving) Keyboard.dismiss();
-    if (still && !leaving) { const t = setTimeout(onIn, 450); return () => clearTimeout(t); }
-    Animated.timing(v, { toValue: leaving ? 0 : 1, duration: leaving ? 210 : 280, easing: leaving ? Easing.in(Easing.quad) : Easing.bezier(0.2, 0, 0, 1), useNativeDriver: true })
-      .start(({ finished }) => { if (finished) (leaving ? onGone : onIn)(); });
+    if (leaving) { Keyboard.dismiss(); setArrived(false); }
+    if (way === 'still' && !leaving) { v.setValue(1); const t = setTimeout(onIn, 450); return () => clearTimeout(t); }
+    back(leaving ? 0 : 1, calm ? 200 : leaving ? (way === 'grow' ? 420 : 300) : way === 'grow' ? 480 : 420).start(({ finished }) => {
+      if (!finished) return;
+      if (leaving) onGone(); else { setArrived(true); onIn(); }
+    });
   }, [leaving]);
+  const pull = way !== 'grow' || !from ? undefined : (e: { dx: number; dy: number; vy: number; end: boolean }) => {
+    if (leaving) return;
+    if (!e.end) {
+      if (arrived) { setArrived(false); onLift(); }
+      v.setValue(1 - 0.34 * Math.min(1, Math.max(0, e.dy) / 460)); dx.setValue(e.dx * 0.5); dy.setValue(Math.max(0, e.dy) * 0.32);
+    } else if (e.dy > 120 || e.vy > 1100) { void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); onClose(); }
+    else back(1, 300).start(({ finished }) => { if (finished) { setArrived(true); onIn(); } });
+  };
+  const ways = { pull, arrived };
+  const hidden = { pointerEvents: (leaving || covered ? 'none' : 'auto') as 'none' | 'auto', importantForAccessibility: (leaving || covered ? 'no-hide-descendants' : 'auto') as 'auto' | 'no-hide-descendants' };
+
+  if (way === 'grow' && from) {
+    const s0 = from.w / W, cut = Math.max(0, H - from.h / s0);
+    const to = (a: number, b: number) => v.interpolate({ inputRange: [0, 1], outputRange: [a, b] });
+    const round = arrived ? 0 : ROUND;
+    return (
+      <View {...hidden} style={[StyleSheet.absoluteFill, { opacity: covered ? 0 : 1 }]}>
+        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.text, opacity: to(0, 0.2) }]} />
+        <Animated.View style={{ position: 'absolute', left: 0, top: 0, width: W, height: H, opacity: v.interpolate({ inputRange: [0, 0.18], outputRange: [0, 1], extrapolate: 'clamp' }), transformOrigin: [0, 0, 0], transform: [{ translateX: Animated.add(to(from.x, 0), dx) }, { translateY: Animated.add(to(from.y, 0), dy) }, { scale: to(s0, 1) }] }}>
+          {/* The bottom of the page is let down as it grows: one box holds it up, the one inside puts the words back. */}
+          <Animated.View style={{ flex: 1, overflow: 'hidden', borderRadius: round, transform: [{ translateY: to(-cut, 0) }] }}>
+            <Animated.View style={{ flex: 1, overflow: 'hidden', borderRadius: round, backgroundColor: colors.paper, transform: [{ translateY: to(cut, 0) }] }}>
+              <PageWays.Provider value={ways}>{children}</PageWays.Provider>
+            </Animated.View>
+          </Animated.View>
+        </Animated.View>
+      </View>
+    );
+  }
   return (
-    <Animated.View
-      pointerEvents={leaving || covered ? 'none' : 'auto'}
-      importantForAccessibility={leaving || covered ? 'no-hide-descendants' : 'auto'}
-      style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper, opacity: covered ? 0 : v.interpolate({ inputRange: [0, 0.6, 1], outputRange: [0, 1, 1] }), transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 90, 0] }) }] }]}
-    >
-      {children}
-    </Animated.View>
+    <View {...hidden} style={[StyleSheet.absoluteFill, { opacity: covered ? 0 : 1 }]}>
+      <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { backgroundColor: colors.text, opacity: v.interpolate({ inputRange: [0, 1], outputRange: [0, 0.1] }) }]} />
+      <Animated.View style={[StyleSheet.absoluteFill, { backgroundColor: colors.paper, opacity: calm ? v : 1, transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : W, 0] }) }] }]}>
+        <PageWays.Provider value={ways}>{children}</PageWays.Provider>
+      </Animated.View>
+      {!arrived && over}
+    </View>
   );
 }
 
 // ---------- small pieces
 
+/** The buttons along the top: glass with a hairline edge and next to no shadow. */
+export const topGlass: ViewStyle = { height: 36, borderRadius: 18, alignItems: 'center', justifyContent: 'center', backgroundColor: 'rgba(253,252,249,0.92)', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(22,24,29,0.12)' };
+
 export const frost: ViewStyle = { backgroundColor: 'rgba(255,255,255,0.6)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.75)' };
 
 export function ChipIcon({ name, onPress, label }: { name: IconName; onPress?: () => void; label: string }) {
   return (
-    <Press onPress={onPress} label={label} scale={0.88} style={[frost, { width: 38, height: 38, borderRadius: 19, alignItems: 'center', justifyContent: 'center' }]}>
+    <Press onPress={onPress} label={label} scale={0.88} style={[topGlass, { width: 36 }]}>
       <Icon name={name} size={17} width={1.9} />
-    </Press>
-  );
-}
-
-export function ChipText({ text, onPress, back }: { text: string; onPress?: () => void; back?: boolean }) {
-  return (
-    <Press onPress={onPress} label={text} style={[frost, { height: 38, borderRadius: 19, paddingLeft: back ? 9 : 14, paddingRight: 14, flexDirection: 'row', alignItems: 'center', gap: 4 }]}>
-      {back && <Icon name="chevL" size={15} width={2.3} />}
-      <Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.ink }}>{text}</Text>
     </Press>
   );
 }
@@ -180,16 +249,42 @@ export function SeeAll({ onPress }: { onPress: () => void }) {
   );
 }
 
-/** Soft fade so content that scrolls under the bottom bar dissolves into the paper. */
-export function BottomFade({ height = 170 }: { height?: number }) {
-  height += BOTTOM;
+/** What scrolls under the bottom bar goes into the paper over a short stretch just above it. `solid`: from the bottom of the screen to just under the top of the bar. */
+export function BottomFade({ solid = BOTTOM + 50 }: { solid?: number }) {
   return (
-    <LinearGradient
-      pointerEvents="none"
-      colors={['rgba(244,241,234,0)', 'rgba(244,241,234,0.3)', 'rgba(244,241,234,0.75)', colors.paper]}
-      locations={[0, 0.25, 0.42, 0.58]}
-      style={{ position: 'absolute', left: 0, right: 0, bottom: 0, height }}
-    />
+    <View pointerEvents="none" style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}>
+      <LinearGradient colors={['rgba(244,241,234,0)', 'rgba(244,241,234,0.12)', 'rgba(244,241,234,0.4)', 'rgba(244,241,234,0.74)', 'rgba(244,241,234,0.94)', colors.paper]} locations={[0, 0.2, 0.42, 0.66, 0.86, 1]} style={{ height: 45 }} />
+      <View style={{ height: solid, backgroundColor: colors.paper }} />
+    </View>
+  );
+}
+
+/** An older phone: only the strip behind the clock goes pale, where nothing lies at rest. */
+const PaleTop = () => <LinearGradient pointerEvents="none" colors={['rgba(244,241,234,0.96)', 'rgba(244,241,234,0.9)', 'rgba(244,241,234,0)']} locations={[0, 0.7, 1]} style={{ position: 'absolute', left: 0, right: 0, top: 0, height: TOP + 6 }} />;
+
+/** A scrolling page whose top goes blurry and pale behind the clock and the top buttons once it moves. */
+export function SoftTop({ children, height = 69, hold }: { children: React.ReactNode; height?: number; hold?: number }) {
+  const { pull } = useContext(PageWays);
+  if (pullLive) return (
+    <Soft top={softLive ? TOP + height : 0} hold={hold ?? 0.3} pull={!!pull} onPull={pull ? (e) => pull(e.nativeEvent) : undefined} style={{ flex: 1 }}>
+      {children}
+      {!softLive && <PaleTop />}
+    </Soft>
+  );
+  return (
+    <View style={{ flex: 1 }}>
+      {children}
+      <PaleTop />
+    </View>
+  );
+}
+
+/** The square box that is ticked when a note is selected. */
+export function TickBox({ on, size = 22 }: { on: boolean; size?: number }) {
+  return (
+    <View style={{ width: size, height: size, borderRadius: size * 0.27, borderWidth: on ? 0 : 1.5, borderColor: '#C9C3B5', backgroundColor: on ? colors.ink : colors.card, alignItems: 'center', justifyContent: 'center' }}>
+      {on && <Icon name="check" size={size * 0.64} width={3.4} color={colors.card} />}
+    </View>
   );
 }
 

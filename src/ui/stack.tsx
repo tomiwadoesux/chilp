@@ -67,37 +67,36 @@ export function Stack({ title, lines, count, band = 96, size = 160, empty, selec
   );
 }
 
-const SMALL: Record<number, number> = {
-  56: require('../../assets/stack/small-56.png'), 76: require('../../assets/stack/small-76.png'), 96: require('../../assets/stack/small-96.png'),
-  116: require('../../assets/stack/small-116.png'), 128: require('../../assets/stack/small-128.png'),
+const MID: Record<number, number> = {
+  56: require('../../assets/stack/mid-56.png'), 76: require('../../assets/stack/mid-76.png'), 96: require('../../assets/stack/mid-96.png'),
+  116: require('../../assets/stack/mid-116.png'), 128: require('../../assets/stack/mid-128.png'),
 };
-const SMALL_BAND = require('../../assets/stack/small-band.png');
-/** Where the band lies on the small drawing, for each of the five places on the large one. */
-const SMALL_TOP: Record<number, number> = { 56: 36, 76: 53, 96: 69, 116: 86, 128: 96 };
+const MID_BAND = require('../../assets/stack/mid-band.png');
+/** Where the band lies on this drawing, for each of the five places on the large one. */
+const MID_TOP: Record<number, number> = { 56: 41, 76: 59, 96: 78, 116: 96, 128: 107 };
 
 /**
- * The same closed stack drawn for a 132pt tile, so three fit across a phone. It is its own drawing, not the large one
- * made smaller, so every dither pixel is still one point. Selected, the front page turns blue and the count becomes a tick.
+ * A closed stack on a 148pt box, so three fit across a phone. It is its own drawing, not another one scaled, so every
+ * dither pixel is still one point. Selected, the count becomes a tick.
  */
 export function SmallStack({ title, lines, count, band, selected }: { title: string; lines: string[]; count: number; band: number; selected?: boolean }) {
-  const by = SMALL[band] ? band : 96;
-  const y = SMALL_TOP[by];
+  const by = MID[band] ? band : 96;
+  const y = MID_TOP[by];
   return (
-    // The last five points of the drawing hold only a few dots of shadow; the name may come up under them.
-    <View style={{ width: 132, height: 127 }}>
-      <Image source={SMALL[by]} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 0, top: 0, width: 132, height: 132 }} />
-      {selected && <View style={{ position: 'absolute', left: 27, top: 13, width: 78, height: 103, borderRadius: 2, backgroundColor: colors.ink }} />}
-      <Text allowFontScaling={false} numberOfLines={1} style={{ position: 'absolute', left: 32, top: 17, width: 68, fontFamily: fonts.serifBold, fontSize: 10.5, lineHeight: 12, color: selected ? colors.paper : colors.ink, includeFontPadding: false }}>{title}</Text>
-      <FrontLines lines={lines} left={32} top={32} bottom={113} band={[y, y + 20]} gap={3} size={7} pitch={9.5} width={68} color={selected ? 'rgba(244,241,234,0.78)' : colors.inkSoft} />
-      <View style={{ position: 'absolute', left: 20, top: selected ? y - 2 : y, width: 92, height: selected ? 24 : 20, backgroundColor: colors.paper }} />
-      <Image source={SMALL_BAND} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 20, top: y, width: 92, height: 20 }} />
+    // The last six points of the drawing hold only a few dots of shadow; the name may come up under them.
+    <View style={{ width: 148, height: 142 }}>
+      <Image source={MID[by]} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 0, top: 0, width: 148, height: 148 }} />
+      <Text allowFontScaling={false} numberOfLines={1} style={{ position: 'absolute', left: 36, top: 19, width: 76, fontFamily: fonts.serifBold, fontSize: 11.5, lineHeight: 13, color: colors.ink, includeFontPadding: false }}>{title}</Text>
+      <FrontLines lines={lines} left={36} top={36} bottom={127} band={[y, y + 22]} gap={3} size={8} pitch={10.5} width={76} color={colors.inkSoft} />
+      <View style={{ position: 'absolute', left: 22, top: y, width: 104, height: 22, backgroundColor: colors.paper }} />
+      <Image source={MID_BAND} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 22, top: y, width: 104, height: 22 }} />
       {selected ? (
-        <View style={{ position: 'absolute', right: 23, top: y + 2, width: 16, height: 16, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
-          <Svg width={12} height={12} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={colors.ink} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
+        <View style={{ position: 'absolute', right: 25, top: y + 2, width: 18, height: 18, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
+          <Svg width={13} height={13} viewBox="0 0 24 24"><Path d="M5 12.5l4.5 4.5L19 7.5" stroke={colors.ink} strokeWidth={3.4} strokeLinecap="round" strokeLinejoin="round" fill="none" /></Svg>
         </View>
       ) : (
-        <View style={{ position: 'absolute', right: 25, top: y + 4, minWidth: 12, height: 12, paddingHorizontal: 2, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
-          <Text allowFontScaling={false} style={{ fontFamily: fonts.sansBold, fontSize: 9, lineHeight: 12, color: colors.ink, includeFontPadding: false }}>{count}</Text>
+        <View style={{ position: 'absolute', right: 27, top: y + 4, minWidth: 14, height: 14, paddingHorizontal: 2, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
+          <Text allowFontScaling={false} style={{ fontFamily: fonts.sansBold, fontSize: 10, lineHeight: 14, color: colors.ink, includeFontPadding: false }}>{count}</Text>
         </View>
       )}
     </View>

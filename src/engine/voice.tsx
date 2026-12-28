@@ -31,9 +31,15 @@ type Voice = {
   letGo: () => void;
   finish: () => void;
   cancel: () => void;
+  /** Search: listen, finger lifted after a hold, done, use the keyboard instead, never mind. */
+  seek: () => void;
+  askLetGo: () => void;
+  askDone: () => void;
+  askType: () => void;
+  askCancel: () => void;
 };
 const none = () => {};
-const Ctx = createContext<Voice>({ permitted: false, ask: async () => false, toggle: none, release: none, listen: none, letGo: none, finish: none, cancel: none });
+const Ctx = createContext<Voice>({ permitted: false, ask: async () => false, toggle: none, release: none, listen: none, letGo: none, finish: none, cancel: none, seek: none, askLetGo: none, askDone: none, askType: none, askCancel: none });
 export const useVoice = () => useContext(Ctx);
 
 /**
@@ -69,7 +75,8 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     // Never keep listening from the background; what was said is kept.
     const sub = AppState.addEventListener('change', (a) => {
       if (a !== 'background') return;
-      if (useStore.getState().compose === 'hear') void finish(); else void stop();
+      const c = useStore.getState().compose;
+      if (c === 'hear') void finish(); else if (c === 'ask') void askDone(); else void stop();
     });
     const timer = setInterval(() => void peek(), PEEK_MS);
     return () => { sub.remove(); clearInterval(timer); };
@@ -91,7 +98,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     const st = useStore.getState();
     const mine = ++take.current;
     askedNow.current = false;
-    st.set({ error: '', transcript: '', lastNote: '', live: '' });
+    st.set({ error: '', transcript: '', lastNote: '', live: '', change: '' });
     try {
       if (!permitted) {
         askedNow.current = true;
@@ -102,17 +109,19 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       phrases.current = new Phrases(RATE);
       rate.current = RATE;
       st.set({ phase: 'listening' });
-      if (FILM && (await playClip(mine))) { thud(); return; }
+      if (FILM && (await playClip(mine))) { feel(); return; }
       await stream.start();
       if (take.current !== mine) { try { stream.stop(); } catch { /* already stopped */ } return; }
       rate.current = stream.sampleRate || RATE;
       if (rate.current !== RATE) phrases.current = new Phrases(rate.current);
       // The microphone is running: this is the moment to feel it.
-      thud();
+      feel();
     } catch (e: any) {
       if (take.current !== mine) return;
       st.set({ phase: 'idle', error: String(e?.message ?? e) });
       if (useStore.getState().compose === 'hear') useStore.getState().settle();
+      // No microphone: Search carries on with the keyboard.
+      if (useStore.getState().compose === 'ask') askType();
     }
   }
 
@@ -190,6 +199,41 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     else if (phase === 'idle') void start();
   }
 
+  /** A soft tap as words land in a note, unless it is turned off in Settings. */
+  function landed(kind: Haptics.NotificationFeedbackType) { if (useStore.getState().prefs.written) void Haptics.notificationAsync(kind); }
+
+  /** The tap in the hand when recording begins, unless it is turned off in Settings. */
+  function feel() { if (useStore.getState().prefs.buzz) thud(); }
+
+  function seek() {
+    const st = useStore.getState();
+    if (st.compose !== 'idle') return;
+    st.set({ compose: 'ask', asking: true, asked: [], live: '', transcript: '', lastNote: '', error: '' });
+    if (st.phase === 'idle') void start();
+  }
+  function askLetGo() {
+    if (askedNow.current && useStore.getState().phase !== 'listening') return;
+    void askDone();
+  }
+  async function askDone() {
+    if (useStore.getState().compose !== 'ask' || finishing.current) return;
+    if (useStore.getState().phase === 'listening') { finishing.current = true; await stop(); finishing.current = false; } else take.current++;
+    const st = useStore.getState();
+    if (st.compose !== 'ask') return;
+    const all = st.asked.join(' ').trim();
+    st.set({ asking: false, asked: [], live: '' });
+    st.answer(all);
+  }
+  /** Turn the mic off and keep nothing of it. */
+  function hush() {
+    take.current++;
+    queue.current = [];
+    try { stream.stop(); } catch { /* not running */ }
+    useStore.getState().set({ asking: false, asked: [], live: '', phase: 'idle' });
+  }
+  function askType() { if (useStore.getState().compose !== 'ask') return; hush(); useStore.getState().answer('', true); }
+  function askCancel() { if (useStore.getState().compose !== 'ask') return; hush(); useStore.getState().set({ compose: 'idle' }); }
+
   function samples(p: Int16Array): ArrayBuffer {
     const pcm = p.buffer as ArrayBuffer;
     return rate.current === RATE ? pcm : resample(pcm, rate.current, RATE);
@@ -235,6 +279,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (take.current !== mine) return;
       st.set({ live: '' });
       if (!stt.text) return;
+      if (useStore.getState().asking) { st.set({ asked: [...useStore.getState().asked, stt.text] }); return; }
       // Said into the New note button: keep the words on the white until the talking is done.
       if (useStore.getState().compose === 'hear') { st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return; }
       st.set({ transcript: stt.text, error: '' });
@@ -244,7 +289,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (cmd) {
         const out = useStore.getState().perform(cmd);
         st.set({ lastNote: out.note, lastTiming: null, tick: useStore.getState().tick + 1 });
-        void Haptics.notificationAsync(out.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+        landed(out.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
         return;
       }
 
@@ -252,7 +297,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       let now = useStore.getState();
       let noteId = now.currentNoteId();
       if (!noteId) {
-        const fresh = now.addNote(now.currentFolder() ?? 'Inbox');
+        const fresh = now.addNote(now.currentFolder() ?? now.prefs.place);
         noteId = fresh.id;
         now.push({ name: 'note', id: fresh.id });
         now = useStore.getState();
@@ -262,7 +307,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (note.kind === 'text' || note.kind === 'poem') {
         const said = useStore.getState().say(noteId, stt.text);
         st.set({ lastNote: said, lastTiming: { totalMs: stt.ms, source: 'code', sttMs: stt.ms } as any, tick: useStore.getState().tick + 1 });
-        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        landed(Haptics.NotificationFeedbackType.Success);
         return;
       }
       const model = st.mode === 'device' && st.llmLoaded ? 'device' : 'cloud';
@@ -270,7 +315,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       useStore.getState().commit(noteId, turn, turn.history);
       st.set({ tick: useStore.getState().tick + 1 });
       void logTurn(note.list, turn);
-      void Haptics.notificationAsync(
+      landed(
         turn.result.rejected.length && !turn.result.applied.length
           ? Haptics.NotificationFeedbackType.Warning
           : Haptics.NotificationFeedbackType.Success,
@@ -285,7 +330,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <Ctx.Provider value={{ permitted, ask, toggle, release: () => void stop(), listen, letGo, finish: () => void finish(), cancel }}>
+    <Ctx.Provider value={{ permitted, ask, toggle, release: () => void stop(), listen, letGo, finish: () => void finish(), cancel, seek, askLetGo, askDone: () => void askDone(), askType, askCancel }}>
       {children}
     </Ctx.Provider>
   );

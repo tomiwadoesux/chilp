@@ -3,7 +3,7 @@ import * as FS from 'expo-file-system/legacy';
 import { applyOps, emptyList, newId } from './core/ops';
 import { pointersFor, route } from './core/router';
 import { parseAppCommand, resolveName, type AppCommand } from './core/appcmd';
-import type { ListState, Timing } from './core/types';
+import type { ListState, Op, Timing } from './core/types';
 import type { Turn } from './engine/pipeline';
 import { DEMO_FOLDERS, DEMO_NOTES } from './demo';
 
@@ -11,7 +11,9 @@ export type Phase = 'idle' | 'listening' | 'transcribing' | 'thinking';
 /** A note is a checklist, plain text, or a poem. Text keeps paragraphs and a poem keeps its lines, both in `body`. */
 export type Kind = 'list' | 'text' | 'poem';
 export type Note = { id: string; title: string; folder: string; list: ListState; updatedAt: number; pinned: boolean; kind?: Kind; body?: string };
-export type Route = { name: 'note'; id: string } | { name: 'folder'; folder: string } | { name: 'folders' } | { name: 'recent' } | { name: 'search' };
+/** Where on the screen something was when it was tapped, so its page can grow out of it. */
+export type Spot = { x: number; y: number; w: number; h: number };
+export type Route = { name: 'note'; id: string; from?: Spot } | { name: 'folder'; folder: string; from?: Spot } | { name: 'folders' } | { name: 'recent' } | { name: 'search' };
 export type View2 = 'grid' | 'list';
 /** Where the band sits on a folder's stack, in points from the top of the 160pt drawing. */
 export const BAND_POS = [56, 76, 96, 116, 128] as const;
@@ -19,9 +21,29 @@ export const BAND_POS = [56, 76, 96, 116, 128] as const;
 export type Mode = 'cloud' | 'device';
 export type Download = { state: 'none' | 'downloading' | 'loading' | 'ready' | 'error'; pct: number; error?: string };
 
-type Saved = { notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; made?: Record<string, number>; folderView?: View2; recentView?: View2 };
+/** What is chosen in Settings. */
+export type Prefs = { talk: 'both' | 'hold' | 'tap'; place: string; sorted: boolean; size: number;
+  /** Small taps in the hand: when recording starts, when something is written, when an item is ticked. */
+  buzz: boolean; written: boolean; tick: boolean };
+const PREFS: Prefs = { talk: 'both', place: 'Inbox', sorted: false, size: 1, buzz: true, written: true, tick: false };
+
+type Saved = { prefs?: Prefs; notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; made?: Record<string, number>; folderView?: View2; recentView?: View2 };
 
 type Store = Saved & {
+  prefs: Prefs;
+  setPref: (p: Partial<Prefs>) => void;
+  /** Settings, which comes in from the left over Home. */
+  settingsOpen: boolean;
+  /** What just changed in the open note, in a few words, for the pill beside the mic. Empty when there is nothing to undo. */
+  change: string;
+  /** Talking to Search: the words go to it, and never into a note. */
+  asking: boolean;
+  asked: string[];
+  /** The stack whose picture is on its way between Home and its own page. */
+  flying: string;
+  pinSelected: (on: boolean) => void;
+  moveSelected: (folder: string) => void;
+  moveNote: (id: string, folder: string) => void;
   hydrated: boolean;
   path: Route[];
   phase: Phase;
@@ -42,8 +64,10 @@ type Store = Saved & {
   folderView: View2;
   recentView: View2;
   newFolderOpen: boolean;
-  /** The New note button: at rest, open into mic and pen, listening, or handing over to the new note. */
-  compose: 'idle' | 'open' | 'hear' | 'solid';
+  /** Choosing a stack to move notes to. */
+  moving: boolean;
+  /** The New note button: at rest, open into mic and pen, listening, asking Search something, or handing over to the next page. */
+  compose: 'idle' | 'open' | 'hear' | 'ask' | 'solid';
   /** Finished phrases said into a new note, before it is written. */
   spoken: string[];
   /** The phrase still being said, as far as it has been read back. */
@@ -73,6 +97,8 @@ type Store = Saved & {
   say: (noteId: string, said: string) => string;
   typed: (noteId: string, line: string) => void;
   settle: () => void;
+  /** Done asking: the answers come up under the white. `keys`: with the keyboard, and nothing asked yet. */
+  answer: (asked: string, keys?: boolean) => void;
   pen: () => void;
   seedDemo: () => void;
   addFolder: (name: string, band?: number) => void;
@@ -92,8 +118,8 @@ const oldFile = () => `${FS.documentDirectory}list.json`;
 
 export const useStore = create<Store>((set, get) => {
   const persist = () => {
-    const { notes, folders, mode, onboarded, bands, made, folderView, recentView } = get();
-    FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, made, folderView, recentView } satisfies Saved)).catch(() => {});
+    const { notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs } = get();
+    FS.writeAsStringAsync(file(), JSON.stringify({ notes, folders, mode, onboarded, bands, made, folderView, recentView, prefs } satisfies Saved)).catch(() => {});
   };
   const patchNote = (id: string, f: (n: Note) => Note) => {
     set({ notes: get().notes.map((n) => (n.id === id ? f(n) : n)) });
@@ -114,6 +140,26 @@ export const useStore = create<Store>((set, get) => {
   };
 
   return {
+    prefs: PREFS,
+    setPref: (p) => { set({ prefs: { ...get().prefs, ...p } }); persist(); },
+    settingsOpen: false,
+    change: '',
+    asking: false,
+    asked: [],
+    flying: '',
+    pinSelected: (on) => {
+      const sel = new Set(get().selected);
+      // Home holds three pins.
+      let room = 3 - get().notes.filter((n) => n.pinned).length;
+      set({ notes: get().notes.map((n) => (!sel.has(n.id) || n.pinned === on || (on && room-- <= 0) ? n : { ...n, pinned: on })), selected: [], editing: false });
+      persist();
+    },
+    moveSelected: (folder) => {
+      const sel = new Set(get().selected);
+      set({ notes: get().notes.map((n) => (sel.has(n.id) ? { ...n, folder } : n)), selected: [], editing: false });
+      persist();
+    },
+    moveNote: (id, folder) => { patchNote(id, (n) => ({ ...n, folder })); set({ lastNote: `Moved to ${folder}`, change: '' }); },
     notes: [],
     folders: ['Inbox'],
     mode: null,
@@ -137,6 +183,7 @@ export const useStore = create<Store>((set, get) => {
     folderView: 'grid',
     recentView: 'grid',
     newFolderOpen: false,
+    moving: false,
     compose: 'idle',
     spoken: [],
     live: '',
@@ -151,7 +198,7 @@ export const useStore = create<Store>((set, get) => {
         const info = await FS.getInfoAsync(file());
         if (info.exists) {
           const s = JSON.parse(await FS.readAsStringAsync(file())) as Partial<Saved>;
-          set({ notes: s.notes ?? [], folders: s.folders?.length ? s.folders : ['Inbox'], mode: s.mode ?? null, onboarded: !!s.onboarded, bands: s.bands ?? {}, made: s.made ?? {}, folderView: s.folderView ?? 'grid', recentView: s.recentView ?? 'grid' });
+          set({ notes: s.notes ?? [], folders: s.folders?.length ? s.folders : ['Inbox'], mode: s.mode ?? null, onboarded: !!s.onboarded, bands: s.bands ?? {}, made: s.made ?? {}, folderView: s.folderView ?? 'grid', recentView: s.recentView ?? 'grid', prefs: { ...PREFS, ...(s.prefs ?? {}) } });
         } else {
           // One list from the first proof app becomes the first note.
           const old = await FS.getInfoAsync(oldFile());
@@ -168,7 +215,7 @@ export const useStore = create<Store>((set, get) => {
       set(p);
       if ('mode' in p || 'onboarded' in p || 'folderView' in p || 'recentView' in p) persist();
     },
-    push: (r) => set({ path: [...get().path, r], editing: false, selected: [] }),
+    push: (r) => set({ path: [...get().path, r], editing: false, selected: [], change: '' }),
     pop: () => {
       const top = get().path[get().path.length - 1];
       set({ path: get().path.slice(0, -1), editing: false, selected: [] });
@@ -260,6 +307,7 @@ export const useStore = create<Store>((set, get) => {
       } else if (n.kind === 'poem') { next = body && !body.endsWith('\n\n') ? body + '\n' + t : body + t; note = `Added “${t}”`; }
       else { const s2 = /[.!?]$/.test(t) ? t : t + '.'; next = !body || body.endsWith('\n\n') ? body + cap1(s2) : body + ' ' + cap1(s2); note = 'Added'; }
       patchNote(noteId, (x) => ({ ...x, body: next, updatedAt: Date.now() }));
+      set({ change: note });
       return note;
     },
 
@@ -271,7 +319,7 @@ export const useStore = create<Store>((set, get) => {
       if (isWritten(n)) { get().say(noteId, t); set({ tick: get().tick + 1 }); return; }
       const ops = route(t, pointersFor(n.list.items)) ?? route('add ' + t) ?? [{ op: 'add' as const, items: [{ name: t }] }];
       const r = applyOps(n.list, ops, get().histories[noteId] ?? []);
-      set({ histories: { ...get().histories, [noteId]: r.history.slice(-50) }, tick: get().tick + 1 });
+      set({ histories: { ...get().histories, [noteId]: r.history.slice(-50) }, tick: get().tick + 1, change: told(r.applied) });
       patchNote(noteId, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
     },
 
@@ -300,18 +348,32 @@ export const useStore = create<Store>((set, get) => {
         list = r.state; hist = r.history;
       }
       isList = isList && list.items.length > 0;
-      const n = get().addNote(get().currentFolder() ?? 'Inbox', undefined, isList ? 'list' : 'text');
+      const n = get().addNote(get().currentFolder() ?? get().prefs.place, undefined, isList ? 'list' : 'text');
       if (isList) {
         set({ histories: { ...get().histories, [n.id]: hist } });
-        patchNote(n.id, (x) => ({ ...x, list }));
+        patchNote(n.id, (x) => ({ ...x, list: { ...list, grouped: x.list.grouped } }));
       } else for (const p of said) get().say(n.id, p);
+      set({ change: '' });
       handOver(n.id);
+    },
+
+    answer: (asked, keys) => {
+      const here = get().path[get().path.length - 1]?.name === 'search';
+      if (!asked && !keys) { set({ compose: 'idle' }); return; }
+      set({ searchQuery: asked, wantsKeyboard: !!keys });
+      // Asked again from the answers: the white goes back into the button and the new ones are there.
+      if (here) { set({ compose: 'idle' }); return; }
+      set({ compose: 'solid' });
+      setTimeout(() => {
+        set({ path: [...get().path, { name: 'search' }], editing: false, selected: [] });
+        setTimeout(() => set({ compose: 'idle' }), 400);
+      }, 300);
     },
 
     /** The pen: the same new note, with the keyboard up. */
     pen: () => {
       if (get().compose !== 'open') return;
-      const n = get().addNote(get().currentFolder() ?? 'Inbox');
+      const n = get().addNote(get().currentFolder() ?? get().prefs.place);
       set({ wantsKeyboard: true });
       handOver(n.id);
     },
@@ -338,7 +400,7 @@ export const useStore = create<Store>((set, get) => {
 
     addNote: (folder, title, kind = 'list') => {
       title = title ?? (kind === 'poem' ? 'New poem' : kind === 'text' ? 'New note' : 'New list');
-      const note: Note = { id: newId(), title, folder, list: emptyList(title), updatedAt: Date.now(), pinned: false, kind, body: '' };
+      const note: Note = { id: newId(), title, folder, list: { ...emptyList(title), grouped: kind === 'list' && get().prefs.sorted }, updatedAt: Date.now(), pinned: false, kind, body: '' };
       set({ notes: [...get().notes, note] });
       persist();
       return note;
@@ -364,10 +426,13 @@ export const useStore = create<Store>((set, get) => {
       const n = get().notes.find((x) => x.id === noteId);
       if (!n) return;
       pushHistory(noteId, n.list);
+      const it = n.list.items.find((i) => i.id === itemId);
+      if (it) set({ change: `${it.checked ? 'Unticked' : 'Ticked'} ${it.name}`, transcript: '', lastNote: '' });
       patchNote(noteId, (x) => ({ ...x, updatedAt: Date.now(), list: { ...x.list, items: x.list.items.map((i) => (i.id === itemId ? { ...i, checked: !i.checked } : i)) } }));
     },
 
     undo: (id) => {
+      set({ change: '', transcript: '', lastNote: '' });
       const cur = get().notes.find((n) => n.id === id);
       if (cur && isWritten(cur)) {
         const b = get().bodies[id] ?? [];
@@ -390,7 +455,7 @@ export const useStore = create<Store>((set, get) => {
         : turn.ops.some((o) => o.op === 'noop')
           ? (turn.ops.find((o) => o.op === 'noop') as any).reason ?? 'Nothing to change'
           : '';
-      set({ histories: { ...get().histories, [noteId]: history.slice(-50) }, lastTiming: turn.timing, lastNote: note });
+      set({ histories: { ...get().histories, [noteId]: history.slice(-50) }, lastTiming: turn.timing, lastNote: note, change: told(turn.result.applied) });
       patchNote(noteId, (n) => ({ ...n, list: turn.result.state, updatedAt: Date.now() }));
     },
 
@@ -419,7 +484,7 @@ export const useStore = create<Store>((set, get) => {
           return { ok: true, note: `Made the stack ${f}` };
         }
         case 'newList': {
-          let target = s.currentFolder() ?? 'Inbox';
+          let target = s.currentFolder() ?? get().prefs.place;
           if (c.folder) {
             const f = resolveName(c.folder, folderNames);
             if (f) target = f; else { s.addFolder(c.folder); target = c.folder; }
@@ -459,6 +524,24 @@ export const useStore = create<Store>((set, get) => {
     },
   };
 });
+
+/** One change to a list, said back in a few words. */
+function told(ops: Op[]): string {
+  const few = (n: string[]) => (n.length <= 2 ? n.join(' and ') : `${n[0]}, ${n[1]} and ${n.length - 2} more`);
+  let out = '';
+  for (const o of ops) {
+    if (o.op === 'add') out = `Added ${few(o.items.map((i) => i.name))}`;
+    else if (o.op === 'check') out = `Ticked ${few(o.items)}`;
+    else if (o.op === 'uncheck') out = `Unticked ${few(o.items)}`;
+    else if (o.op === 'remove') out = `Removed ${few(o.items)}`;
+    else if (o.op === 'rename') out = `Changed ${o.from} to ${o.to}`;
+    else if (o.op === 'move') out = `Moved ${o.item} to the ${o.to}`;
+    else if (o.op === 'regroup') out = o.by === 'section' ? 'Sorted the list' : 'Back in spoken order';
+    else if (o.op === 'clear') out = 'Cleared the list';
+    else if (o.op === 'undo') out = '';
+  }
+  return out;
+}
 
 /** Small helpers shared by screens. */
 const cap1 = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);

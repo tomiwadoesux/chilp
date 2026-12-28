@@ -1,14 +1,16 @@
-import React, { useEffect, useState } from 'react';
-import { BackHandler, Linking, StyleSheet, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { Animated, BackHandler, Linking, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { useStore, type Route } from './src/store';
 import { colors, fontFiles } from './src/ui/theme';
 import { VoiceProvider } from './src/engine/voice';
 import { Onboarding } from './src/ui/Onboarding';
-import { Home, NoteScreen, FolderScreen, FoldersScreen, RecentScreen, SearchScreen } from './src/ui/screens';
+import { Flight, Home, NoteScreen, FolderScreen, FoldersScreen, RecentScreen } from './src/ui/screens';
+import { SearchScreen } from './src/ui/search';
+import { settingsBack } from './src/ui/settings';
 import { OnTop } from './src/ui/compose';
-import { Page, setInsets } from './src/ui/parts';
+import { calm, comingOf, Page, setInsets, stage } from './src/ui/parts';
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { modelsOnPhone, startDeviceSetup } from './src/engine/setup';
 
@@ -25,27 +27,54 @@ function Pages({ path }: { path: Route[] }) {
   }
   const fresh = useStore((s) => s.freshId);
   const all = st.leaving ? [...path, st.leaving] : path;
+  /** How far in each page is. The one under it moves by the same number, so the two always go together. */
+  const values = useRef(new Map<string, Animated.Value>()).current;
+  const keyOf = (r: Route, i: number) => i + ':' + r.name + ':' + (r.name === 'note' ? r.id : r.name === 'folder' ? r.folder : '');
+  const valueOf = (i: number) => { const k = keyOf(all[i], i); if (!values.has(k)) values.set(k, new Animated.Value(0)); return values.get(k)!; };
+  const ways = useRef(new Map<string, ReturnType<typeof comingOf>>()).current;
+  // How a page came is how it goes, whatever has changed since.
+  const wayOf = (i: number) => { const k = keyOf(all[i], i); if (!ways.has(k)) ways.set(k, comingOf(all[i], fresh)); return ways.get(k)!; };
+  // Pages that are gone leave nothing behind, however they went.
+  useEffect(() => { const now = new Set(all.map(keyOf)); for (const k of [...values.keys()]) if (!now.has(k)) { values.delete(k); ways.delete(k); } });
+  /** What the page above does to the one below: a note leaves it a little smaller, any other page pushes it aside. */
+  const under = (i: number) => {
+    if (i >= all.length || calm) return undefined;
+    const v = valueOf(i), grow = wayOf(i) === 'grow';
+    return { transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [0, grow ? 0 : -112] }) }, { scale: v.interpolate({ inputRange: [0, 1], outputRange: [1, grow ? 0.94 : 1] }) }] };
+  };
   return (
     <>
-      <View
+      <Animated.View
         collapsable={false}
         pointerEvents={path.length ? 'none' : 'auto'}
         importantForAccessibility={path.length ? 'no-hide-descendants' : 'auto'}
-        style={[StyleSheet.absoluteFill, { opacity: st.settled >= 0 ? 0 : 1 }]}
+        style={[StyleSheet.absoluteFill, { opacity: st.settled >= 0 ? 0 : 1 }, under(0)]}
       >
         <OnTop.Provider value={path.length === 0}><Home /></OnTop.Provider>
-      </View>
-      {all.map((r, i) => (
-        <Page key={i + ':' + JSON.stringify(r)} leaving={i >= path.length} covered={i < st.settled} still={r.name === 'note' && r.id === fresh} onIn={() => setSt((s) => ({ ...s, settled: Math.min(i, s.path.length - 1) }))} onGone={() => setSt((s) => ({ ...s, leaving: null }))}>
-          <OnTop.Provider value={i === path.length - 1}>
-            {r.name === 'note' && <NoteScreen id={r.id} />}
-            {r.name === 'folder' && <FolderScreen name={r.folder} />}
-            {r.name === 'folders' && <FoldersScreen />}
-            {r.name === 'recent' && <RecentScreen />}
-            {r.name === 'search' && <SearchScreen />}
-          </OnTop.Provider>
-        </Page>
-      ))}
+      </Animated.View>
+      {all.map((r, i) => {
+        const k = keyOf(r, i), v = valueOf(i);
+        return (
+          <Animated.View key={k} pointerEvents="box-none" style={[StyleSheet.absoluteFill, under(i + 1)]}>
+            <Page
+              v={v} way={wayOf(i)} from={'from' in r ? r.from : undefined} leaving={i >= path.length} covered={i < st.settled}
+              over={r.name === 'folder' && r.from ? <Flight name={r.folder} from={r.from} v={v} /> : undefined}
+              onIn={() => setSt((s) => ({ ...s, settled: Math.min(i, s.path.length - 1) }))}
+              onLift={() => setSt((s) => ({ ...s, settled: Math.min(s.settled, i - 1) }))}
+              onGone={() => { values.delete(k); ways.delete(k); setSt((s) => ({ ...s, leaving: null })); }}
+              onClose={() => useStore.getState().pop()}
+            >
+              <OnTop.Provider value={i === path.length - 1}>
+                {r.name === 'note' && <NoteScreen id={r.id} />}
+                {r.name === 'folder' && <FolderScreen name={r.folder} flown={!!r.from} />}
+                {r.name === 'folders' && <FoldersScreen />}
+                {r.name === 'recent' && <RecentScreen />}
+                {r.name === 'search' && <SearchScreen />}
+              </OnTop.Provider>
+            </Page>
+          </Animated.View>
+        );
+      })}
     </>
   );
 }
@@ -76,7 +105,7 @@ function Root() {
         const s = useStore.getState();
         if (!s.notes.some((n) => n.title === 'Evening pages 1')) s.seedDemo();
         const set = useStore.getState().set;
-        set({ onboarded: true, newFolderOpen: false, newFolderName: '', editing: false, selected: [] });
+        set({ onboarded: true, settingsOpen: false, newFolderOpen: false, newFolderName: '', editing: false, selected: [] });
         const byTitle = (t: string) => useStore.getState().notes.find((n) => n.title === t)?.id ?? '';
         switch (m[1]) {
           case 'folders': set({ path: [{ name: 'folders' }] }); break;
@@ -103,8 +132,11 @@ function Root() {
   // The Android back button walks back through the app before leaving it.
   useEffect(() => {
     const sub = BackHandler.addEventListener('hardwareBackPress', () => {
-      if (useStore.getState().path.length === 0) return false;
-      useStore.getState().pop();
+      const s = useStore.getState();
+      if (s.settingsOpen) { (settingsBack.current ?? (() => s.set({ settingsOpen: false })))(); return true; }
+      if (s.editing) { s.set({ editing: false, selected: [] }); return true; }
+      if (s.path.length === 0) return false;
+      s.pop();
       return true;
     });
     return () => sub.remove();
@@ -116,7 +148,7 @@ function Root() {
     <VoiceProvider>
       <StatusBar style="dark" />
       {!onboarded ? <Onboarding key={`i${insets.top}:${insets.bottom}`} /> : (
-        <View key={`i${insets.top}:${insets.bottom}`} style={{ flex: 1, backgroundColor: colors.paper }}>
+        <View key={`i${insets.top}:${insets.bottom}`} ref={(v) => { stage.root = v; }} collapsable={false} onLayout={(e) => { stage.w = e.nativeEvent.layout.width; stage.h = e.nativeEvent.layout.height; }} style={{ flex: 1, backgroundColor: colors.paper, overflow: 'hidden' }}>
           <Pages path={path} />
         </View>
       )}
