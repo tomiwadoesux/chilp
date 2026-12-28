@@ -35,8 +35,8 @@ struct Onboarding: View {
                         withAnimation { prepared = true }
                     }
             default:
-                OnboardPage(art: "temple", headline: "It listens only\nwhile you hold.",
-                            text: "Let go and it stops. What you say while holding the button becomes your notes.",
+                OnboardPage(art: "temple", headline: "It listens only\nwhen you ask.",
+                            text: "Hold the button and let go when you are done, or tap to start and tap to stop. What you say in between becomes your notes.",
                             dot: nil, button: "Allow microphone", icon: "mic.fill", enabled: true,
                             foot: "Your iPhone will ask you to confirm.") {
                     Task {
@@ -74,7 +74,7 @@ struct OnboardPage: View {
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .padding(.horizontal, 14).padding(.vertical, 12)
                 .accessibilityHidden(true)
-            Text(headline).font(Face.serif(38, bold: true)).foregroundStyle(Ink.ink)
+            Text(headline).font(Face.serif(38, bold: true)).foregroundStyle(Ink.text)
                 .multilineTextAlignment(.center).lineSpacing(-2)
             Text(text).font(Face.ui(16)).foregroundStyle(Ink.soft)
                 .multilineTextAlignment(.center).lineSpacing(4)

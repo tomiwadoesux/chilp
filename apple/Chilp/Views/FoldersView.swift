@@ -47,7 +47,7 @@ struct HomeView: View {
                             NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
                         }
                         .padding(.leading, 4).padding(.top, 10).frame(minHeight: 36)
-                        FolderGrid(folders: Array(model.folders.prefix(5)), zoom: zoom).riseIn(2)
+                        SmallFolders(folders: Array(model.folders.prefix(5)), zoom: zoom).padding(.top, 4).riseIn(2)
                     }
                     .padding(.horizontal, 16)
                     .padding(.top, 52)
@@ -137,48 +137,49 @@ struct NoteRows: View {
     }
 }
 
-/// Up to five drawn folders: three on the first row, two centred on the second.
-struct FolderGrid: View {
+/// Folders three to a row, on Home and in Edit folders. The first column's band starts on the page's left margin,
+/// the third one's ends on the right margin, and the middle one is centred. In edit mode a tap selects.
+struct SmallFolders: View {
     @Environment(AppModel.self) private var model
     let folders: [(name: String, count: Int)]
-    let zoom: Namespace.ID
-
-    /// Three to a row. The bands run from margin to margin with equal gaps, each drawing at one point per dither pixel;
-    /// only a phone too narrow for that gets smaller ones.
-    static func scale(_ w: CGFloat) -> CGFloat { min(1, (w - 16) / 336) }
+    var editing = false
+    var zoom: Namespace.ID? = nil
 
     var body: some View {
+        // The drawing, the name and, on Home, the day it last changed, then the gap to the next row.
+        let row: CGFloat = editing ? 148 + 20 : 165 + 18
         GeometryReader { g in
-            let w = g.size.width
-            let u = Self.scale(w)
-            let step = 112 * u + (w - 336 * u) / 2
+            let x: [CGFloat] = [-20, (g.size.width - 132) / 2, g.size.width - 112]
             ZStack(alignment: .topLeading) {
-                ForEach(Array(folders.prefix(5).enumerated()), id: \.offset) { i, f in
-                    Button { model.path.append(.folder(f.name)) } label: { tile(f.name, f.count, 160 * u) }
-                        .buttonStyle(Press(scale: 0.95))
-                        .matchedTransitionSource(id: f.name, in: zoom)
-                        .offset(x: CGFloat(i % 3) * step - 24 * u, y: CGFloat(i / 3) * (160 * u + 50))
+                ForEach(Array(folders.enumerated()), id: \.element.name) { i, f in
+                    place(f).offset(x: x[i % 3], y: CGFloat(i / 3) * row)
                 }
             }
         }
-        .frame(height: CGFloat((min(folders.count, 5) + 2) / 3) * (160 * Self.scale(UIScreen.main.bounds.width - 32) + 50))
+        .frame(height: CGFloat((folders.count + 2) / 3) * row)
     }
 
-    func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
+    @ViewBuilder func place(_ f: (name: String, count: Int)) -> some View {
+        let button = Button { if editing { model.toggleFolder(f.name) } else { model.path.append(.folder(f.name)) } } label: { tile(f.name, f.count) }
+            .buttonStyle(Press(scale: 0.95))
+        if let zoom { button.matchedTransitionSource(id: f.name, in: zoom) } else { button }
+    }
+
+    func tile(_ name: String, _ count: Int) -> some View {
         let front = model.notesIn(name).first
-        return VStack(spacing: 2) {
-            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size)
-            VStack(spacing: 1) {
-                Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(maxWidth: 112)
-                Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)
+        let on = editing && model.selectedFolders.contains(name)
+        return VStack(spacing: 0) {
+            SmallStack(title: front?.title ?? "", lines: front?.lines ?? [], count: count, band: model.bandOf(name), selected: on)
+            Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(maxWidth: 116).frame(height: 18).padding(.top, 3)
+            if !editing {
+                Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft).frame(height: 16).padding(.top, 1)
             }
-            .padding(.top, 2)
         }
-        .frame(width: size)
-        // The drawing is wider than its band; only the band's width answers a tap, so neighbours never steal one.
-        .contentShape(Rectangle().size(width: size * 0.7, height: size + 40).offset(x: size * 0.15))
+        .frame(width: 132)
+        .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(name), \(count) notes")
+        .accessibilityAddTraits(on ? .isSelected : [])
     }
 }
 
@@ -492,6 +493,11 @@ struct AllFoldersView: View {
         ListScreen(folders: true) {
             VStack(spacing: 0) {
                 PageTitle(title: "Folders", sub: model.editing ? "Tap folders to select them" : "\(folders.count) folder\(folders.count == 1 ? "" : "s")").padding(.horizontal, 16)
+                ZStack(alignment: .top) {
+                if model.editing {
+                    SmallFolders(folders: folders, editing: true).padding(.horizontal, 16)
+                        .transition(.opacity.combined(with: .scale(scale: 1.08, anchor: .top)))
+                } else {
                 GeometryReader { g in
                     // The band is 112 of the drawing's 160 points wide and starts 24 in. Two stacks are sized
                     // so the left band starts on the left page margin and the right band ends on the right one.
@@ -501,21 +507,23 @@ struct AllFoldersView: View {
                     let rowH = size + 40 + 18
                     ZStack(alignment: .topLeading) {
                         ForEach(Array(folders.enumerated()), id: \.offset) { i, f in
-                            Button {
-                                if model.editing { model.toggleFolder(f.name) } else { model.path.append(.folder(f.name)) }
-                            } label: { tile(f.name, f.count, size) }
+                            Button { model.path.append(.folder(f.name)) } label: { tile(f.name, f.count, size) }
                                 .buttonStyle(Press(scale: 0.97))
                                 .offset(x: i % 2 == 0 ? 20 - 24 * u : w - 20 - 136 * u, y: CGFloat(i / 2) * rowH)
                         }
                     }
                 }
                 .frame(height: gridHeight(folders.count))
+                .transition(.opacity.combined(with: .scale(scale: 0.92, anchor: .top)))
+                }
+                }
+                .animation(.house, value: model.editing)
             }
         } trailing: {
             EditChip()
             if !model.editing {
                 Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
-                    .buttonStyle(Press())
+                    .buttonStyle(Press(scale: 0.9))
                     .accessibilityLabel("New folder")
             }
         }
@@ -531,7 +539,7 @@ struct AllFoldersView: View {
     func tile(_ name: String, _ count: Int, _ size: CGFloat) -> some View {
         let front = model.notesIn(name).first
         return VStack(spacing: 2) {
-            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size, selected: model.editing && model.selectedFolders.contains(name))
+            StackView(title: front?.title ?? "", lines: Array((front?.lines ?? []).prefix(8)), count: count, band: model.bandOf(name), size: size)
             VStack(spacing: 1) {
                 Text(name).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1)
                 Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft)

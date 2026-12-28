@@ -18,7 +18,7 @@ export function Onboarding() {
   const st = useStore.getState();
 
   if (page === 0) return (
-    <Page key="1" art={require('../../brand/swallows.png')} headline={'A notebook\nyou talk to.'} text="Tap one button and speak. Xchilp writes it down." dot={0} foot="Works straight away. A download is optional.">
+    <Page key="1" art={require('../../brand/swallows.png')} headline={'A notebook\nyou talk to.'} text="Hold one button and speak. Xchilp writes it down." dot={0} foot="Works straight away. A download is optional.">
       <Primary label="Continue" onPress={() => go(1)} />
     </Page>
   );
@@ -48,7 +48,7 @@ export function Onboarding() {
     );
   }
   return (
-    <Page key="4" art={require('../../brand/temple.png')} headline={'It listens only\nwhen you ask.'} text="Tap to talk and tap to stop, or hold and let go. What you say in between becomes your notes." foot="Your phone will ask you to confirm.">
+    <Page key="4" art={require('../../brand/temple.png')} headline={'It listens only\nwhen you ask.'} text="Hold the button and let go when you are done, or tap to start and tap to stop. What you say in between becomes your notes." foot="Your phone will ask you to confirm.">
       <Primary label="Allow microphone" icon="mic" onPress={async () => { await ask(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); st.set({ onboarded: true }); }} />
     </Page>
   );
@@ -72,7 +72,7 @@ function Page({ art, headline, text, dot, foot, progress, children }: { art: num
       <Logo size={34} />
       <Text style={{ fontFamily: fonts.serifBold, fontSize: 19, color: colors.ink, marginTop: 5 }}>Xchilp</Text>
       <Image source={art} resizeMode="contain" accessible={false} style={{ flex: 1, width: '100%', marginVertical: 14 }} />
-      <Text style={{ fontFamily: fonts.serifBold, fontSize: 38, lineHeight: 42, color: colors.ink, textAlign: 'center' }}>{headline}</Text>
+      <Text style={{ fontFamily: fonts.serifBold, fontSize: 38, lineHeight: 42, color: colors.text, textAlign: 'center' }}>{headline}</Text>
       <Text style={{ fontFamily: fonts.sans, fontSize: 16, lineHeight: 24, color: colors.inkSoft, textAlign: 'center', maxWidth: 310, marginTop: 12, marginBottom: 20 }}>{text}</Text>
       {progress !== undefined ? (
         <View style={{ width: 220, height: 4, borderRadius: 2, backgroundColor: 'rgba(25,56,130,0.16)', overflow: 'hidden', marginBottom: 20 }}><View style={{ height: 4, width: `${Math.round(progress * 100)}%`, backgroundColor: colors.ink }} /></View>

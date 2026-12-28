@@ -1,6 +1,6 @@
 import AVFoundation
+import SwiftUI
 import UIKit
-import Foundation
 import Observation
 import ChilpCore
 

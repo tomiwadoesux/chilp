@@ -3,7 +3,7 @@ import { Alert, Animated, Dimensions, Keyboard, LayoutAnimation, Modal, Platform
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, preview, shortWhen, isWritten, linesOf, paragraphs, poemLines, wordCount, plainText, type Mode, type Note } from '../store';
-import { Stack, StackSprite } from './stack';
+import { SmallStack, Stack, StackSprite } from './stack';
 import { BottomBar, EditChip, NoteGrid, SelectAllChip, ViewSwitch } from './cards';
 import { ComposeHost, MicKey } from './compose';
 import { Slide } from './bloom';
@@ -60,7 +60,7 @@ export function Home() {
         </Rise>
         <Rise order={2} style={{ marginTop: 10 }}>
           <SectionHeading icon="folder" text={`Folders (${allFolders.length})`} right={<SeeAll onPress={() => push({ name: 'folders' })} />} />
-          <HomeFolders folders={allFolders.slice(0, 5)} newest={newest} />
+          <View style={{ marginTop: 4 }}><SmallFolders folders={allFolders.slice(0, 5)} newest={newest} /></View>
         </Rise>
       </ScrollView>
 
@@ -303,28 +303,27 @@ export function RecentScreen() {
   );
 }
 
-/** Folders on Home, three to a row. The bands run from margin to margin with equal gaps, each stack drawn at its own
- *  size; only a phone too narrow for that gets smaller ones. */
-function HomeFolders({ folders, newest }: { folders: { name: string; count: number; latest: number }[]; newest: Note[] }) {
+/** Folders three to a row, on Home and in Edit folders. The first column's band starts on the page's left margin,
+ *  the third one's ends on the right margin, and the middle one is centred. In edit mode a tap selects. */
+function SmallFolders({ folders, newest, editing }: { folders: { name: string; count: number; latest: number }[]; newest: Note[]; editing?: boolean }) {
   const push = useStore((s) => s.push);
+  const selected = useStore((s) => s.selected);
   const st = useStore.getState();
   const W = Dimensions.get('window').width - 32;
-  const u = Math.min(1, (W - 16) / 336);
-  const step = 112 * u + (W - 336 * u) / 2;
-  const size = 160 * u, rowH = size + 50;
+  const x = [-20, (W - 132) / 2, W - 112];
+  // The drawing, the name and, on Home, the day it last changed, then the gap to the next row.
+  const row = editing ? 148 + 20 : 165 + 18;
   return (
-    <View style={{ height: Math.ceil(folders.length / 3) * rowH }}>
+    <View style={{ height: Math.ceil(folders.length / 3) * row }}>
       {folders.map((f, i) => {
         const front = frontPage(newest.find((n) => n.folder === f.name));
+        const on = !!editing && selected.includes(f.name);
         return (
-          <View key={f.name} pointerEvents="box-none" style={{ position: 'absolute', left: (i % 3) * step, top: Math.floor(i / 3) * rowH, width: 112 * u, height: rowH }}>
-            <Press scale={0.95} label={`${f.name}, ${f.count} notes`} onPress={() => { void Haptics.selectionAsync(); push({ name: 'folder', folder: f.name }); }} style={{ width: 112 * u, alignItems: 'center' }}>
-              {/* The drawing is wider than its band, and hangs over it evenly on both sides. */}
-              <View style={{ width: size, height: size, marginHorizontal: -24 * u }}>
-                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} />
-              </View>
-              <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 19, color: colors.text, marginTop: 4 }}>{f.name}</Text>
-              <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>
+          <View key={f.name} pointerEvents="box-none" style={{ position: 'absolute', left: x[i % 3], top: Math.floor(i / 3) * row, width: 132 }}>
+            <Press scale={0.95} label={`${f.name}, ${f.count} notes${on ? ', selected' : ''}`} onPress={() => { void Haptics.selectionAsync(); if (editing) st.toggleSelected(f.name); else push({ name: 'folder', folder: f.name }); }} style={{ width: 132, alignItems: 'center' }}>
+              <SmallStack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} selected={on} />
+              <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 18, color: colors.text, marginTop: 3, maxWidth: 116 }}>{f.name}</Text>
+              {!editing && <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>}
             </Press>
           </View>
         );
@@ -341,7 +340,6 @@ export function FoldersScreen() {
   const push = useStore((s) => s.push);
   const st = useStore.getState();
   const editing = useStore((s) => s.editing);
-  const selected = useStore((s) => s.selected);
   const made = useStore((s) => s.made);
   const [renaming, setRenaming] = useState<string | null>(null);
   const folders = useMemo(() => st.folderList(), [notes, folderNames, made]);
@@ -356,12 +354,13 @@ export function FoldersScreen() {
     <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingBottom: 170 + BOTTOM }}>
         <View style={{ paddingHorizontal: 16 }}><PageTitle title="Folders" sub={editing ? 'Tap folders to select them' : `${folders.length} folder${folders.length === 1 ? '' : 's'}`} /></View>
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
+        {editing ? <Rise key="edit" far={0} style={{ paddingHorizontal: 16 }}><SmallFolders folders={folders} newest={newest} editing /></Rise> : (
+        <Rise key="all" far={0} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
           {folders.map((f, i) => {
             const front = frontPage(newest.find((n) => n.folder === f.name));
             return (
-              <Press key={f.name} scale={0.97} label={`${f.name}, ${f.count} notes`} onPress={() => { if (editing) { void Haptics.selectionAsync(); st.toggleSelected(f.name); } else push({ name: 'folder', folder: f.name }); }} outer={{ width: W / 2 }} style={{ alignItems: 'center', gap: 2, width: size, marginLeft: i % 2 === 0 ? 20 - 24 * u : W / 2 - 20 - 136 * u }}>
-                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} selected={editing && selected.includes(f.name)} />
+              <Press key={f.name} scale={0.97} label={`${f.name}, ${f.count} notes`} onPress={() => push({ name: 'folder', folder: f.name })} outer={{ width: W / 2 }} style={{ alignItems: 'center', gap: 2, width: size, marginLeft: i % 2 === 0 ? 20 - 24 * u : W / 2 - 20 - 136 * u }}>
+                <Stack title={front.title} lines={front.lines} count={f.count} band={st.bandOf(f.name)} size={size} />
                 <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 0 }}>
                   <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 16, lineHeight: 19, color: colors.text }}>{f.name}</Text>
                   <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{f.latest ? shortWhen(f.latest) : 'Empty'}</Text>
@@ -369,7 +368,8 @@ export function FoldersScreen() {
               </Press>
             );
           })}
-        </View>
+        </Rise>
+        )}
       </ScrollView>
       <BottomFade />
       <BottomBar folders onRename={setRenaming} />

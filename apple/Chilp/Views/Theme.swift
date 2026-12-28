@@ -126,6 +126,90 @@ struct ChipText: View {
     }
 }
 
+/// What is written on a stack's front page. The lines step over the band: one that would touch it starts just under it
+/// instead, and may take more than one row there. Only whole rows are shown, so nothing is ever cut in half.
+struct FrontLines: View {
+    let lines: [String]
+    let top: CGFloat, bottom: CGFloat
+    let band: ClosedRange<CGFloat>
+    let gap: CGFloat, size: CGFloat, pitch: CGFloat, width: CGFloat
+    let color: Color
+
+    var body: some View {
+        let above = max(0, Int(((band.lowerBound - top) / pitch).rounded(.down)))
+        let under = max(top, band.upperBound + gap)
+        let rows = max(0, Int(((bottom - under) / pitch).rounded(.down)))
+        // What the font leaves between its own line height and the drawing's.
+        let air = max(0, pitch - (UIFont(name: "Geist-Regular", size: size)?.lineHeight ?? pitch))
+        ZStack(alignment: .topLeading) {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(lines.prefix(above).enumerated()), id: \.offset) { _, l in one(l) }
+            }
+            .offset(y: top)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(lines.dropFirst(above).prefix(rows).enumerated()), id: \.offset) { i, l in
+                    if i == 0 {
+                        Text(l).font(.custom("Geist-Regular", fixedSize: size)).foregroundStyle(color)
+                            .lineSpacing(air).lineLimit(rows).fixedSize(horizontal: false, vertical: true)
+                            .padding(.vertical, air / 2)
+                            .frame(width: width, alignment: .leading)
+                    } else { one(l) }
+                }
+            }
+            .frame(width: width, height: CGFloat(rows) * pitch, alignment: .topLeading)
+            .clipped()
+            .offset(y: under)
+        }
+        .frame(width: width, alignment: .topLeading)
+    }
+
+    func one(_ l: String) -> some View {
+        Text(l).font(.custom("Geist-Regular", fixedSize: size)).foregroundStyle(color).lineLimit(1)
+            .frame(width: width, height: pitch, alignment: .leading)
+    }
+}
+
+/// The same closed stack drawn for a 132pt tile, so three fit across a phone. It is its own drawing, not the large one
+/// made smaller, so every dither pixel is still one point. The writing does not grow with the phone's text size.
+struct SmallStack: View {
+    let title: String
+    let lines: [String]
+    let count: Int
+    /// The band's place on the large drawing: 56, 76, 96, 116 or 128.
+    let band: Int
+    /// Selected in edit mode: the front page turns blue and the count becomes a tick.
+    var selected = false
+    private static let tops: [Int: CGFloat] = [56: 36, 76: 53, 96: 69, 116: 86, 128: 96]
+
+    var body: some View {
+        let y = Self.tops[band] ?? 69
+        ZStack(alignment: .topLeading) {
+            Image("small-\(band)").interpolation(.none).resizable().frame(width: 132, height: 132)
+            if selected { RoundedRectangle(cornerRadius: 2).fill(Ink.ink).frame(width: 78, height: 103).offset(x: 27, y: 13) }
+            Text(title).font(.custom("Newsreader-SemiBold", fixedSize: 10.5)).foregroundStyle(selected ? Ink.paper : Ink.ink).lineLimit(1)
+                .frame(width: 68, height: 12, alignment: .leading).offset(x: 32, y: 17)
+            FrontLines(lines: lines, top: 32, bottom: 113, band: y...(y + 20), gap: 3, size: 7, pitch: 9.5, width: 68, color: selected ? Ink.paper.opacity(0.78) : Ink.soft)
+                .offset(x: 32)
+            Rectangle().fill(Ink.paper).frame(width: 92, height: selected ? 24 : 20).offset(x: 20, y: selected ? y - 2 : y)
+            Image("small-band").interpolation(.none).resizable().frame(width: 92, height: 20).offset(x: 20, y: y)
+            Group {
+                if selected {
+                    Image(systemName: "checkmark").font(.system(size: 9, weight: .heavy)).foregroundStyle(Ink.ink)
+                        .frame(width: 16, height: 16).background(Ink.paper)
+                        .frame(width: 109, alignment: .trailing).offset(y: y + 2)
+                } else {
+                    Text("\(count)").font(.custom("Geist-SemiBold", fixedSize: 9)).monospacedDigit().foregroundStyle(Ink.ink)
+                        .padding(.horizontal, 2).frame(minWidth: 12).frame(height: 12).background(Ink.paper)
+                        .frame(width: 107, alignment: .trailing).offset(y: y + 4)
+                }
+            }
+        }
+        // The last five points of the drawing hold only a few dots of shadow; the name may come up under them.
+        .frame(width: 132, height: 127, alignment: .top)
+        .accessibilityHidden(true)
+    }
+}
+
 /// A folder as a banded stack of pages, in three layers: the blank dithered pages, the newest
 /// note's title and lines written on the front page, then the band with the count in a square box.
 struct StackView: View {
@@ -143,16 +227,12 @@ struct StackView: View {
         let shown = lines.isEmpty ? (empty.map { [$0] } ?? []) : Array(lines.prefix(8))
         ZStack(alignment: .topLeading) {
             Image("stack-pages-\(band)").interpolation(.none).resizable().frame(width: size, height: size)
-            VStack(alignment: .leading, spacing: 0) {
-                Text(title).font(Face.serif(12 * u, bold: true)).foregroundStyle(Ink.ink).lineLimit(1)
-                    .frame(height: 14 * u, alignment: .leading).padding(.bottom, 5 * u)
-                ForEach(Array(shown.enumerated()), id: \.offset) { _, l in
-                    Text(l).font(Face.ui(8 * u)).foregroundStyle(Ink.soft).lineLimit(1).frame(height: 11 * u, alignment: .leading)
-                }
+            Group {
+                Text(title).font(.custom("Newsreader-SemiBold", fixedSize: 12 * u)).foregroundStyle(Ink.ink).lineLimit(1)
+                    .frame(width: 80 * u, height: 14 * u, alignment: .leading).offset(x: 40 * u, y: 21 * u)
+                FrontLines(lines: shown, top: 40 * u, bottom: 135 * u, band: (CGFloat(band - 12) * u)...(CGFloat(band + 14) * u), gap: 4 * u, size: 8 * u, pitch: 11 * u, width: 80 * u, color: Ink.soft)
+                    .offset(x: 40 * u)
             }
-            .frame(width: 80 * u, height: 114 * u, alignment: .topLeading)
-            .clipped()
-            .offset(x: 40 * u, y: 21 * u)
             .opacity(selected ? 0 : 1)
             if selected {
                 Rectangle().fill(Ink.paper).frame(width: 92 * u, height: 124 * u).offset(x: 34 * u, y: 16 * u)
@@ -163,7 +243,7 @@ struct StackView: View {
             Rectangle().fill(Ink.paper).frame(width: 112 * u, height: 24 * u).offset(x: 24 * u, y: CGFloat(band - 12) * u)
             Image("stack-band-\(band)").interpolation(.none).resizable().frame(width: size, height: size)
             if let count {
-                Text("\(count)").font(Face.ui(8 * u, .semibold)).monospacedDigit().foregroundStyle(Ink.ink)
+                Text("\(count)").font(.custom("Geist-SemiBold", fixedSize: 8 * u)).monospacedDigit().foregroundStyle(Ink.ink)
                     .padding(.horizontal, 3 * u).frame(minWidth: 12 * u).frame(height: 12 * u)
                     .background(Ink.paper)
                     .frame(width: 130 * u, alignment: .trailing)
