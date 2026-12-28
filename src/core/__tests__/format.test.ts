@@ -1,4 +1,5 @@
 import { blocksOf, clock, formatCommand, goOn, parseAddTo, plainBody, refineTable, spansOf, touch } from '../format';
+import { parseAppCommand } from '../appcmd';
 
 /** Says one thing after another, and gives back the note. */
 const talk = (start: string, ...said: string[]) => said.reduce((b, s) => (formatCommand(b, s, ['Rain on the roof', 'Call notes']) ?? goOn(b, s)).body, start);
@@ -68,4 +69,10 @@ test('adding to a note by name', () => {
   expect(parseAddTo('In my TTG notes, add hey now, one minute eleven.')).toEqual([{ name: 'TTG notes', text: 'hey now, one minute eleven.' }]);
   expect(parseAddTo('add two bags of ice to my party list')).toEqual([{ name: 'party list', text: 'two bags of ice' }]);
   expect(parseAddTo('milk and eggs')).toEqual([]);
+});
+test('shelves', () => {
+  expect(parseAppCommand('new shelf church')).toEqual({ cmd: 'newShelf', name: 'Church' });
+  expect(parseAppCommand('put this stack on the work shelf')).toEqual({ cmd: 'shelve', shelf: 'Work' });
+  expect(parseAppCommand('put poems on the home shelf')).toEqual({ cmd: 'shelve', stack: 'poems', shelf: 'Home' });
+  expect(parseAppCommand('show my shelves')).toEqual({ cmd: 'shelves' });
 });

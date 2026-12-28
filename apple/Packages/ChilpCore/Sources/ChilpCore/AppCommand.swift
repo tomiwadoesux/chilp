@@ -9,6 +9,9 @@ public enum AppCommand: Equatable, Sendable {
     case newList(title: String?, folder: String?)
     case newNote(kind: String, title: String?, folder: String?)   // kind is "text" or "poem"
     case newFolder(String)
+    case newShelf(String)
+    case shelves
+    case shelve(stack: String?, shelf: String)   // no stack: the one in view
     case pin
     case unpin
     case move(String)                 // move this note to a folder
@@ -36,6 +39,14 @@ public enum AppCommands {
         // A stack is what a folder is called on screen. "Add a stack of plates" is still something to buy.
         if let m = Router.match("^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) stack(?: called| named| for)? (?!of\\b)(.+)$|^add(?: a| an)? stack (?:called|named) (.+)$", lower) {
             return .newFolder(title(m[1].isEmpty ? m[2] : m[1]))
+        }
+        // A shelf holds stacks.
+        if Router.test("^(?:show|open|see)(?: me)?(?: the| my| all)?(?: the| my)? shelves$", lower) { return .shelves }
+        if let m = Router.match("^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) shelf(?: called| named| for)?,? (.+)$|^add(?: a| an)? shelf (?:called|named) (.+)$", lower) {
+            return .newShelf(title(m[1].isEmpty ? m[2] : m[1]))
+        }
+        if let m = Router.match("^(?:put|move|add|stand) (?:(?:this|that|it)(?: stack)?|(?:the |my )?(.+?)(?: stack)?) (?:on|onto|to)(?: the| my)? (?:(.+?) shelf|shelf (.+))$", lower) {
+            return .shelve(stack: m[1].isEmpty ? nil : m[1], shelf: title(m[2].isEmpty ? m[3] : m[2]))
         }
         // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
         if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$", lower) {

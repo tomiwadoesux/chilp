@@ -40,7 +40,8 @@ public enum Prompt {
               let raw = obj["ops"] as? [[String: Any]] else { return [] }
         return raw.compactMap { o in
             guard let kind = o["op"] as? String else { return nil }
-            let items = (o["items"] as? [Any] ?? []).compactMap { $0 as? String }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
+            // For one thing the model often says "item" where it was asked for "items". It is the same answer.
+            let items = (o["items"] as? [Any] ?? [o["item"] as Any]).compactMap { $0 as? String }.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
             switch kind {
             case "add": return items.isEmpty ? nil : .add(items.map { NewItem(name: $0) })
             case "check": return items.isEmpty ? nil : .check(items)

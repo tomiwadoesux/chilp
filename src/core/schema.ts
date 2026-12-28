@@ -85,7 +85,8 @@ export function parseModelOps(text: string): Op[] {
   const ops: Op[] = [];
   for (const o of raw) {
     if (!o || typeof o.op !== 'string') continue;
-    const items: string[] = Array.isArray(o.items) ? o.items.filter((x: any) => typeof x === 'string' && x.trim()) : [];
+    // For one thing the model often says "item" where it was asked for "items". It is the same answer.
+    const items: string[] = (Array.isArray(o.items) ? o.items : typeof o.item === 'string' ? [o.item] : []).filter((x: any) => typeof x === 'string' && x.trim());
     switch (o.op) {
       case 'add': if (items.length) ops.push({ op: 'add', items: items.map((name) => ({ name })) }); break;
       case 'check': case 'uncheck': case 'remove': if (items.length) ops.push({ op: o.op, items }); break;

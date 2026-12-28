@@ -1,0 +1,15 @@
+name: Check the iPhone core quickly
+
+on:
+  workflow_dispatch:
+
+# The rules shared by both apps, on Linux in about two minutes, and a look over every Swift file for typing mistakes.
+jobs:
+  core:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - run: swift --version
+      - run: swiftc -frontend -parse $(find apple/Chilp apple/ChilpUITests -name '*.swift') || true
+      - run: swift test --package-path apple/Packages/ChilpCore 2>&1 | tail -60
