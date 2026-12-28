@@ -54,9 +54,10 @@ final class WalkthroughTests: XCTestCase {
         func page(_ t: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t + ", ")).firstMatch }
         let wide = app.frame.width
         mark("Swipe the pages")
-        page("Dinner for six").swipeLeft(velocity: .slow); pause(1)
+        let row = page("Dinner for six").frame.midY / app.frame.height
+        func across(_ a: CGFloat, _ b: CGFloat) { app.coordinate(withNormalizedOffset: CGVector(dx: a, dy: row)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: b, dy: row)), withVelocity: 600, thenHoldForDuration: 0.1); pause(1) }
         let last = page("Sunday")
-        if last.frame.minX > wide - 40 { page("Dealer call 1").swipeLeft(velocity: .slow); pause(1) }
+        for _ in 0..<5 where !(last.exists && last.frame.maxX <= wide + 60) { across(0.85, 0.15) }
         check(last.exists && last.frame.maxX <= wide + 60 && last.frame.minX >= 0, "The pages swipe sideways")
         tap(last, "Open a page", expect: app.buttons["Back"])
         pause(0.6)
@@ -66,7 +67,7 @@ final class WalkthroughTests: XCTestCase {
         pause()
         tap(last, "Open it again", expect: app.buttons["Back"])
         tap(app.buttons["Back"], "Back from the page", expect: settings)
-        mark("Swipe back to the start"); page("Morning pages").swipeRight(velocity: .fast); pause(1)
+        mark("Swipe back to the start"); for _ in 0..<3 { across(0.15, 0.9) }
 
         // The New note button, closed again, then the pen.
         let new = app.buttons["New note"], pen = app.buttons["Type a new note"]
