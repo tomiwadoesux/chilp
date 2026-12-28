@@ -137,8 +137,13 @@ extension AppModel {
         case .search?:
             w.screen = "search"
             let asked = Find.words(searchQuery)
-            w.found = notes.map { ($0, Find.score(title: $0.title, lines: $0.lines, asked: asked)) }.filter { $0.1 > 0 }
-                .sorted { $0.1 == $1.1 ? $0.0.updatedAt > $1.0.updatedAt : $0.1 > $1.1 }.map { $0.0.title }
+            var hits: [(note: Note, points: Int)] = []
+            for n in notes {
+                let p = Find.score(title: n.title, lines: n.lines, asked: asked)
+                if p > 0 { hits.append((n, p)) }
+            }
+            hits.sort { a, b in a.points == b.points ? a.note.updatedAt > b.note.updatedAt : a.points > b.points }
+            w.found = hits.map(\.note.title)
         default: break
         }
         if let t = touched, Date.now.timeIntervalSince(t.at) < Self.fresh, let n = notes.first(where: { $0.id == t.what.id }) {
@@ -276,7 +281,11 @@ extension AppModel {
 
     /// One request, kept in the log that the person can share: what was said, what was answered, and what came of it.
     private func note(_ said: String, _ acts: [Act], _ came: String) {
-        let line: [String: Any] = ["at": Date.now.ISO8601Format(), "said": said, "acts": acts.map { "\($0.does) \($0.note ?? $0.stack ?? "") \($0.items?.joined(separator: ", ") ?? $0.text ?? $0.title ?? $0.query ?? "")" }, "note": came]
+        let did = acts.map { a -> String in
+            let what: String = a.items?.joined(separator: ", ") ?? a.text ?? a.title ?? a.query ?? ""
+            return [a.does, a.note ?? a.stack ?? "", what].filter { !$0.isEmpty }.joined(separator: " ")
+        }
+        let line: [String: Any] = ["at": Date.now.ISO8601Format(), "said": said, "acts": did, "note": came]
         guard let data = try? JSONSerialization.data(withJSONObject: line) else { return }
         writeLog(data)
     }
