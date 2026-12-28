@@ -7,6 +7,8 @@ enum Route: Hashable {
     case folders
     case recent
     case search
+    case shelves
+    case shelf(String)
 }
 
 /// Home: Pinned, Recent, Folders, with the search field and talk button floating below.
@@ -51,6 +53,7 @@ struct HomeView: View {
                         }
                         .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14).padding(.top, 4)
                         SmallFolders(folders: Array(model.folders.prefix(5))).padding(.horizontal, 16).padding(.top, 8).riseIn(2)
+                        HomeShelves().padding(.top, 14).riseIn(3)
                     }
                     .padding(.top, 4)
                     .padding(.bottom, 150)
@@ -85,9 +88,13 @@ struct HomeView: View {
                 case .folders: AllFoldersView()
                 case .recent: RecentView()
                 case .search: SearchView()
+                case .shelves: ShelvesView()
+                case .shelf(let name): ShelfView(name: name)
                 }
             }
             .sheet(isPresented: $model.showNewFolder) { NewFolderSheet() }
+            .sheet(isPresented: $model.showNewShelf) { NewShelfSheet { model.path.append(.shelf($0)) } }
+            .sheet(item: $model.shelving) { ShelvingSheet(what: $0) }
         }
         .environment(\.zoom, zoom)
         .environment(\.zoomPage, "home:")
@@ -459,6 +466,7 @@ struct BottomBar: View {
                     .background(Ink.paper, in: Capsule())
                 HStack(spacing: 0) {
                     if folders {
+                        action("shelf", "Shelf", Ink.ink, on: count > 0) { model.shelving = .stacks(model.selectedFolders.sorted()) }
                         action("pencil", "Rename", Ink.ink, on: count == 1) { newName = model.selectedFolders.first ?? ""; renaming = true }
                     }
                     else {
@@ -498,7 +506,7 @@ struct BottomBar: View {
     func action(_ icon: String, _ label: String, _ color: Color, on: Bool, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
             VStack(spacing: 3) {
-                if icon == "stack" { StackIcon(size: 18, line: 2).frame(height: 19) } else { Image(systemName: icon).font(.system(size: 16, weight: .medium)).frame(height: 19) }
+                if icon == "stack" { StackIcon(size: 18, line: 2).frame(height: 19) } else if icon == "shelf" { ShelfIcon(size: 19, line: 2).frame(height: 19) } else { Image(systemName: icon).font(.system(size: 16, weight: .medium)).frame(height: 19) }
                 Text(label).font(Face.ui(12, .semibold))
             }
             .foregroundStyle(color)

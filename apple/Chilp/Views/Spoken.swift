@@ -128,6 +128,7 @@ struct Heard: View {
             SpokenLines(words: words, listening: model.phase == .listening)
                 .frame(height: 160)
                 .offset(y: g.size.height * 0.5 - 160)
+            GoesTo(words: words).padding(.top, 60)
         }
         .padding(.horizontal, 24)
         .opacity(on ? 1 : 0)
@@ -148,10 +149,10 @@ struct Asking: View {
         GeometryReader { g in
             question(g.size.width - 48)
             TopBar {
-                Button { model.askCancel() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Back")
+                Button { model.askCancel() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Stop searching").accessibilityHidden(!on)
             } trailing: { EmptyView() }
         }
-        .overlay(alignment: .bottomLeading) { typeInstead }
+        .overlay(alignment: .bottomLeading) { typeInstead.accessibilityHidden(!on) }
         .opacity(on ? 1 : 0)
         .animation(.easeOut(duration: 0.24), value: on)
         .allowsHitTesting(on)

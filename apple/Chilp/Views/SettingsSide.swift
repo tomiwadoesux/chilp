@@ -404,9 +404,10 @@ struct SettingsPage: View {
         case .say:
             ForEach(Self.sayings, id: \.0) { a, b in saying(a, b, last: a == Self.sayings.last?.0) }
         case .privacy:
-            fact("stack", "Your notes", "They stay on this phone.")
+            fact("stack", "Your notes", "They are saved on this phone.")
             fact("mic", "Your voice", "The sound is never saved. Only the words are.")
             fact("cloud", "When this phone can’t do it", "If it can’t read speech by itself, the sound is sent to Apple to be written down, and the words come back.")
+            fact("sparkles", "Titles, and what you ask for", model.intent.onPhone ? "This phone works them out by itself." : "This phone has no language model of its own, so what you said, and the list or note it is for, is sent to Xchilp’s cloud to be understood.")
         case .export:
             ShareLink(item: ExportText(text: model.exportText), preview: SharePreview("Xchilp notes")) { fact("doc.text", "One text file", "Every note, one after another.") }.buttonStyle(SettingPress())
             ShareLink(item: ExportZip(files: model.exportFiles), preview: SharePreview("Xchilp notes")) { fact("archivebox", "A file for each note", "In a zip, sorted by stack.") }.buttonStyle(SettingPress())
@@ -425,6 +426,7 @@ struct SettingsPage: View {
         ("Remove something", "“Delete the eggs”"), ("New paragraph", "“New paragraph”"), ("Start a poem", "“New poem called rain”"),
         ("Open something", "“Open call notes”"), ("Go somewhere", "“Go home”"), ("Find something", "“Search for the landlord”"),
         ("Move a note", "“Move this to Journal”"), ("Pin a note", "“Pin this”"), ("Make a stack", "“New stack recipes”"),
+        ("Put it on a shelf", "“Put Journal on the church shelf”"), ("Give a heading", "“New heading, food”"), ("Make a table", "“Put these in a table”"), ("Add to another note", "“In my Kendrick notes, add…”"),
     ]
 
     func words(_ t: String, _ d: String) -> some View {

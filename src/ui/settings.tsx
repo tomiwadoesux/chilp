@@ -244,9 +244,9 @@ function Inside({ k }: { k: Key }) {
   );
   if (k === 'privacy') return (
     <>
-      <Fact icon="stack" t="Your notes" d="They stay on this phone." />
+      <Fact icon="stack" t="Your notes" d="They are saved on this phone." />
       <Fact icon="mic" t="Your voice" d="The sound is never saved. Only the words are." />
-      <Fact icon="cloud" t="The cloud" d="If you choose the cloud, what you say is sent there to be written down, and the words come back." />
+      <Fact icon="cloud" t="The cloud" d="If you choose the cloud, what you say is sent there to be written down and understood, and so are the words of a note when it needs a title." />
     </>
   );
   if (k === 'export') return (

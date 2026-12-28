@@ -110,7 +110,7 @@ struct SectionHeading: View {
     let text: String
     var body: some View {
         HStack(spacing: 4) {
-            if icon == "stack" { StackIcon(size: 14, line: 2) } else { Image(systemName: icon).font(.system(size: 12, weight: .regular)) }
+            if icon == "stack" { StackIcon(size: 14, line: 2) } else if icon == "shelf" { ShelfIcon(size: 15, line: 2) } else { Image(systemName: icon).font(.system(size: 12, weight: .regular)) }
             Text(text).font(Face.ui(13))
         }
         .foregroundStyle(Ink.soft)

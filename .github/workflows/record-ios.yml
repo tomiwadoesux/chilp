@@ -34,7 +34,7 @@ jobs:
             -configuration Debug -derivedDataPath build/dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -40; tail -15 build.log; exit 1; }
           wait; echo BUILD SUCCEEDED
       - name: Walk through it on film
-        timeout-minutes: 40
+        timeout-minutes: 55
         run: |
           mkdir -p out
           APP=$(find build/dd/Build/Products -name "Chilp.app" -maxdepth 2 | head -1)
@@ -49,7 +49,7 @@ jobs:
           afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/clip.aiff /tmp/xchilp-clip.wav; cp /tmp/xchilp-clip.wav out/clip.wav; afinfo /tmp/xchilp-clip.wav | grep dur
           xcrun simctl spawn "$DEV" log stream --style compact --predicate 'process == "Chilp" AND eventMessage CONTAINS "SPEECH"' > out/app.log 2>&1 & LOG=$!
           set +e; RC=0
-          for T in Walkthrough:walk Speech:speech SimulatedSpeech:simulated; do
+          for T in Walkthrough:walk Formats:formats Shelves:shelves Speech:speech SimulatedSpeech:simulated; do
             N=${T#*:}
             xcrun simctl io "$DEV" recordVideo --codec h264 --force out/$N.mov & REC=$!
             sleep 3; python3 -c "import time;print(time.time())" > out/$N.start.txt

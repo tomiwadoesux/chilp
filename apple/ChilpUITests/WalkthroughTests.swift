@@ -102,8 +102,19 @@ final class WalkthroughTests: XCTestCase {
             check(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Tapping the page brings the keyboard")
             if hide.exists { tap(hide, "Hide the keyboard again", gone: app.keyboards.firstMatch) }
         }
+        var title = named("Two typed items")
+        // A title of the person's own.
+        mark("Change the title"); app.staticTexts[title].tap()
+        let heading = app.textFields["Title"]
+        if heading.waitForExistence(timeout: 4) {
+            pause(0.6)
+            heading.typeText(String(repeating: XCUIKeyboardKey.delete.rawValue, count: title.count) + "Weekend shop\n")
+            title = "Weekend shop"
+            check(app.staticTexts[title].waitForExistence(timeout: 4), "A tap on the title changes it")
+        } else { check(false, "A tap on the title changes it") }
+        pause()
         tap(back, "Back from the note", expect: settings)
-        check(page("New list").waitForExistence(timeout: 3) && page("New list").frame.minX < 40, "The new note is the first page")
+        check(page(title).waitForExistence(timeout: 3) && page(title).frame.minX < 40, "The new note is the first page")
         pause(1)
 
         // Folders.
@@ -201,6 +212,97 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
+    /// Waits until a new note has been given its own title. The title.
+    func named(_ what: String) -> String {
+        for new in ["New list", "New note"] { _ = app.staticTexts[new].waitForNonExistence(timeout: 14) }
+        pause(0.6)
+        let t = app.staticTexts.firstMatch.label
+        print("NOTE \(what) is called “\(t)”")
+        check(!["New list", "New note", ""].contains(t) && t.count <= 40 && t.split(separator: " ").count <= 6, "\(what): a short title of its own")
+        return t
+    }
+
+    func open(_ screen: String, _ more: [String] = []) {
+        app.terminate()
+        app.launchArguments = ["-onboarded", "YES", "-screen", screen] + more
+        app.launch()
+        allowAlerts(2)
+        pause(1.2)
+    }
+
+    /// Notes in every format, a table that goes on by voice, and something said for a note that is not on screen.
+    func testFormats() {
+        let back = app.buttons["Back"], settings = app.buttons["Settings"], stop = app.buttons["Stop"]
+        open("formats")
+        check(any("What stayed with me").waitForExistence(timeout: 15), "The formats are on the page")
+        pause(2)
+        tap(app.buttons["Note menu"], "The note's menu", expect: app.buttons["What you can say"])
+        tap(app.buttons["What you can say"], "What you can say", expect: any("Just say it"))
+        pause(1.5)
+        mark("Close it"); any("Just say it").swipeDown(velocity: .fast); pause()
+        open("formatLists")
+        check(any("Two chairs from upstairs").waitForExistence(timeout: 15), "The lists are on the page")
+        pause(1.5)
+        mark("Tick a line"); any("Two chairs from upstairs").tap()
+        check(any("Ticked Two chairs").waitForExistence(timeout: 4), "A tap ticks a line in a written note"); pause()
+        mark("Open what is folded"); app.swipeUp(velocity: .slow); pause(0.5); any("Old set list").tap()
+        check(any("Three").waitForExistence(timeout: 4), "A folded heading opens"); pause()
+
+        let row = "Add hey now, one minute eleven, the pause before the second verse"
+        open("table", ["-speechWords", row])
+        check(any("peekaboo").waitForExistence(timeout: 15), "The table is on the page"); pause(1.2)
+        tap(app.buttons["Keep talking"], "Say another row", expect: stop)
+        pause(4)
+        tap(stop, "Stop", gone: stop)
+        check(any("hey now").waitForExistence(timeout: 5) && any("1:11").exists, "The row is in the table, with its time"); pause(2)
+
+        open("table", ["-speechWords", "In my TTG notes, " + row.lowercased()])
+        tap(back, "Back to Home", expect: settings)
+        tap(app.buttons["New note"], "New note", expect: app.buttons["Say a new note"])
+        tap(app.buttons["Say a new note"], "Say it for another note", expect: stop)
+        check(any("Goes to").waitForExistence(timeout: 8), "It says which note it goes to")
+        pause(4)
+        tap(stop, "Stop", expect: app.buttons["Note menu"])
+        check(any("hey now").waitForExistence(timeout: 5) && any("TTG notes").exists, "It went to that note"); pause(1.5)
+
+        // A list that is given a heading by voice, and put back.
+        open("home", ["-speechWords", "Smaller heading, drinks"])
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Grocery list")).firstMatch, "Open a list", expect: back)
+        tap(app.buttons["Keep talking"], "Give it a heading", expect: stop)
+        pause(2.4)
+        tap(stop, "Stop", gone: stop)
+        check(any("Drinks").waitForExistence(timeout: 5), "The heading is there"); pause(1.4)
+        tap(app.buttons["Undo"], "Undo makes it a list again", gone: any("Drinks"))
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
+
+    /// The first shelf, what stands on it, and shelves with something on them.
+    func testShelves() {
+        let back = app.buttons["Back"], settings = app.buttons["Settings"]
+        open("home")
+        check(settings.waitForExistence(timeout: 20), "Home is up")
+        mark("scroll"); app.swipeUp(velocity: .slow); pause()
+        tap(any("Make a shelf"), "Make a shelf", expect: app.buttons["Make it"])
+        let name = app.textFields["Name of the shelf"]
+        if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { name.tap(); pause(0.4) }
+        name.typeText("Church"); pause()
+        tap(app.buttons["Make it"], "Make it", expect: any("Nothing on it yet"))
+        tap(app.buttons["Choose stacks"], "Choose stacks", expect: any("On Church"))
+        for s in ["Journal", "Poems"] { mark("Put \(s) on it"); app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", s + ", ")).firstMatch.tap(); pause(0.6) }
+        mark("Close the sheet"); any("On Church").swipeDown(velocity: .fast); pause()
+        check(any("2 stacks").waitForExistence(timeout: 4), "Two stacks stand on the shelf"); pause()
+        tap(back, "Back from the shelf", expect: settings)
+        check(app.buttons["Church, 2 stacks"].waitForExistence(timeout: 4), "The shelf is on Home"); pause(1.5)
+        open("shelves")
+        mark("scroll"); app.swipeUp(velocity: .slow); pause(1.5)
+        tap(app.buttons["Work, 2 stacks"], "Open a shelf", expect: any("Hungkee"))
+        pause(1.2)
+        tap(back, "Back from it", expect: settings)
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
+
     /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.
     func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"], hold: 8) }
 
@@ -222,10 +324,11 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["Stop"], "Tap to stop settles into a note", expect: app.buttons["Back"])
         check(any("Oat milk").waitForExistence(timeout: 4), "Oat milk is a line in the new note")
         check(any("Eggs").exists, "Eggs is a line in the new note")
+        let title = named("The spoken list")
         print("NOTE on screen: " + app.staticTexts.allElementsBoundByIndex.prefix(30).map { $0.label }.joined(separator: " | "))
         pause(1.2)
         tap(app.buttons["Back"], "Back from the spoken note", expect: settings)
-        let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New list, ")).firstMatch
+        let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", title + ", ")).firstMatch
         check(first.waitForExistence(timeout: 3) && first.frame.minX < 40, "The spoken note is the first page")
         pause(1)
         // Hold from Home, let go to finish.

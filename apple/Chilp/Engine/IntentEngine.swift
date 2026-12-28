@@ -92,6 +92,44 @@ final class IntentEngine {
         }
     }
 
+    // MARK: titles and tables
+
+    /// True when the phone has its own language model. Then nothing said for a title goes anywhere.
+    var onPhone: Bool { if case .available = SystemLanguageModel.default.availability { return true }; return false }
+
+    static let noteURL = URL(string: "https://chilp-server.vercel.app/api/note")!
+
+    private func ask(_ body: [String: Any]) async -> [String: Any]? {
+        var req = URLRequest(url: Self.noteURL)
+        req.httpMethod = "POST"
+        req.timeoutInterval = 9
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: body)
+        guard let (data, response) = try? await URLSession.shared.data(for: req), (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        return try? JSONSerialization.jsonObject(with: data) as? [String: Any]
+    }
+
+    /// A short title for what was said, or nothing when neither the phone nor the cloud could make one.
+    func title(_ text: String) async -> String {
+        if !onPhone { return await ask(["job": "title", "text": String(text.prefix(1500))])?["title"] as? String ?? "" }
+        let namer = LanguageModelSession(instructions: """
+        You name voice notes. Answer with the title only: two to four words saying what the note is about, in its own language. No quotes, no full stop.
+        For "milk, eggs, tomatoes and coffee beans" the title is: Groceries
+        For "The landlord wants the second half of the rent before the 15th, not after." the title is: Rent before the 15th
+        """)
+        let answer = try? await namer.respond(to: "Name this note:\n" + String(text.prefix(800)), options: GenerationOptions(sampling: .greedy, maximumResponseTokens: 24))
+        return answer?.content ?? ""
+    }
+
+    /// Spoken lines shared out over the columns of a table. Only the cloud does this; on the phone the simple way stands.
+    func table(columns: [String], lines: [String]) async -> (columns: [String], rows: [[String]])? {
+        guard !onPhone else { return nil }
+        let named = columns.contains { !$0.isEmpty } ? columns : []
+        guard let out = await ask(["job": "table", "columns": named, "lines": lines.prefix(30).map { String($0.prefix(400)) }]),
+              let c = out["columns"] as? [String], let r = out["rows"] as? [[String]] else { return nil }
+        return (c, r)
+    }
+
     private func toOp(_ p: PlannedOp) -> Op? {
         let items = p.items.filter { !$0.trimmingCharacters(in: .whitespaces).isEmpty }
         switch p.op {

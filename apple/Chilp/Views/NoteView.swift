@@ -11,6 +11,7 @@ struct NoteView: View {
     @State private var fresh: Bool
     init(noteId: String, fresh: Bool = false) { self.noteId = noteId; _fresh = State(initialValue: fresh) }
     @State private var showLog = false
+    @State private var showSay = false
     @State private var sorting = false
     @State private var confirmDelete = false
     @State private var typing = false
@@ -32,7 +33,7 @@ struct NoteView: View {
             ScrollView {
                 if let note {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(note.title).font(Face.serif(28, bold: true)).foregroundStyle(Ink.text)
+                        TitleLine(note: note)
                         HStack(alignment: .center) {
                             Text(subtitle(note)).font(Face.ui(13)).foregroundStyle(Ink.soft)
                             Spacer()
@@ -44,11 +45,7 @@ struct NoteView: View {
                         if note.isWritten {
                             VStack(alignment: .leading, spacing: 0) {
                                 if note.kind == "text" {
-                                    ForEach(Array(note.paragraphs.enumerated()), id: \.offset) { i, p in
-                                        Text(p).font(Face.serif(19 * scale)).lineSpacing(air("Newsreader-Regular", 19, 26)).foregroundStyle(Ink.text)
-                                            .padding(.top, i == 0 ? 0 : 26 * scale)
-                                            .transition(.blurReplace)
-                                    }
+                                    Written(note: note, scale: scale)
                                 } else {
                                     ForEach(Array(note.poemLines.enumerated()), id: \.offset) { _, l in
                                         if l.isEmpty { Color.clear.frame(height: 26 * scale) }
@@ -122,6 +119,7 @@ struct NoteView: View {
                         Menu("Move to stack", systemImage: "square.stack") {
                             ForEach(model.folders, id: \.name) { f in Button(f.name) { model.move(noteId, to: f.name) } }
                         }
+                        Button("What you can say", systemImage: "text.bubble") { showSay = true }
                         if let note { ShareLink(item: note.plainText) { Label("Share", systemImage: "square.and.arrow.up") } }
                         Button("Copy as text", systemImage: "doc.on.doc") { if let note { UIPasteboard.general.string = note.plainText } }
                         Button("Session log", systemImage: "list.bullet.rectangle") { showLog = true }
@@ -157,6 +155,7 @@ struct NoteView: View {
             }
         }
         .onDisappear { model.dropIfUntouched(noteId) }
+        .sheet(isPresented: $showSay) { JustSay() }
         .sheet(isPresented: $showLog) { LogSheet(text: model.logText()) }
         .alert("Delete this note?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { model.delete(noteId); dismiss() }

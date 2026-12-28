@@ -14,6 +14,9 @@ struct Note: Codable, Identifiable, Equatable {
     /// "list", "text" or "poem". Text keeps paragraphs and a poem keeps its lines, both in `body`.
     var kind: String = "list"
     var body: String = ""
+    /// Who gave it its title: "me" or "auto". One the person chose is never changed. `sized`: how many words it had when it was named.
+    var named: String?
+    var sized: Int?
 
     init(title: String, folder: String, list: ListState, kind: String = "list", body: String = "") {
         self.title = title; self.folder = folder; self.list = list; self.kind = kind; self.body = body
@@ -30,6 +33,8 @@ struct Note: Codable, Identifiable, Equatable {
         pinned = try c.decodeIfPresent(Bool.self, forKey: .pinned) ?? false
         kind = try c.decodeIfPresent(String.self, forKey: .kind) ?? "list"
         body = try c.decodeIfPresent(String.self, forKey: .body) ?? ""
+        named = try c.decodeIfPresent(String.self, forKey: .named)
+        sized = try c.decodeIfPresent(Int.self, forKey: .sized)
     }
 
     var done: Int { list.items.filter { $0.checked }.count }
@@ -43,7 +48,7 @@ struct Note: Codable, Identifiable, Equatable {
     var isWritten: Bool { kind == "text" || kind == "poem" }
     /// A text note's paragraphs.
     var paragraphs: [String] {
-        body.components(separatedBy: "\n\n").map { $0.replacingOccurrences(of: "\n", with: " ").trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        Format.plain(body).components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
     }
     /// A poem's lines; an empty string marks the gap between verses.
     var poemLines: [String] {
@@ -56,13 +61,13 @@ struct Note: Codable, Identifiable, Equatable {
     }
     /// The lines to show for any kind of note: on a stack's front page, in previews, in search.
     var lines: [String] {
-        if kind == "poem" { return poemLines.filter { !$0.isEmpty } }
-        if kind == "text" { return paragraphs.flatMap { Note.sentences($0) } }
+        if kind == "poem" { return poemLines.filter { !$0.isEmpty }.map { Format.bare($0) } }
+        if kind == "text" { return Format.words(body).flatMap { Note.sentences($0) } }
         return list.items.map { $0.name }
     }
-    var words: Int { body.split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
+    var words: Int { Format.words(body).joined(separator: " ").split(whereSeparator: { $0 == " " || $0 == "\n" }).count }
     var plainText: String {
-        if isWritten { return title + "\n" + body }
+        if isWritten { return title + "\n" + (kind == "poem" ? body : Format.plain(body)) }
         return title + "\n" + list.items.map { ($0.checked ? "[x] " : "[ ] ") + $0.name + ($0.qty.map { " (" + $0 + ")" } ?? "") }.joined(separator: "\n")
     }
     static func sentences(_ p: String) -> [String] {
@@ -75,6 +80,14 @@ struct Note: Codable, Identifiable, Equatable {
         if !rest.isEmpty { out.append(rest) }
         return out
     }
+}
+
+/// A home for stacks, one level above them.
+struct Shelf: Codable, Hashable { var name: String; var stacks: [String] = [] }
+/// Choosing the shelf for some stacks, or the stacks for a shelf.
+enum Shelving: Identifiable, Hashable {
+    case stacks([String]), shelf(String)
+    var id: Self { self }
 }
 
 enum Phase: Equatable { case booting, idle, listening, transcribing, thinking, error(String) }
@@ -144,8 +157,17 @@ final class AppModel {
         cameFrom[name] = nil
     }
 
-    private var history: [String: [ListState]] = [:]
-    private var bodyHistory: [String: [String]] = [:]
+    /// Notes whose title is being thought of.
+    var naming: Set<String> = []
+    var shelves: [Shelf] = UserDefaults.standard.data(forKey: "shelves").flatMap { try? JSONDecoder().decode([Shelf].self, from: $0) } ?? []
+    var showNewShelf = false
+    var shelving: Shelving?
+    @ObservationIgnored var waits: [String: Task<Void, Never>] = [:]
+    /// What a list was before it was given a format, so that can be taken back.
+    @ObservationIgnored var wasList: [String: (list: ListState, body: String)] = [:]
+
+    var history: [String: [ListState]] = [:]
+    var bodyHistory: [String: [String]] = [:]
     let speech = SpeechEngine()
     let intent = IntentEngine()
 
@@ -240,6 +262,8 @@ final class AppModel {
         notes.removeAll { selectedFolders.contains($0.folder) }
         extraFolders.removeAll { selectedFolders.contains($0) }
         for f in selectedFolders { bands[f] = nil; made[f] = nil }
+        for i in shelves.indices { shelves[i].stacks.removeAll { selectedFolders.contains($0) } }
+        saveShelves()
         saveFolders(); saveFolderFacts()
         selectedFolders = []
         editing = false
@@ -254,6 +278,8 @@ final class AppModel {
         if let i = extraFolders.firstIndex(of: from) { extraFolders[i] = name }
         if let b = bands[from] { bands[name] = b; bands[from] = nil }
         if let m = made[from] { made[name] = m; made[from] = nil }
+        for i in shelves.indices { shelves[i].stacks = shelves[i].stacks.map { $0 == from ? name : $0 } }
+        saveShelves()
         saveFolders(); saveFolderFacts()
         selectedFolders = []
         editing = false
@@ -266,40 +292,42 @@ final class AppModel {
         UserDefaults.standard.set(made, forKey: "made")
     }
 
-    /// What was said goes straight into a text note or a poem: a sentence joins the paragraph, a poem gets a new line.
+    /// What was said goes straight into a text note or a poem, or changes how it looks: "new heading, food", "put these in a table".
+    @discardableResult
     func say(_ noteId: String, _ said: String) -> String {
-        guard let i = notes.firstIndex(where: { $0.id == noteId }) else { return "" }
-        let body = notes[i].body
-        let poem = notes[i].kind == "poem"
+        guard let n = notes.first(where: { $0.id == noteId }) else { return "" }
+        let body = n.body, poem = n.kind == "poem"
         let t = said.trimmingCharacters(in: .whitespacesAndNewlines)
         let lower = t.lowercased().trimmingCharacters(in: CharacterSet(charactersIn: ".!?,"))
-        var h = bodyHistory[noteId] ?? []
-        h.append(body)
-        bodyHistory[noteId] = Array(h.suffix(50))
-        var next = body
-        var note = ""
-        if ["new paragraph", "next paragraph", "new verse", "next verse", "new stanza", "next stanza"].contains(lower) {
-            next = body.isEmpty ? body : body + "\n\n"
-            note = poem ? "New verse" : "New paragraph"
-        } else if ["delete that", "remove that", "scratch that", "undo that", "delete the last line", "remove the last line", "delete the last sentence"].contains(lower) {
-            var parts = poem ? body.components(separatedBy: "\n") : Note.sentences(body.replacingOccurrences(of: "\n\n", with: " "))
-            while let l = parts.last, l.trimmingCharacters(in: .whitespaces).isEmpty { parts.removeLast() }
-            if !parts.isEmpty { parts.removeLast() }
-            next = parts.joined(separator: poem ? "\n" : " ").trimmingCharacters(in: .whitespacesAndNewlines)
-            note = "Removed the last line"
-        } else if poem {
-            next = (body.isEmpty || body.hasSuffix("\n\n")) ? body + t : body + "\n" + t
-            note = "Added “\(t)”"
-        } else {
-            var s = t.prefix(1).uppercased() + t.dropFirst()
-            if let last = s.last, !".!?".contains(last) { s += "." }
-            next = (body.isEmpty || body.hasSuffix("\n\n")) ? body + s : body + " " + s
-            note = "Added"
+        if ["undo", "undo that", "undo it", "take that back", "take it back", "bring that back", "bring it back"].contains(lower) {
+            let had = !(bodyHistory[noteId] ?? []).isEmpty
+            undoLast(noteId)
+            return had ? "Undone" : ""
         }
-        notes[i].body = next
-        notes[i].updatedAt = .now
-        save()
-        return note
+        let ends = body.replacingOccurrences(of: "\n+$", with: "", options: .regularExpression)
+        let c: Format.Change
+        if ["new paragraph", "next paragraph", "new verse", "next verse", "new stanza", "next stanza"].contains(lower) {
+            c = Format.Change(body.isEmpty ? body : ends + "\n\n", poem ? "New verse" : "New paragraph")
+        } else if ["delete that", "remove that", "scratch that", "delete the last line", "remove the last line", "scratch the last line", "delete the last sentence", "remove the last sentence", "delete the last one", "remove the last one"].contains(lower) {
+            c = Format.Change(Self.withoutLast(body, poem: poem), "Removed the last line")
+        } else if poem {
+            c = Format.Change(body.isEmpty || body.hasSuffix("\n\n") ? body + t : body + "\n" + t, "Added “\(t)”")
+        } else {
+            let others = notes.filter { $0.id != noteId }.map(\.title)
+            c = Format.command(body, t, titles: others) ?? Format.goOn(body, t)
+        }
+        apply(c, to: noteId)
+        return c.note
+    }
+
+    /// The last sentence goes, or the whole last line when it is a point, a row or a line of a poem.
+    static func withoutLast(_ body: String, poem: Bool) -> String {
+        var all = body.replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression).components(separatedBy: "\n")
+        let last = all.popLast() ?? ""
+        let marked = last.range(of: "^(?:\\| |#|> |` |\\s*(?:\\* |- |1\\. |\\[))", options: .regularExpression) != nil
+        let rest = poem || marked ? [] : Note.sentences(last).dropLast()
+        if !rest.isEmpty { all.append(rest.joined(separator: " ")) }
+        return all.joined(separator: "\n").replacingOccurrences(of: "\\s+$", with: "", options: .regularExpression)
     }
 
     // MARK: sample notes and test launches
@@ -343,6 +371,13 @@ final class AppModel {
         case "noteText": path = note("Call notes")
         case "notePoem": path = note("The walk home")
         case "makeFolder": addFolder("Garden"); path = [.folders]
+        case "formats": seedFormats(); path = note("Sunday service")
+        case "formatLists": seedFormats(); path = note("Album night")
+        case "table": seedFormats(); path = note("TTG notes")
+        case "shelves", "allShelves", "shelf":
+            _ = addShelf("Home"); _ = addShelf("Work")
+            shelve(["Hungkee", "Inbox"], on: "Work"); shelve(["Lists", "Poems"], on: "Home")
+            path = screen == "shelves" ? [] : screen == "shelf" ? [.shelf("Home")] : [.shelves]
         default: path = []
         }
     }
@@ -370,8 +405,10 @@ final class AppModel {
 
     @discardableResult
     func addNote(in folder: String, title: String? = nil, kind: String = "list") -> Note {
+        let mine = title != nil
         let title = title ?? (kind == "poem" ? "New poem" : kind == "text" ? "New note" : "New list")
-        let note = Note(title: title, folder: folder, list: ListState(title: title, grouped: kind == "list" && Prefs.sorted), kind: kind)
+        var note = Note(title: title, folder: folder, list: ListState(title: title, grouped: kind == "list" && Prefs.sorted), kind: kind)
+        if mine { note.named = "me" }
         notes.append(note)
         save()
         return note
@@ -426,6 +463,13 @@ final class AppModel {
 
     func undoLast(_ id: String) {
         change = ""; transcript = ""; lastNote = ""
+        if let i = notes.firstIndex(where: { $0.id == id }), let was = wasList[id], notes[i].body == was.body {
+            wasList[id] = nil; bodyHistory[id] = nil
+            notes[i].kind = "list"; notes[i].body = ""; notes[i].list = was.list
+            save()
+            tick += 1
+            return
+        }
         if let i = notes.firstIndex(where: { $0.id == id }), notes[i].isWritten {
             guard var b = bodyHistory[id], let prev = b.popLast() else { warn += 1; return }
             notes[i].body = prev
@@ -626,6 +670,11 @@ final class AppModel {
                 path = [.folder(f)]
                 return (true, "Opened \(f)")
             }
+            let shelfName = spoken.hasSuffix(" shelf") ? String(spoken.dropLast(6)) : spoken
+            if let s = AppCommands.resolve(shelfName, in: shelves.map(\.name)), spoken.hasSuffix(" shelf") || AppCommands.resolve(spoken, in: notes.map(\.title)) == nil {
+                path = [.shelf(s)]
+                return (true, "Opened \(s)")
+            }
             let byNewest = notes.sorted { $0.updatedAt > $1.updatedAt }
             if let t = AppCommands.resolve(spoken, in: byNewest.map { $0.title }), let n = byNewest.first(where: { $0.title == t }) {
                 grewFrom[n.id] = nil
@@ -672,11 +721,22 @@ final class AppModel {
             save()
             return (true, "Moved to \(target)")
         case .renameNote(let title):
-            guard let id = currentNoteId, let i = notes.firstIndex(where: { $0.id == id }) else { return (false, "Open a note first") }
-            notes[i].title = title
-            notes[i].list.title = title
-            save()
+            guard let id = currentNoteId else { return (false, "Open a note first") }
+            setTitle(id, title)
             return (true, "Renamed to \(title)")
+        case .shelves:
+            path = [.shelves]
+            return (true, "Shelves")
+        case .newShelf(let name):
+            let n = addShelf(name)
+            path = [.shelf(n)]
+            return (true, "Made the shelf \(n)")
+        case .shelve(let stack, let shelf):
+            let which = stack.map { AppCommands.resolve($0, in: folders.map { $0.name }) } ?? currentFolder
+            guard let which else { return (false, stack.map { "No stack called “\($0)”" } ?? "Open a stack first") }
+            let to = AppCommands.resolve(shelf, in: shelves.map(\.name)) ?? addShelf(shelf)
+            shelve([which], on: to)
+            return (true, "\(which) is on \(to)")
         case .search(let q):
             searchQuery = q
             questions += 1
@@ -688,6 +748,20 @@ final class AppModel {
     /// Carry out one phrase: an app command, or words for the note on screen (or a fresh note).
     func handle(_ said: String) async {
         transcript = said
+        // "In my TTG notes, add…": it goes there, and this page stays.
+        if let there = addTo(said, except: currentNoteId) {
+            change = ""; lastTiming = nil
+            lastNote = "Added to \(notes.first { $0.id == there }?.title ?? "it")"
+            tick += 1
+            return
+        }
+        // How the open note looks: "new heading, food", "make Friday bold", "put these in a table".
+        if let shaped = shape(said) {
+            lastNote = shaped
+            lastTiming = Timing(sttMs: 0, totalMs: 0, source: .code)
+            tick += 1
+            return
+        }
         if let cmd = AppCommands.parse(said) {
             let outcome = perform(cmd)
             lastNote = outcome.note
@@ -706,7 +780,7 @@ final class AppModel {
         let note = notes[idx]
         if note.isWritten {
             lastNote = say(note.id, said)
-            change = lastNote
+            nameSoon(note.id)
             lastTiming = Timing(sttMs: 0, totalMs: 0, source: .code)
             turns += 1
             tick += 1
@@ -727,6 +801,7 @@ final class AppModel {
         change = result.result.applied.compactMap { Self.told($0) }.last ?? ""
         turns += 1
         save()
+        nameSoon(noteId)
         log(before: before, result: result, said: said)
         if result.result.applied.contains(where: { $0.kind != "noop" }) { tick += 1 } else { warn += 1 }
         crumb("listening")
@@ -759,7 +834,7 @@ final class AppModel {
     func typed(_ line: String, in noteId: String) {
         let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, let i = notes.firstIndex(where: { $0.id == noteId }) else { return }
-        if notes[i].isWritten { lastNote = say(noteId, t); change = lastNote; tick += 1; return }
+        if notes[i].isWritten { lastNote = say(noteId, t); nameSoon(noteId, 3); tick += 1; return }
         let ops = Router.route(t, pointers: Pointers(notes[i].list.items)) ?? Router.route("add " + t) ?? [.add([NewItem(name: t)])]
         let hist = history[noteId] ?? []
         let r = Ops.apply(ops, to: notes[i].list, history: hist)
@@ -768,12 +843,14 @@ final class AppModel {
         change = r.applied.compactMap { Self.told($0) }.last ?? ""
         history[noteId] = r.history
         save()
+        nameSoon(noteId, 3)
         tick += 1
     }
 
     /// Leaving a note that was just made and never written in leaves nothing behind.
     func dropIfUntouched(_ id: String) {
         listenWhenReady = false
+        nameSoon(id, 0.3)
         guard freshId == id, phase != .listening, phase != .transcribing else { return }
         freshId = nil
         if let n = notes.first(where: { $0.id == id }), n.list.items.isEmpty, n.body.isEmpty { notes.removeAll { $0.id == id }; save() }
@@ -981,21 +1058,32 @@ final class AppModel {
             compose = .idle
             return
         }
+        // "In my TTG notes, add…": it goes there, and that note opens to show it.
+        if let there = addTo(whole) {
+            let what = change
+            tick += 1
+            handOver(.note(there))
+            Task { try? await Task.sleep(for: .milliseconds(420)); change = what }
+            return
+        }
         // Things to get or do become a list. Anything else is kept word for word as a text note.
         var list = ListState(title: "New list"), hist: [ListState] = []
         var isList = true
         for p in said {
-            guard let ops = Router.route(p, pointers: Pointers(list.items)) else { isList = false; break }
+            guard Format.command("", p) == nil, let ops = Router.route(p, pointers: Pointers(list.items)) else { isList = false; break }
             let r = Ops.apply(ops, to: list, history: hist)
             list = r.state; hist = r.history
         }
         let n = addNote(in: currentFolder ?? Prefs.home, kind: isList && !list.items.isEmpty ? "list" : "text")
         list.grouped = n.list.grouped
         if n.kind == "list", let i = notes.firstIndex(where: { $0.id == n.id }) { notes[i].list = list; history[n.id] = hist; save() }
-        else { for p in said { _ = say(n.id, p) } }
+        else { for p in said { say(n.id, p) } }
+        change = ""
         freshId = n.id
         tick += 1
         handOver(.note(n.id))
+        // The title comes a moment after the note is there.
+        nameSoon(n.id, 0.7)
     }
 
     private var pageName: String {
