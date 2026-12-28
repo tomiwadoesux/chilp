@@ -49,6 +49,16 @@ The short version for anyone writing code here. The full record, with who decide
 
 One string, one line for each part, with a small mark in front of a line that is more than plain text. See `src/core/format.ts` and its Swift twin `Format.swift`. Change both together, with their tests.
 
+## What is said
+
+- Done on the phone at once: go home, back, undo, "in my … notes, add …", how a note looks, shelves, and counting ("remove the last two").
+- Everything else goes to the cloud brain (`server/api/brain.js`) with the words, the open note and the names of the notes and stacks. It answers with actions. `src/core/brain.ts` and `src/engine/think.ts` carry them out on Android, `Brain.swift` and `Book.swift` on iPhone. Change both together, with their tests. `answers.json` holds real answers and what must come of each.
+- One request is one step, and Undo takes all of it back. On Home, Undo is in the strip that says what was heard.
+- Words said into a written note never disappear. When there is nothing to do with them, they are written down.
+- Long talk (more than 60 words, or more than 12 in a written note that does not begin like an order) is never sent there. It is kept as it was said.
+- With no answer from the cloud, the older rules on the phone take over.
+- The instructions in `brain.js` and the wording of what it is shown were chosen by a test. Do not change either without running it again.
+
 ## Words
 
 Stacks (not folders), Recent notes, Shelves, Haptics (not vibration), Xchilp (never Chilp). Never say that nothing leaves the phone.
