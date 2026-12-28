@@ -217,7 +217,7 @@ tap('Undo','Undo takes back both',pause=.6); check(wait('Butter',5,True,gone=Tru
 here('remove the last two','Removed','Counting is done right'); say('NOTE list:',' | '.join(n[0] for n in nodes() if n[0])); tap('Undo','Undo',pause=.8)
 tap('Back','Back to Home',expect='Settings')
 there('delete the packing list','Deleted Packing list','A note is deleted from Home'); tap('Undo','Undo on Home',pause=1)
-there('what did I say about the deposit','Supplier wants','A question finds the note'); say('NOTE found:',' | '.join(n[0] for n in nodes() if n[0])[:200]); demo('home')
+there('what did I say about the deposit','Supplier wants','A question finds the note'); say('NOTE found:',' | '.join(n[0] for n in nodes() if n[0])[:200]); cut(); film('brain2'); demo('home'); top()
 there('new stack called gym and put a list in it called week one with squats, rows and press ups','Week one','A stack and a list in it, in one go'); say('NOTE stack:',' | '.join(n[1] or n[0] for n in nodes() if n[1] or n[0])[:240]); demo('home')
 there('delete the dealer call','?','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
 demo('home'); top(); tap('Call notes,','Open a written note',exact=False,expect='Keep talking')
