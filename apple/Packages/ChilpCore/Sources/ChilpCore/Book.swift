@@ -281,7 +281,9 @@ public struct Book: Sendable {
         let was = (pages, stacks)
         var out = carryOut(acts, said: said, quiet: quiet, undo: undo)
         if !out.ok, out.ask == nil, here?.written == true, !out.empty { out = carryOut([words], said: said, quiet: quiet) }
+        // Saying what is already so changes nothing, and leaves nothing to take back.
         out.changed = out.ok && (pages != was.0 || stacks != was.1) && !acts.allSatisfy { $0.does == "undo" }
+        if out.ok, !out.changed, acts.count == 1 { out.note = ["add": "Already on the list", "tick": "Already ticked", "untick": "It was not ticked"][acts[0].does] ?? out.note }
         if out.empty, out.note.isEmpty, out.ask == nil { out.note = "Nothing to change" }
         out.plain = acts.count == 1 && acts[0].does == "new_note"
         return out

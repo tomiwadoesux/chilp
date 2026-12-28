@@ -350,7 +350,11 @@ export function settleOn(acts: Act[], said: string, quiet = false): Outcome | nu
   const was = useStore.getState().notes, stacks = useStore.getState().folders;
   let out = carryOut(acts, said, quiet);
   if (!out.ok && !out.ask && here && isWritten(here) && !out.empty) out = carryOut([{ do: 'write', text: said }], said, quiet);
-  out.changed = out.ok && (useStore.getState().notes !== was || useStore.getState().folders !== stacks) && !acts.every((a) => a.do === 'undo');
+  // Saying what is already so changes nothing, and leaves nothing to take back.
+  const same = (n: Note) => { const o = was.find((x) => x.id === n.id); return !!o && (o === n || JSON.stringify({ ...o, updatedAt: 0 }) === JSON.stringify({ ...n, updatedAt: 0 })); };
+  const now = useStore.getState();
+  out.changed = out.ok && (now.notes.length !== was.length || !now.notes.every(same) || now.folders !== stacks) && !acts.every((a) => a.do === 'undo');
+  if (out.ok && !out.changed && acts.length === 1) out.note = ({ add: 'Already on the list', tick: 'Already ticked', untick: 'It was not ticked' } as Record<string, string>)[acts[0].do] ?? out.note;
   if (out.empty && !out.note && !out.ask) out.note = 'Nothing to change';
   // A note that was simply made is there to see. Everything else says what it did, with Undo beside it.
   const plain = acts.length === 1 && acts[0].do === 'new_note';
