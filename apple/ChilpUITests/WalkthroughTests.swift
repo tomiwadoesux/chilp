@@ -305,6 +305,30 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
+    /// Where the test kit thinks two buttons are, and whether a finger at the place where they are drawn is heard.
+    func testProbe() {
+        open("home")
+        let edit = app.buttons["Edit"], done = app.buttons["Done"], settings = app.buttons["Settings"], type = app.buttons["Type instead"]
+        check(settings.waitForExistence(timeout: 15), "Home is up")
+        func at(_ x: CGFloat, _ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: x, dy: y)) }
+        func drag(_ a: CGFloat, _ b: CGFloat, _ y: CGFloat, _ v: XCUIGestureVelocity) { app.coordinate(withNormalizedOffset: CGVector(dx: a, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: b, dy: y)), withVelocity: v, thenHoldForDuration: 0.1); pause() }
+        for i in 1...5 {
+            drag(0.005, 0.8, 0.5, 260); drag(0.9, 0.1, 0.7, 300); app.swipeDown(velocity: .slow); pause()
+            print("NOTE \(i): Edit is said to be at \(edit.exists ? edit.frame : .zero), hittable \(edit.isHittable), how many \(app.buttons.matching(identifier: "Edit").count)")
+            at(314, 80).tap()
+            print("NOTE \(i): a finger on Edit is heard: \(done.waitForExistence(timeout: 4))")
+            at(314, 80).tap(); pause()
+        }
+        for i in 1...3 {
+            any("Search anything").tap(); _ = type.waitForExistence(timeout: 6); pause(Double(i))
+            print("NOTE \(i): Type instead is said to be at \(type.exists ? type.frame : .zero), hittable \(type.isHittable)")
+            at(150, 802).tap()
+            print("NOTE \(i): a finger on Type instead brings the keyboard: \(app.keyboards.firstMatch.waitForExistence(timeout: 6)), back \(app.buttons["Back"].exists), home \(settings.exists)")
+            if app.buttons["Back"].exists { at(34, 80).tap(); pause() }
+            if !settings.exists { at(34, 80).tap(); pause() }
+        }
+    }
+
     /// Pulls a sheet down by its top edge, as a finger does. 
     func pullDown(_ y: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: 1200, thenHoldForDuration: 0)
