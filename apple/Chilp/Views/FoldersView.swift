@@ -18,6 +18,7 @@ struct HomeView: View {
 
     var body: some View {
         @Bindable var model = model
+        ZStack {
         NavigationStack(path: $model.path) {
             ComposeHost(active: model.path.isEmpty) {
             ZStack(alignment: .bottom) {
@@ -49,7 +50,7 @@ struct HomeView: View {
                             NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
                         }
                         .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14).padding(.top, 4)
-                        SmallFolders(folders: Array(model.folders.prefix(5)), zoom: zoom).padding(.horizontal, 16).padding(.top, 8).riseIn(2)
+                        SmallFolders(folders: Array(model.folders.prefix(5))).padding(.horizontal, 16).padding(.top, 8).riseIn(2)
                     }
                     .padding(.top, 4)
                     .padding(.bottom, 150)
@@ -76,16 +77,23 @@ struct HomeView: View {
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { r in
                 switch r {
-                case .note(let id): NoteView(noteId: id, fresh: model.freshId == id)
-                case .folder(let name): FolderView(name: name).navigationTransition(.zoom(sourceID: name, in: zoom))
+                case .note(let id):
+                    // Opened by a tap, it grows out of its own small page and goes back into it. Pulling it down closes it.
+                    if let page = model.grewFrom[id] { NoteView(noteId: id, fresh: model.freshId == id).navigationTransition(.zoom(sourceID: page + id, in: zoom)) }
+                    else { NoteView(noteId: id, fresh: model.freshId == id) }
+                case .folder(let name): FolderView(name: name)
                 case .folders: AllFoldersView()
                 case .recent: RecentView()
-                case .search: SearchView(query: model.searchQuery, from: model.searchFrom)
+                case .search: SearchView()
                 }
             }
             .sheet(isPresented: $model.showNewFolder) { NewFolderSheet() }
         }
+        .environment(\.zoom, zoom)
+        .environment(\.zoomPage, "home:")
         .tint(Ink.ink)
+        FlightLayer()
+        }
     }
 }
 
@@ -104,13 +112,14 @@ struct SeeAll: View {
 /// In edit mode a tap ticks the box in front of it.
 struct PinnedRows: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.zoomPage) private var page
     let notes: [Note]
     var body: some View {
         VStack(spacing: 0) {
             ForEach(Array(notes.enumerated()), id: \.element.id) { i, n in
                 let on = model.editing && model.selected.contains(n.id)
                 Button {
-                    if model.editing { model.toggleSelected(n.id) } else { model.path.append(.note(n.id)) }
+                    if model.editing { model.toggleSelected(n.id) } else { model.growNote(n.id, from: page) }
                 } label: {
                     HStack(spacing: 12) {
                         if model.editing { TickBox(on: on).transition(.scale(scale: 0.6).combined(with: .opacity)) }
@@ -120,6 +129,7 @@ struct PinnedRows: View {
                     }
                     .frame(minHeight: 44)
                     .contentShape(Rectangle())
+                    .growsInto(n.id)
                 }
                 .buttonStyle(RowPress())
                 .accessibilityAddTraits(on ? .isSelected : [])
@@ -172,6 +182,7 @@ struct NotePages: View {
 /// In edit mode a tap ticks the box in its corner. The writing does not grow with the phone's text size.
 struct NotePage: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.zoomPage) private var page
     let note: Note
 
     var on: Bool { model.editing && model.selected.contains(note.id) }
@@ -179,7 +190,7 @@ struct NotePage: View {
 
     var body: some View {
         Button {
-            if model.editing { model.toggleSelected(note.id) } else { model.path.append(.note(note.id)) }
+            if model.editing { model.toggleSelected(note.id) } else { model.growNote(note.id, from: page) }
         } label: {
             VStack(alignment: .leading, spacing: 7) {
                 VStack(alignment: .leading, spacing: 8) {
@@ -195,6 +206,7 @@ struct NotePage: View {
                 .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.84), .init(color: .black.opacity(on ? 1 : 0.45), location: 1)], startPoint: .top, endPoint: .bottom))
                 .shadow(color: Ink.ink.opacity(0.05), radius: 1, y: 1)
                 .shadow(color: Ink.ink.opacity(0.06), radius: 8, y: 6)
+                .growsInto(note.id, radius: 6)
                 HStack(spacing: 5) {
                     Text(note.updatedAt.shortWhen).font(Face.ui(12)).foregroundStyle(Ink.soft)
                 }
@@ -267,9 +279,11 @@ struct EdgeBlur: ViewModifier {
 /// the third one's ends on the right margin, and the middle one is centred. In edit mode a tap selects.
 struct SmallFolders: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.accessibilityReduceMotion) private var calm
     let folders: [(name: String, count: Int)]
     var editing = false
-    var zoom: Namespace.ID? = nil
+    /// Where each stack's drawing is on the screen now.
+    @State private var spots: [String: CGPoint] = [:]
 
     var body: some View {
         // The drawing, the name and, on Home, the day it last changed, then the gap to the next row.
@@ -286,9 +300,8 @@ struct SmallFolders: View {
     }
 
     @ViewBuilder func place(_ f: (name: String, count: Int)) -> some View {
-        let button = Button { if editing { model.toggleFolder(f.name) } else { model.path.append(.folder(f.name)) } } label: { tile(f.name, f.count) }
+        Button { if editing { model.toggleFolder(f.name) } else { model.openStack(f.name, from: spots[f.name], calm: calm) } } label: { tile(f.name, f.count) }
             .buttonStyle(Press(scale: 0.95))
-        if let zoom { button.matchedTransitionSource(id: f.name, in: zoom) } else { button }
     }
 
     func tile(_ name: String, _ count: Int) -> some View {
@@ -296,6 +309,8 @@ struct SmallFolders: View {
         let on = editing && model.selectedFolders.contains(name)
         return VStack(spacing: 0) {
             SmallStack(title: front?.title ?? "", lines: front?.lines ?? [], count: count, band: model.bandOf(name), selected: on)
+                .opacity(model.flight?.name == name ? 0 : 1)
+                .onGeometryChange(for: CGPoint.self) { $0.frame(in: .global).origin } action: { spots[name] = $0 }
             Text(name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(maxWidth: 116).frame(height: 18).padding(.top, 3)
             if !editing {
                 Text(model.lastChanged(name)?.shortWhen ?? "Empty").font(Face.ui(13)).foregroundStyle(Ink.soft).frame(height: 16).padding(.top, 1)
@@ -346,8 +361,9 @@ extension View {
 /// Back is a round glass button with only the arrow.
 struct BackChip: View {
     @Environment(\.dismiss) private var dismiss
+    var before: () -> Void = {}
     var body: some View {
-        Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }
+        Button { before(); dismiss() } label: { ChipIcon(systemName: "chevron.left") }
             .buttonStyle(Press(scale: 0.9))
             .accessibilityLabel("Back")
     }
@@ -420,7 +436,6 @@ struct BottomBar: View {
     @State private var renaming = false
     @State private var newName = ""
     @State private var moving = false
-    @State private var field = CGRect.zero
     var allPinned: Bool { let s = model.notes.filter { model.selected.contains($0.id) }; return !s.isEmpty && s.allSatisfy { $0.pinned } }
 
     var listening: Bool { model.phase == .listening }
@@ -498,7 +513,8 @@ struct BottomBar: View {
     var bar: some View {
         GlassEffectContainer(spacing: 10) {
             HStack(spacing: 10) {
-                Button { model.openSearch(from: field) } label: {
+                // A tap starts listening, with the same circle as a new note. Typing is one tap further.
+                Button { model.seek() } label: {
                     HStack(spacing: 10) {
                         Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
                         Text("Search anything").font(Face.ui(16))
@@ -509,14 +525,14 @@ struct BottomBar: View {
                     .glassEffect(.regular, in: .capsule)
                 }
                 .buttonStyle(Press(scale: 0.98))
-                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { field = $0 }
 
                 // The New note button sits here; ComposeHost draws it above everything else.
                 Color.clear.frame(width: 56, height: 56)
             }
         }
         .padding(.horizontal, 16).padding(.bottom, 10)
-        .sensoryFeedback(.success, trigger: model.tick)
+        .sensoryFeedback(.success, trigger: model.tick) { _, _ in Prefs.written }
+        .sensoryFeedback(.impact(weight: .light), trigger: model.compose) { _, new in new == .ask }
         .sensoryFeedback(.warning, trigger: model.warn)
     }
 }
@@ -530,6 +546,10 @@ struct ListScreen<Content: View, T: View>: View {
     var folders = false
     /// The notes on this page, for "Select all".
     var ids: [String] = []
+    /// Which page this is, for the notes that grow out of it.
+    var page = ""
+    /// Something to do as Back is tapped.
+    var leave: () -> Void = {}
     @ViewBuilder var content: Content
     @ViewBuilder var trailing: T
 
@@ -544,13 +564,14 @@ struct ListScreen<Content: View, T: View>: View {
             .scrollIndicators(.hidden)
             .softTop {
                 TopBar {
-                    if model.editing { SelectAllChip(folders: folders, ids: ids) } else { BackChip() }
+                    if model.editing { SelectAllChip(folders: folders, ids: ids) } else { BackChip(before: leave) }
                 } trailing: { trailing }
             }
             BottomFade()
             BottomBar(folders: folders)
         }
         }
+        .environment(\.zoomPage, page)
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear { model.editing = false; model.selected = []; model.selectedFolders = [] }
     }
@@ -564,10 +585,13 @@ struct FolderView: View {
 
     var body: some View {
         let notes = model.notesIn(name)
-        ListScreen(top: 10, ids: notes.map(\.id)) {
+        ListScreen(top: 10, ids: notes.map(\.id), page: "stack:" + name + ":", leave: { model.closeStack(name) }) {
             VStack(spacing: 0) {
                 HStack(alignment: .center, spacing: 10) {
-                    StackSprite()
+                    // Its place is kept until the picture has landed; then it opens.
+                    Group { if model.flight?.name == name { Color.clear } else { StackSprite() } }
+                        .frame(width: 54, height: 64)
+                        .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).minY } action: { if model.flight?.back != true { model.slotTop = $0 } }
                     Rectangle().fill(Ink.rule).frame(width: 1, height: 30)
                     VStack(alignment: .leading, spacing: 2) {
                         Text(name).font(Face.serif(30, bold: true)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7)
@@ -599,7 +623,7 @@ struct RecentView: View {
     @AppStorage("recentAsGrid") private var grid = true
 
     var body: some View {
-        ListScreen(top: 12, ids: model.notes.map(\.id)) {
+        ListScreen(top: 12, ids: model.notes.map(\.id), page: "recent:") {
             VStack(spacing: 0) {
                 PageTitle(title: "Recent notes", sub: model.editing ? "Tap notes to select them" : "Every note, newest first", size: 30)
                 NoteGrid(notes: model.notes.sorted { $0.updatedAt > $1.updatedAt }, grid: grid)
@@ -655,13 +679,15 @@ struct NoteGrid: View {
 /// Opens the note, or selects it in edit mode.
 private struct NoteTap<Label: View>: View {
     @Environment(AppModel.self) private var model
+    @Environment(\.zoomPage) private var page
     let id: String
     var scale: CGFloat = 0.97
+    var radius: CGFloat = 20
     @ViewBuilder var label: Label
     var body: some View {
         Button {
-            if model.editing { model.toggleSelected(id) } else { model.path.append(.note(id)) }
-        } label: { label }
+            if model.editing { model.toggleSelected(id) } else { model.growNote(id, from: page) }
+        } label: { label.growsInto(id, radius: radius) }
             .buttonStyle(Press(scale: scale))
     }
 }
@@ -742,7 +768,7 @@ struct NoteRowCard: View {
     var body: some View {
         let on = model.editing && model.selected.contains(note.id)
         let total = note.list.items.count
-        NoteTap(id: note.id, scale: 0.98) {
+        NoteTap(id: note.id, scale: 0.98, radius: 16) {
             HStack(spacing: 12) {
                 if model.editing { TickBox(on: on).transition(.scale(scale: 0.6).combined(with: .opacity)) }
                 VStack(alignment: .leading, spacing: 3) {

@@ -1,7 +1,7 @@
 import SwiftUI
 
-/// Where the New note button is: at rest, open into mic and pen, listening, or handing over to the new note.
-enum Compose { case idle, open, hear, solid }
+/// Where the New note button is: at rest, open into mic and pen, listening, asking Search something, or handing over to the next page.
+enum Compose { case idle, open, hear, ask, solid }
 
 /// A list screen with the New note button on it. The screen stays in place; a circle of blur and white grows
 /// out of the button and covers it, and closing runs the same circle back into the button.
@@ -10,12 +10,14 @@ struct ComposeHost<Stage: View>: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     /// Only the screen on top answers; the ones under it stay as they were.
     var active: Bool
+    /// The button asks Search again instead of making a note.
+    var search = false
     @ViewBuilder var stage: Stage
     @State private var button = CGPoint.zero
     @State private var frame = CGRect(x: 0, y: 0, width: 1, height: 1)
 
     /// The new note is put on top while the white still covers this screen, so it stays covered until the note is there.
-    var state: Compose { active || model.compose == .solid ? model.compose : .idle }
+    var state: Compose { search && model.compose == .solid ? .idle : active || model.compose == .solid ? model.compose : .idle }
     var away: Bool { state != .idle }
 
     var body: some View {
@@ -26,7 +28,7 @@ struct ComposeHost<Stage: View>: View {
                 .animation(active ? .spring(duration: away ? 0.5 : 0.36, bounce: 0) : nil, value: away)
                 .allowsHitTesting(!away)
                 .accessibilityHidden(away)
-            Bloom(state: state, center: button, calm: calm, jump: !active)
+            Bloom(state: state == .ask ? .hear : state, center: button, calm: calm, jump: !active)
                 .ignoresSafeArea()
                 .allowsHitTesting(false)
                 .accessibilityHidden(true)
@@ -35,18 +37,22 @@ struct ComposeHost<Stage: View>: View {
                     .onTapGesture { model.composeCancel() }
                     .accessibilityElement().accessibilityAddTraits(.isButton).accessibilityLabel("Close New note")
             }
+            if state == .ask {
+                Color.clear.contentShape(Rectangle()).ignoresSafeArea().onTapGesture { model.askCancel() }.accessibilityHidden(true)
+            }
             Heard(on: state == .hear)
+            Asking(on: state == .ask)
             if !model.editing {
                 HStack {
                     Spacer()
-                    ComposeButton(state: state) { button = $0 }
+                    ComposeButton(state: state, search: search) { button = $0 }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 10)
             }
         }
         // Listening has its own, firmer tap, felt when the recording has really begun.
         .sensoryFeedback(.impact(weight: .light), trigger: state) { _, new in new == .open }
-        .sensoryFeedback(.success, trigger: state) { _, new in new == .solid }
+        .sensoryFeedback(.success, trigger: state) { old, new in new == .solid && old != .ask && Prefs.written }
     }
 }
 
@@ -55,6 +61,7 @@ struct ComposeButton: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var calm
     let state: Compose
+    var search = false
     /// Tells where the button really is, so the circle can start from it.
     let found: (CGPoint) -> Void
 
@@ -80,6 +87,11 @@ struct ComposeButton: View {
             .accessibilityHidden(state != .open)
             .zIndex(0)
 
+            Group {
+            if search || state == .ask {
+                MicKey(face: state == .ask ? .stop : .mic, label: state == .ask ? "Stop" : "Ask again", always: true,
+                       tap: { if state == .ask { model.askDone() } else { model.seek() } }, hold: { model.seek() }, letGo: { model.askLetGo() })
+            } else {
             MicKey(face: state == .idle ? .new : state == .hear ? .stop : .mic,
                    label: state == .hear ? "Stop" : state == .open ? "Say a new note" : "New note",
                    tap: {
@@ -87,13 +99,15 @@ struct ComposeButton: View {
                        case .idle: model.composeOpen()
                        case .open: model.composeListen()
                        case .hear: model.composeFinish()
-                       case .solid: break
+                       case .ask, .solid: break
                        }
                    },
                    hold: { model.composeListen() },
                    letGo: { model.composeLetGo() },
                    // On the open mic a tap means listen, which it is already doing. On New note a tap means open.
                    slip: { if model.heldFromRest { model.composeCancel(); model.composeOpen() } })
+            }
+            }
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { found(CGPoint(x: $0.midX, y: $0.midY)) }
                 .zIndex(1)
         }
@@ -109,6 +123,8 @@ struct MicKey: View {
     @Environment(\.accessibilityReduceMotion) private var calm
     let face: Face
     let label: String
+    /// A tap starts it whatever Settings says.
+    var always = false
     let tap: () -> Void
     let hold: () -> Void
     let letGo: () -> Void
@@ -183,42 +199,104 @@ struct MicKey: View {
         down = 1; landed = nil
         if held { held = false; if time < 0.24 { slip() } else { letGo() }; return }
         // "Hold only" in Settings: the mic does not start on a tap.
-        if !strayed, !(Prefs.mode == 1 && face == .mic) { tap() }
+        if !strayed, always || !(Prefs.mode == 1 && face == .mic) { tap() }
     }
 }
 
-/// The words, large and black over the white, as they are said.
+/// Where the next word will go: a short red line that beats while the phone is listening, and goes grey when it has stopped.
+struct Cursor: View {
+    @Environment(\.accessibilityReduceMotion) private var calm
+    let on: Bool
+    var size: CGFloat = 32
+    var line: CGFloat = 40
+    var body: some View {
+        Capsule().fill(on ? Ink.live : Ink.hint).frame(width: 3, height: size * 0.9)
+            .phaseAnimator(on && !calm ? [1.0, 0.35] : [1.0]) { v, k in v.opacity(k).scaleEffect(y: 0.7 + 0.3 * k) } animation: { _ in .easeInOut(duration: 0.31) }
+            .frame(width: 5, height: line)
+            .animation(.easeOut(duration: 0.2), value: on)
+            .accessibilityHidden(true)
+    }
+}
+
+/// The words, large and black over the white, as they are said. They start in the middle of the screen and go down; a long
+/// talk moves up, so its newest line always stays clear of the button.
 struct Heard: View {
     @Environment(AppModel.self) private var model
     let on: Bool
+    @State private var tall: CGFloat = 40
 
     var all: [String] { on ? (model.spoken + [model.liveTranscript]).joined(separator: " ").split(separator: " ").map(String.init) : [] }
 
     var body: some View {
         let words = all
-        let from = max(0, words.count - 40)   // a long talk keeps its newest lines in view
-        VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                Circle().fill(Ink.live).frame(width: 8, height: 8)
-                Text(model.phase == .listening ? "Listening" : model.phase == .transcribing ? "Writing it down" : "One moment")
-                    .font(Face.ui(13)).foregroundStyle(Ink.soft)
-            }
+        let from = max(0, words.count - 60)
+        GeometryReader { g in
             WordFlow {
                 ForEach(from..<words.count, id: \.self) { i in
                     Text(words[i]).font(Face.serif(32)).foregroundStyle(Ink.text).tracking(-0.2)
                         .transition(.blurReplace)
                 }
+                Cursor(on: model.phase == .listening).id("cursor")
             }
-            .frame(minHeight: 40, alignment: .topLeading)
+            .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { tall = $0 }
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .offset(y: min(g.size.height * 0.42, g.size.height - 106 - tall))
             .animation(.easeOut(duration: 0.26), value: words.count)
+            .animation(.easeOut(duration: 0.26), value: tall)
         }
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 24).padding(.bottom, 106)
+        .padding(.horizontal, 24)
         .opacity(on ? 1 : 0)
-        .offset(y: on ? 0 : 10)
         .animation(.easeOut(duration: 0.28), value: on)
         .allowsHitTesting(false)
         .accessibilityElement(children: .combine)
+        .accessibilityLabel(words.isEmpty ? (model.phase == .listening ? "Listening" : "One moment") : words.joined(separator: " "))
+        .accessibilityHidden(!on)
+    }
+}
+
+/// Asking Search something: the words start at the top, where the question stays once it is answered.
+struct Asking: View {
+    @Environment(AppModel.self) private var model
+    let on: Bool
+
+    var body: some View {
+        let words = on ? (model.asked + [model.liveTranscript]).joined(separator: " ").split(separator: " ").map(String.init) : []
+        ZStack(alignment: .topLeading) {
+            WordFlow(gap: 8, line: 38) {
+                ForEach(words.indices, id: \.self) { i in
+                    Text(words[i]).font(Face.serif(31)).foregroundStyle(Ink.text).tracking(-0.3).transition(.blurReplace)
+                }
+                Cursor(on: model.phase == .listening, size: 31, line: 38).id("cursor")
+                if words.isEmpty { Text("What are you looking for?").font(Face.serif(31)).tracking(-0.3).foregroundStyle(Ink.text.opacity(0.35)).id("hint") }
+            }
+            .animation(.easeOut(duration: 0.26), value: words.count)
+            .padding(.horizontal, 24).padding(.top, 53)
+            .allowsHitTesting(false)
+            .accessibilityElement(children: .combine)
+
+            TopBar {
+                Button { model.askCancel() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Back")
+            } trailing: { EmptyView() }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
+        .overlay(alignment: .bottomLeading) {
+            Button { model.askType() } label: {
+                HStack(spacing: 10) {
+                    Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium))
+                    Text("Type instead").font(Face.ui(16))
+                    Spacer(minLength: 0)
+                    Image(systemName: "keyboard").font(.system(size: 15)).foregroundStyle(Ink.ink)
+                }
+                .foregroundStyle(Ink.soft)
+                .padding(.leading, 16).padding(.trailing, 14).frame(height: 44)
+                .glassEffect(.regular, in: .capsule)
+            }
+            .buttonStyle(Press(scale: 0.98))
+            .padding(.leading, 16).padding(.trailing, 82).padding(.bottom, 16)
+        }
+        .opacity(on ? 1 : 0)
+        .animation(.easeOut(duration: 0.24), value: on)
+        .allowsHitTesting(on)
         .accessibilityHidden(!on)
     }
 }

@@ -164,7 +164,8 @@ struct NoteView: View {
         } message: { Text("This cannot be undone.") }
         .onAppear { if let note { model.open(note) } }
         .task { if fresh { try? await Task.sleep(for: .milliseconds(900)); fresh = false } }
-        .sensoryFeedback(.success, trigger: model.tick)
+        .sensoryFeedback(.success, trigger: model.tick) { _, _ in Prefs.written }
+        .sensoryFeedback(.selection, trigger: model.ticked) { _, _ in Prefs.ticks }
         .sensoryFeedback(.warning, trigger: model.warn)
     }
 
@@ -314,19 +315,13 @@ struct NoteHeard: View {
     var body: some View {
         let words = on ? model.liveTranscript.split(separator: " ").map(String.init) : []
         let from = max(0, words.count - 30)
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 8) {
-                Circle().fill(Ink.live).frame(width: 8, height: 8)
-                Text("Listening").font(Face.ui(13)).foregroundStyle(Ink.soft)
+        WordFlow(gap: 7, line: 33) {
+            ForEach(from..<words.count, id: \.self) { i in
+                Text(words[i]).font(Face.serif(27)).foregroundStyle(Ink.text).tracking(-0.2).transition(.blurReplace)
             }
-            WordFlow(gap: 7, line: 33) {
-                ForEach(from..<words.count, id: \.self) { i in
-                    Text(words[i]).font(Face.serif(27)).foregroundStyle(Ink.text).tracking(-0.2).transition(.blurReplace)
-                }
-            }
-            .frame(minHeight: 33, alignment: .topLeading)
-            .animation(.easeOut(duration: 0.26), value: words.count)
+            Cursor(on: on, size: 27, line: 33).id("cursor")
         }
+        .animation(.easeOut(duration: 0.26), value: words.count)
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.horizontal, 24).padding(.top, 70).padding(.bottom, 106)
         .background {

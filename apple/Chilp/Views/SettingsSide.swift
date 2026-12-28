@@ -1,6 +1,7 @@
 import SwiftUI
 import UIKit
 import CoreImage
+import UniformTypeIdentifiers
 
 extension Animation {
     /// How Settings glides in and out when it is not under a finger.
@@ -192,42 +193,47 @@ enum SettingRow: String, CaseIterable, Identifiable {
         case .place: return "New notes go to"
         case .lists: return "Lists"
         case .size: return "Text size"
-        case .buzz: return "Vibration"
+        case .buzz: return "Haptics"
         case .privacy: return "Privacy"
         case .export: return "Export notes"
         case .help: return "Help"
         case .delete: return "Delete all notes"
         }
     }
-    /// The line under the title on its own page. Search looks here too.
+    /// Other words somebody may search for.
     var about: String {
         switch self {
-        case .speech: return "Where your words are turned into text."
-        case .language: return "The language it listens for."
-        case .talk: return "How the round button starts listening."
-        case .say: return "Tap or hold the button and talk. No menus to learn."
-        case .place: return "When you don’t say where a note belongs."
-        case .lists: return "The order things are kept in."
-        case .size: return "How big your notes are to read."
-        case .buzz: return "A short tap when recording starts."
-        case .privacy: return "What is kept, and where."
-        case .export: return "Every note as plain text."
-        case .help: return "If something goes wrong."
-        case .delete: return ""
+        case .speech: return "on this phone voice recogniser"
+        case .language: return "english"
+        case .talk: return "hold tap listen record"
+        case .say: return "commands voice words"
+        case .place: return "stack inbox"
+        case .lists: return "sorted order as spoken"
+        case .size: return "small large bigger font"
+        case .buzz: return "vibration taps feel"
+        case .privacy: return "saved voice sound"
+        case .export: return "text file zip share"
+        case .help: return "problem log support"
+        case .delete: return "remove erase"
         }
     }
 }
 
 /// The choices kept from Settings. Plain defaults, read where they are needed.
 enum Prefs {
-    static let talk = "talkButton", place = "newNotesGoTo", lists = "sortLists", size = "noteTextSize", buzz = "buzz"
+    static let talk = "talkButton", place = "newNotesGoTo", lists = "sortLists", size = "noteTextSize", buzz = "buzz", write = "buzzWritten", tick = "buzzTick"
     static var both: Bool { mode == 0 }
     /// 0 hold or tap, 1 hold only, 2 tap only.
     static var mode: Int { UserDefaults.standard.integer(forKey: talk) }
     static var home: String { UserDefaults.standard.string(forKey: place) ?? "Inbox" }
     static var sorted: Bool { UserDefaults.standard.bool(forKey: lists) }
     static var buzzes: Bool { UserDefaults.standard.object(forKey: buzz) as? Bool ?? true }
-    static let sizes: [(String, Double)] = [("Small", 0.88), ("Default", 1), ("Large", 1.15), ("Larger", 1.32)]
+    /// A soft tap as words land, and a light one when an item is ticked.
+    static var written: Bool { UserDefaults.standard.object(forKey: write) as? Bool ?? true }
+    static var ticks: Bool { UserDefaults.standard.bool(forKey: tick) }
+    /// The five sizes a note can be read at, as a share of the usual 19.
+    static let sizes: [(String, Double)] = [("Small", 16.5 / 19), ("Default", 1), ("Large", 21.5 / 19), ("Larger", 24.5 / 19), ("Largest", 28.0 / 19)]
+    static func sizeAt(_ v: Double) -> Int { sizes.indices.min { abs(sizes[$0].1 - v) < abs(sizes[$1].1 - v) } ?? 1 }
 }
 
 /// Plain rows on the paper: an outline icon, the name, what it is set to now, and an arrow.
@@ -239,6 +245,8 @@ struct SettingsPage: View {
     @AppStorage(Prefs.lists) private var lists = false
     @AppStorage(Prefs.size) private var size = 1.0
     @AppStorage(Prefs.buzz) private var buzz = true
+    @AppStorage(Prefs.write) private var written = true
+    @AppStorage(Prefs.tick) private var ticks = false
     @State private var find = ""
     @State private var open: SettingRow?
     /// Stays behind while the page slides out, so its words do not vanish first.
@@ -276,17 +284,17 @@ struct SettingsPage: View {
         ScrollView {
             LazyVStack(spacing: 0) {
                 ForEach(rows) { r in
-                    if r == .export {
-                        ShareLink(item: model.exportText) { line(r) }.buttonStyle(SettingPress())
-                    } else {
-                        Button { tap(r) } label: { line(r) }.buttonStyle(SettingPress())
-                    }
+                    Button { tap(r) } label: { line(r) }.buttonStyle(SettingPress())
                 }
                 if rows.isEmpty {
                     Text("Nothing called that.").font(Face.ui(15)).foregroundStyle(Ink.soft).frame(maxWidth: .infinity, alignment: .leading).padding(.top, 18)
                 }
+                if find.isEmpty {
+                    Text("© 2026 Xchilp").font(Face.ui(11)).foregroundStyle(Ink.hint).padding(.top, 62)
+                }
             }
-            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 60)
+            .padding(.horizontal, 20).padding(.top, 14).padding(.bottom, 12)
+            .background { NoBounce() }
         }
         .scrollIndicators(.hidden)
         .scrollDismissesKeyboard(.immediately)
@@ -335,8 +343,8 @@ struct SettingsPage: View {
         case .talk: return ["Hold or tap", "Hold", "Tap"][min(2, max(0, talk))]
         case .place: return place
         case .lists: return lists ? "Sorted" : "As spoken"
-        case .size: return Prefs.sizes.first { abs($0.1 - size) < 0.01 }?.0 ?? "Default"
-        case .buzz: return buzz ? "On" : "Off"
+        case .size: return Prefs.sizes[Prefs.sizeAt(size)].0
+        case .buzz: return buzz || written || ticks ? "On" : "Off"
         default: return ""
         }
     }
@@ -350,15 +358,13 @@ struct SettingsPage: View {
 
     // MARK: the page behind a row
 
+    /// A small title in line with the back arrow, and everything under it on one left edge.
     func page(_ r: SettingRow) -> some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 0) {
-                Text(r.title).font(Face.serif(28, bold: true)).foregroundStyle(Ink.text)
-                Text(r.about).font(Face.ui(15)).foregroundStyle(Ink.soft).padding(.top, 4).padding(.bottom, 14)
-                choices(r)
-            }
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .padding(.horizontal, 24).padding(.top, 18).padding(.bottom, 60)
+            VStack(alignment: .leading, spacing: 0) { choices(r) }
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .padding(.horizontal, 24).padding(.top, 28).padding(.bottom, 24)
+                .background { NoBounce() }
         }
         .scrollIndicators(.hidden)
         .softTop {
@@ -367,38 +373,50 @@ struct SettingsPage: View {
                     .buttonStyle(Press(scale: 0.9)).accessibilityLabel("Back to settings")
                 Spacer()
             }
+            .overlay { Text(r.title).font(Face.ui(16, .semibold)).foregroundStyle(Ink.text).lineLimit(1).padding(.horizontal, 54).accessibilityAddTraits(.isHeader) }
             .padding(.horizontal, 16)
         }
     }
 
     @ViewBuilder func choices(_ r: SettingRow) -> some View {
         switch r {
-        case .talk: ForEach(Array(["Hold or tap", "Hold only", "Tap only"].enumerated()), id: \.offset) { i, t in pick(t, talk == i) { talk = i } }
-        case .place: ForEach(model.folders, id: \.name) { f in pick(f.name, place == f.name) { place = f.name } }
+        case .talk:
+            pick("Hold or tap", "Hold and let go, or tap to start and stop.", talk == 0) { talk = 0 }
+            pick("Hold only", "It listens only while your finger is down.", talk == 1) { talk = 1 }
+            pick("Tap only", "Tap to start, tap again to stop.", talk == 2, last: true) { talk = 2 }
+        case .place:
+            let all = model.folders
+            ForEach(all, id: \.name) { f in pick(f.name, "", place == f.name, side: "\(f.count) note\(f.count == 1 ? "" : "s")", last: f.name == all.last?.name) { place = f.name } }
         case .lists:
-            pick("As spoken", !lists) { lists = false }
-            pick("Sorted for me", lists) { lists = true }
-        case .size: ForEach(Prefs.sizes, id: \.0) { n, v in pick(n, abs(size - v) < 0.01, font: Face.serif(19 * v)) { size = v } }
+            pick("As spoken", "Exactly the order you said them in.", !lists) { lists = false }
+            pick("Sorted for me", "Grouped by kind. The rest goes under Others.", lists, last: true) { lists = true }
+        case .size: SizePage(size: $size)
         case .buzz:
-            pick("On", buzz) { buzz = true }
-            pick("Off", !buzz) { buzz = false }
-        case .language: pick("English", true) {}; quiet("More languages come later.")
+            flip("When recording starts", "One firm tap, so you know it heard you.", $buzz)
+            flip("When something is written", "A soft tap as the words land.", $written)
+            flip("When you tick an item", "A light click.", $ticks, last: true)
+        case .language:
+            pick("English", "", true, last: true) {}
+            Text("More languages come later.").font(Face.ui(15)).foregroundStyle(Ink.soft).padding(.top, 14)
         case .speech:
-            fact("Turning speech into text", model.phase == .booting ? "Getting ready" : "Ready")
-            fact("Understanding what you want", model.modelStatus)
-        case .say: ForEach(Self.sayings, id: \.0) { a, b in saying(a, b) }
+            fact("mic", "Turning speech into text", model.phase == .booting ? "Getting ready." : "Ready on this phone.")
+            fact("text.badge.checkmark", "Understanding what you want", model.modelStatus)
+        case .say:
+            ForEach(Self.sayings, id: \.0) { a, b in saying(a, b, last: a == Self.sayings.last?.0) }
         case .privacy:
-            para("Your notes are kept on this phone.")
-            para("The sound of your voice is never saved. Only the words are.")
-            para("If this phone can’t read speech by itself, the sound is sent to Apple to be read, and the words come back.")
+            fact("stack", "Your notes", "They stay on this phone.")
+            fact("mic", "Your voice", "The sound is never saved. Only the words are.")
+            fact("cloud", "When this phone can’t do it", "If it can’t read speech by itself, the sound is sent to Apple to be written down, and the words come back.")
+        case .export:
+            ShareLink(item: ExportText(text: model.exportText), preview: SharePreview("Xchilp notes")) { fact("doc.text", "One text file", "Every note, one after another.") }.buttonStyle(SettingPress())
+            ShareLink(item: ExportZip(files: model.exportFiles), preview: SharePreview("Xchilp notes")) { fact("archivebox", "A file for each note", "In a zip, sorted by stack.") }.buttonStyle(SettingPress())
         case .help:
-            para("Tell us what you did and what happened. The log helps: it holds what you said and what Xchilp did with it.")
             ShareLink(item: model.logText().isEmpty ? "No sessions logged yet." : model.logText()) {
-                Text("Share the log").font(Face.ui(17, .medium)).foregroundStyle(Ink.ink).frame(height: 52).contentShape(Rectangle())
+                fact("exclamationmark.triangle", "Report a problem", "Share the log: what you said, and what Xchilp did with it. You choose where it goes.")
             }
             .buttonStyle(SettingPress())
-            if !model.lastCrash.isEmpty { fact("Last run stopped at", model.lastCrash) }
-        default: EmptyView()
+            if !model.lastCrash.isEmpty { fact("bolt", "Last run stopped at", model.lastCrash) }
+        case .delete: EmptyView()
         }
     }
 
@@ -409,35 +427,196 @@ struct SettingsPage: View {
         ("Move a note", "“Move this to Journal”"), ("Pin a note", "“Pin this”"), ("Make a stack", "“New stack recipes”"),
     ]
 
-    func pick(_ t: String, _ on: Bool, font: Font = Face.ui(17, .medium), _ run: @escaping () -> Void) -> some View {
-        Button { withAnimation(.easeOut(duration: 0.16)) { run() } } label: {
-            HStack {
-                Text(t).font(font).foregroundStyle(Ink.text)
-                Spacer()
+    func words(_ t: String, _ d: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(t).font(Face.ui(17, .medium)).foregroundStyle(Ink.text)
+            if !d.isEmpty { Text(d).font(Face.ui(14)).foregroundStyle(Ink.soft).multilineTextAlignment(.leading) }
+        }
+    }
+
+    func pick(_ t: String, _ d: String, _ on: Bool, side: String = "", last: Bool = false, _ run: @escaping () -> Void) -> some View {
+        Button { withAnimation(.spring(duration: 0.24, bounce: 0.35)) { run() } } label: {
+            HStack(spacing: 16) {
+                words(t, d)
+                Spacer(minLength: 0)
+                if !side.isEmpty { Text(side).font(Face.ui(15)).foregroundStyle(Ink.soft).monospacedDigit() }
                 Image(systemName: "checkmark").font(.system(size: 16, weight: .semibold)).foregroundStyle(Ink.ink).opacity(on ? 1 : 0).scaleEffect(on ? 1 : 0.6)
             }
-            .frame(minHeight: 52).contentShape(Rectangle())
+            .padding(.vertical, 10).frame(minHeight: 60)
+            .overlay(alignment: .bottom) { if !last { Rectangle().fill(Ink.line).frame(height: 1) } }
+            .contentShape(Rectangle())
         }
         .buttonStyle(SettingPress())
         .sensoryFeedback(.selection, trigger: on)
+        .accessibilityLabel(t)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
-    func quiet(_ t: String) -> some View { Text(t).font(Face.ui(15)).foregroundStyle(Ink.soft).padding(.top, 8) }
-    func para(_ t: String) -> some View { Text(t).font(Face.serif(19)).lineSpacing(5).foregroundStyle(Ink.text).padding(.bottom, 18) }
-    func fact(_ t: String, _ v: String) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
-            Text(t).font(Face.ui(17, .medium)).foregroundStyle(Ink.text)
-            Text(v).font(Face.ui(15)).foregroundStyle(Ink.soft)
-        }
-        .padding(.vertical, 9)
+
+    func flip(_ t: String, _ d: String, _ on: Binding<Bool>, last: Bool = false) -> some View {
+        Toggle(isOn: on) { words(t, d) }
+            .tint(Ink.ink)
+            .padding(.vertical, 10).frame(minHeight: 60)
+            .overlay(alignment: .bottom) { if !last { Rectangle().fill(Ink.line).frame(height: 1) } }
+            .sensoryFeedback(.selection, trigger: on.wrappedValue)
     }
-    func saying(_ t: String, _ v: String) -> some View {
-        HStack(alignment: .firstTextBaseline, spacing: 12) {
-            Text(t).font(Face.ui(16, .medium)).foregroundStyle(Ink.text).frame(width: 140, alignment: .leading)
+
+    func fact(_ icon: String, _ t: String, _ d: String) -> some View {
+        HStack(alignment: .top, spacing: 16) {
+            Group { if icon == "stack" { StackIcon(size: 24, line: 1.8) } else { Image(systemName: icon).font(.system(size: 19)) } }
+                .foregroundStyle(Ink.text).frame(width: 26, height: 24)
+            VStack(alignment: .leading, spacing: 4) {
+                Text(t).font(Face.ui(17, .medium)).foregroundStyle(Ink.text)
+                Text(d).font(Face.ui(15)).lineSpacing(2).foregroundStyle(Ink.soft).multilineTextAlignment(.leading)
+            }
+            Spacer(minLength: 0)
+        }
+        .padding(.vertical, 16)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .combine)
+    }
+
+    func saying(_ t: String, _ v: String, last: Bool) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 14) {
+            Text(t).font(Face.ui(15, .medium)).foregroundStyle(Ink.text).frame(width: 132, alignment: .leading)
             Text(v).font(Face.serif(17)).foregroundStyle(Ink.soft)
             Spacer(minLength: 0)
         }
-        .frame(minHeight: 44)
+        .padding(.vertical, 12)
+        .overlay(alignment: .bottom) { if !last { Rectangle().fill(Ink.line).frame(height: 1) } }
+        .accessibilityElement(children: .combine)
+    }
+}
+
+/// A piece of a real note, and under it five steps to slide between. The note changes as the finger passes each one.
+struct SizePage: View {
+    @Binding var size: Double
+    /// Where the knob is while a finger holds it, from 0 to 4.
+    @State private var held: CGFloat?
+
+    var body: some View {
+        let at = Prefs.sizeAt(size)
+        let px = 19 * Prefs.sizes[at].1
+        VStack(spacing: 0) {
+            VStack(alignment: .leading, spacing: px * 0.35) {
+                Text("Call notes").font(.custom("Newsreader-SemiBold", fixedSize: px * 1.36))
+                Text("Supplier wants the deposit by Friday. Ask about the second batch, and whether delivery covers Ibadan or stops at the depot.")
+                    .font(.custom("Newsreader-Regular", fixedSize: px)).lineSpacing(px * 0.18)
+            }
+            .foregroundStyle(Ink.text)
+            .frame(maxWidth: .infinity, alignment: .topLeading)
+            .fixedSize(horizontal: false, vertical: true)
+            .frame(height: 236, alignment: .topLeading)
+            .clipped()
+            .mask(LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 1) }
+            .animation(.spring(duration: 0.28, bounce: 0), value: at)
+
+            HStack(spacing: 2) {
+                Text("A").font(.custom("Newsreader-Regular", fixedSize: 17)).frame(width: 14)
+                GeometryReader { g in
+                    let run = g.size.width - 44, x = 22 + run * (held ?? CGFloat(at)) / 4
+                    ZStack(alignment: .leading) {
+                        Capsule().fill(Ink.rule).frame(width: run, height: 2).offset(x: 22)
+                        Capsule().fill(Ink.ink).frame(width: max(0, x - 22), height: 2).offset(x: 22)
+                        ForEach(0..<5, id: \.self) { i in Circle().fill(i < at ? Ink.ink : Ink.box).frame(width: 6, height: 6).offset(x: 19 + run * CGFloat(i) / 4) }
+                        Circle().fill(Ink.card).frame(width: 26, height: 26)
+                            .overlay(Circle().strokeBorder(Ink.text.opacity(0.1), lineWidth: 0.5))
+                            .shadow(color: Ink.text.opacity(0.16), radius: 3, y: 2)
+                            .scaleEffect(held == nil ? 1 : 1.15)
+                            .offset(x: x - 13)
+                    }
+                    .frame(height: 44)
+                    .animation(held == nil ? .spring(duration: 0.28, bounce: 0.15) : nil, value: at)
+                    .animation(.spring(duration: 0.2), value: held == nil)
+                    .contentShape(Rectangle())
+                    // Ahead of the drag that closes Settings.
+                    .highPriorityGesture(DragGesture(minimumDistance: 0)
+                        .onChanged { v in
+                            let t = min(4, max(0, (v.location.x - 22) / run * 4))
+                            held = t
+                            size = Prefs.sizes[Int(t.rounded())].1
+                        }
+                        .onEnded { _ in withAnimation(.spring(duration: 0.28, bounce: 0.15)) { held = nil } })
+                }
+                .frame(height: 44)
+                Text("A").font(.custom("Newsreader-Regular", fixedSize: 29)).frame(width: 22)
+            }
+            .foregroundStyle(Ink.text)
+            .padding(.top, 30)
+            Text(Prefs.sizes[at].0).font(Face.ui(14)).foregroundStyle(Ink.soft).padding(.top, 6)
+        }
+        .sensoryFeedback(.selection, trigger: at)
+        .accessibilityElement()
+        .accessibilityLabel("Note size")
+        .accessibilityValue(Prefs.sizes[at].0)
+        .accessibilityAdjustableAction { d in
+            let i = at + (d == .increment ? 1 : -1)
+            if Prefs.sizes.indices.contains(i) { size = Prefs.sizes[i].1 }
+        }
+    }
+}
+
+/// The end is the end: the scroll view this sits in stops there and does not stretch past it.
+struct NoBounce: UIViewRepresentable {
+    final class Finder: UIView {
+        override func didMoveToWindow() {
+            super.didMoveToWindow()
+            var v = superview
+            while let u = v, !(u is UIScrollView) { v = u.superview }
+            (v as? UIScrollView)?.bounces = false
+        }
+    }
+    func makeUIView(context: Context) -> Finder { let f = Finder(); f.isUserInteractionEnabled = false; return f }
+    func updateUIView(_ v: Finder, context: Context) {}
+}
+
+/// Every note in one text file.
+struct ExportText: Transferable {
+    let text: String
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .plainText) { e in
+            let url = URL.temporaryDirectory.appending(path: "Xchilp notes.txt")
+            try e.text.write(to: url, atomically: true, encoding: .utf8)
+            return SentTransferredFile(url)
+        }
+    }
+}
+
+/// A folder for each stack and a file for each note, packed by the phone itself when it is really wanted.
+struct ExportZip: Transferable {
+    struct File: Sendable { let folder: String, name: String, text: String }
+    let files: [File]
+
+    static var transferRepresentation: some TransferRepresentation {
+        FileRepresentation(exportedContentType: .zip) { e in SentTransferredFile(try e.pack()) }
+    }
+
+    func pack() throws -> URL {
+        let fm = FileManager.default
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString).appending(path: "Xchilp notes")
+        for f in files {
+            let dir = root.appending(path: Self.safe(f.folder))
+            try fm.createDirectory(at: dir, withIntermediateDirectories: true)
+            var url = dir.appending(path: Self.safe(f.name) + ".txt"), i = 2
+            while fm.fileExists(atPath: url.path) { url = dir.appending(path: Self.safe(f.name) + " \(i).txt"); i += 1 }
+            try f.text.write(to: url, atomically: true, encoding: .utf8)
+        }
+        if files.isEmpty { try fm.createDirectory(at: root, withIntermediateDirectories: true) }
+        let out = URL.temporaryDirectory.appending(path: "Xchilp notes.zip")
+        try? fm.removeItem(at: out)
+        var problem: NSError?, copy: Error?
+        NSFileCoordinator().coordinate(readingItemAt: root, options: .forUploading, error: &problem) { made in
+            do { try fm.copyItem(at: made, to: out) } catch { copy = error }
+        }
+        if let problem { throw problem }
+        if let copy { throw copy }
+        return out
+    }
+
+    static func safe(_ t: String) -> String {
+        let bad = CharacterSet(charactersIn: "\\/:*?\"<>|").union(.controlCharacters)
+        let s = t.components(separatedBy: bad).joined(separator: " ").trimmingCharacters(in: CharacterSet(charactersIn: ". "))
+        return s.isEmpty ? "Untitled" : String(s.prefix(80))
     }
 }
 

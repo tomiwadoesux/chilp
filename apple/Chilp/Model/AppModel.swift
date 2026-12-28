@@ -118,9 +118,31 @@ final class AppModel {
     var asking = false
     /// Finished phrases said to Search.
     var asked: [String] = []
-    /// A picture of the page Search was opened from, and the field it grew out of.
-    var searchBack: UIImage?
-    var searchFrom: CGRect?
+    /// An item was ticked by hand.
+    var ticked = 0
+    /// The page each open note grew out of. A note opened by voice grew out of nothing and simply slides in.
+    var grewFrom: [String: String] = [:]
+    /// The stack whose picture is in the air, where each open one came from, and how far down its place is on its own page.
+    var flight: Flight?
+    private var cameFrom: [String: CGPoint] = [:]
+    var slotTop: CGFloat = 105
+
+    func growNote(_ id: String, from page: String) {
+        grewFrom[id] = page
+        path.append(.note(id))
+    }
+
+    func openStack(_ name: String, from spot: CGPoint?, calm: Bool) {
+        cameFrom[name] = calm ? nil : spot
+        if let spot, !calm { flight = Flight(name: name, from: spot) }
+        path.append(.folder(name))
+    }
+
+    /// Back was tapped on a stack's page: its picture goes home the way it came.
+    func closeStack(_ name: String) {
+        if let spot = cameFrom[name] { flight = Flight(name: name, from: spot, back: true) }
+        cameFrom[name] = nil
+    }
 
     private var history: [String: [ListState]] = [:]
     private var bodyHistory: [String: [String]] = [:]
@@ -344,6 +366,8 @@ final class AppModel {
     /// Every note as plain text, one after another.
     var exportText: String { notes.sorted { $0.updatedAt > $1.updatedAt }.map { "# " + $0.plainText }.joined(separator: "\n\n") }
 
+    var exportFiles: [ExportZip.File] { notes.map { ExportZip.File(folder: $0.folder, name: $0.title, text: $0.plainText) } }
+
     @discardableResult
     func addNote(in folder: String, title: String? = nil, kind: String = "list") -> Note {
         let title = title ?? (kind == "poem" ? "New poem" : kind == "text" ? "New note" : "New list")
@@ -397,7 +421,7 @@ final class AppModel {
         notes[i].updatedAt = .now
         change = (notes[i].list.items[j].checked ? "Ticked " : "Unticked ") + notes[i].list.items[j].name
         save()
-        tick += 1
+        ticked += 1
     }
 
     func undoLast(_ id: String) {
@@ -498,7 +522,6 @@ final class AppModel {
         transcript = ""; liveTranscript = ""; lastNote = ""
         phase = .listening
         crumb("listen-start")
-        tick += 1
         startTask = Task {
             do {
                 try await speech.start(
@@ -605,6 +628,7 @@ final class AppModel {
             }
             let byNewest = notes.sorted { $0.updatedAt > $1.updatedAt }
             if let t = AppCommands.resolve(spoken, in: byNewest.map { $0.title }), let n = byNewest.first(where: { $0.title == t }) {
+                grewFrom[n.id] = nil
                 path = [.note(n.id)]
                 return (true, "Opened \(n.title)")
             }
@@ -655,7 +679,7 @@ final class AppModel {
             return (true, "Renamed to \(title)")
         case .search(let q):
             searchQuery = q
-            searchFrom = nil; searchBack = nil
+            questions += 1
             if path.last != .search { path.append(.search) }
             return (true, "Searching for “\(q)”")
         }
@@ -777,26 +801,65 @@ final class AppModel {
 
     // MARK: Search
 
-    /// Search opens where it was tapped: the page is photographed, and the white grows out of the field over that picture.
-    func openSearch(from field: CGRect) {
-        searchQuery = ""; asked = []
-        searchFrom = field
-        if let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first {
-            let f = UIGraphicsImageRendererFormat(); f.scale = 2; f.opaque = true
-            searchBack = UIGraphicsImageRenderer(size: w.bounds.size, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: false) }
-        }
-        var t = Transaction(); t.disablesAnimations = true
-        withTransaction(t) { path.append(.search) }
+    /// Goes up each time Search is asked something, so the answers know there is a new question.
+    var questions = 0
+
+    /// Start listening for Search, with the same circle as a new note.
+    func seek() {
+        guard compose == .idle else { return }
+        handsFree = phase != .idle
+        transcript = ""; lastNote = ""
+        compose = .ask
+        askStart()
     }
 
-    func askStart() {
+    /// The finger came up after a hold.
+    func askLetGo() {
+        guard compose == .ask else { return }
+        if handsFree && phase != .listening { return }
+        askDone()
+    }
+
+    func askDone() {
+        guard compose == .ask, !finishing else { return }
+        finishing = true
+        Task {
+            let heard = await askStop()
+            finishing = false
+            if compose == .ask { answer(heard, keys: false) }
+        }
+    }
+
+    /// Never mind the voice: the answers page, with the keyboard up.
+    func askType() {
+        guard compose == .ask else { return }
+        hush()
+        answer("", keys: true)
+    }
+
+    func askCancel() {
+        guard compose == .ask else { return }
+        compose = .idle
+        hush()
+    }
+
+    /// The answers come up under the white. Asked again from the answers, the white goes back into the button.
+    private func answer(_ heard: String, keys: Bool) {
+        guard keys || !heard.isEmpty else { compose = .idle; return }
+        searchQuery = heard; questions += 1
+        wantsKeyboard = keys
+        if path.last == .search { compose = .idle; return }
+        handOver(.search)
+    }
+
+    private func askStart() {
         asked = []; liveTranscript = ""
         asking = true
         if phase != .listening { micTap() }
     }
 
     /// Stop asking. What was heard, or nothing.
-    func askStop() async -> String {
+    private func askStop() async -> String {
         listenWhenReady = false
         if phase == .listening { stopListening() }
         while phase == .transcribing || phase == .thinking { try? await Task.sleep(for: .milliseconds(30)) }
@@ -806,7 +869,7 @@ final class AppModel {
         return all
     }
 
-    func askCancel() {
+    private func hush() {
         listenWhenReady = false
         guard asking else { return }
         discard = true
@@ -890,6 +953,7 @@ final class AppModel {
 
     /// The mic could not start, or gave up. What was already heard is kept; otherwise Home comes back with the reason.
     func composeFailed() {
+        if compose == .ask { askType(); return }
         guard compose == .hear else { return }
         settle()
     }
@@ -900,7 +964,7 @@ final class AppModel {
         let n = addNote(in: currentFolder ?? Prefs.home)
         freshId = n.id
         wantsKeyboard = true
-        handOver(n.id)
+        handOver(.note(n.id))
     }
 
     private func settle() {
@@ -931,16 +995,26 @@ final class AppModel {
         else { for p in said { _ = say(n.id, p) } }
         freshId = n.id
         tick += 1
-        handOver(n.id)
+        handOver(.note(n.id))
+    }
+
+    private var pageName: String {
+        switch path.last {
+        case .folder(let name)?: return "stack:" + name + ":"
+        case .recent?: return "recent:"
+        default: return "home:"
+        }
     }
 
     /// The white turns to paper, then the note is simply there on it, so nothing slides or flashes.
-    private func handOver(_ id: String) {
+    private func handOver(_ next: Route) {
+        // It goes back into its own small page on the screen it was made from.
+        if case .note(let id) = next { grewFrom[id] = pageName }
         compose = .solid
         Task {
             try? await Task.sleep(for: .milliseconds(300))
             var t = Transaction(); t.disablesAnimations = true
-            withTransaction(t) { path.append(.note(id)) }
+            withTransaction(t) { path.append(next) }
             try? await Task.sleep(for: .milliseconds(400))
             withTransaction(t) { compose = .idle }
         }
@@ -948,7 +1022,7 @@ final class AppModel {
 
     /// A phone call, or leaving the app, ends listening and keeps what was said.
     func interrupted() {
-        if compose == .hear { composeFinish() } else if phase == .listening { stopListening() }
+        if compose == .hear { composeFinish() } else if compose == .ask { askDone() } else if phase == .listening { stopListening() }
     }
 
     private var watching = false

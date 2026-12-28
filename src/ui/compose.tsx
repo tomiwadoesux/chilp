@@ -19,7 +19,7 @@ const STAGE = Easing.bezier(0.22, 0.9, 0.24, 1);
 export function ComposeHost({ children, search }: { children: React.ReactNode; /** The button asks Search again instead of making a note. */ search?: boolean }) {
   const active = useContext(OnTop);
   // The new note is put on top while the white still covers this screen, so it stays covered until the note is there.
-  const state = useStore((s) => (active || s.compose === 'solid' ? s.compose : 'idle'));
+  const state = useStore((s) => (search && s.compose === 'solid' ? 'idle' : active || s.compose === 'solid' ? s.compose : 'idle'));
   const editing = useStore((s) => s.editing);
   const { cancel, askCancel } = useVoice();
   const [size, setSize] = useState({ w: 0, h: 0 });

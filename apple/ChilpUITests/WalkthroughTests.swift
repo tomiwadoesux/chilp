@@ -58,6 +58,12 @@ final class WalkthroughTests: XCTestCase {
         if last.frame.minX > wide - 40 { page("Dealer call 1").swipeLeft(velocity: .slow); pause(1) }
         check(last.exists && last.frame.maxX <= wide + 60 && last.frame.minX >= 0, "The pages swipe sideways")
         tap(last, "Open a page", expect: app.buttons["Back"])
+        pause(0.6)
+        mark("Pull the note down")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.3)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.54, dy: 0.75)), withVelocity: 420, thenHoldForDuration: 0.05)
+        check(settings.waitForExistence(timeout: 5) && !app.buttons["Note menu"].exists, "Pulling a note down closes it")
+        pause()
+        tap(last, "Open it again", expect: app.buttons["Back"])
         tap(app.buttons["Back"], "Back from the page", expect: settings)
         mark("Swipe back to the start"); page("Morning pages").swipeRight(velocity: .fast); pause(1)
 
@@ -134,10 +140,26 @@ final class WalkthroughTests: XCTestCase {
         tap(settings, "Settings opens from the left", expect: close)
         pause(1)
         mark("scroll"); app.swipeUp(velocity: .slow); pause(1.4); app.swipeDown(velocity: .slow); pause()
-        tap(any("Text size"), "Text size opens", expect: app.buttons["Back to settings"])
-        tap(app.buttons["Larger"], "Larger is chosen")
-        tap(app.buttons["Default"], "Back to the default size")
-        tap(app.buttons["Back to settings"], "Back to the list of settings", expect: close)
+        let toList = app.buttons["Back to settings"]
+        tap(any("Text size"), "Text size opens", expect: toList)
+        let slider = any("Note size")
+        if slider.waitForExistence(timeout: 3) {
+            let y = 1 - 40 / slider.frame.height
+            func at(_ x: CGFloat) -> XCUICoordinate { slider.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y - 0.03)) }
+            mark("Slide the size"); at(0.32).press(forDuration: 0.1, thenDragTo: at(0.9), withVelocity: 220, thenHoldForDuration: 0.3)
+            check((slider.value as? String) == "Largest", "Sliding makes the note larger: \(slider.value ?? "")"); pause()
+            at(0.88).press(forDuration: 0.1, thenDragTo: at(0.31), withVelocity: 260, thenHoldForDuration: 0.2)
+            check((slider.value as? String) == "Default", "And back again: \(slider.value ?? "")"); pause()
+        } else { check(false, "The size slider is there") }
+        tap(toList, "Back to the list of settings", expect: close)
+        tap(any("Haptics"), "Haptics opens", expect: app.switches.firstMatch)
+        if app.switches.count > 2 { mark("A switch"); app.switches.element(boundBy: 2).coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); pause() }
+        tap(toList, "Back from Haptics", expect: close)
+        for (r, e) in [("Talk button", "Hold only"), ("What you can say", "Take it back"), ("Privacy", "Your voice"), ("Export notes", "A file for each note")] {
+            tap(any(r), "\(r) opens", expect: any(e)); tap(toList, "Back from \(r)", expect: close)
+        }
+        mark("scroll to the end"); app.swipeUp(velocity: .slow); pause()
+        check(any("2026 Xchilp").isHittable, "The end of Settings"); app.swipeDown(velocity: .slow); pause()
         tap(close, "Settings closes", gone: close)
         mark("Drag Settings in from the edge")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)), withVelocity: 260, thenHoldForDuration: 0.1)
@@ -155,7 +177,7 @@ final class WalkthroughTests: XCTestCase {
         tap(any("Dinner for six"), "Select a note", expect: any("1 note selected"))
         tap(app.buttons["Done"], "Done on Recent notes", expect: app.buttons["Edit"])
         tap(back, "Back from Recent", expect: settings)
-        tap(any("Search anything"), "Search opens", expect: back)
+        tap(any("Search anything"), "Search listens", expect: app.buttons["Type instead"])
         let type = app.buttons["Type instead"]
         if type.waitForExistence(timeout: 2) { tap(type, "Type instead", expect: app.keyboards.firstMatch) }
         let find = app.textFields.firstMatch
