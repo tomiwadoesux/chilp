@@ -296,8 +296,13 @@ final class SpeechEngine {
 
     #if DEBUG
     /// Timed words with no recogniser at all: "add milk and eggs|tick milk". Simulated, and labelled so wherever it is shown.
+    /// "speechTurns" holds what is said each time the mic is turned on: "add butter||remove the last two".
+    private static var turn = 0
     private func replayWords() -> Bool {
-        guard let script = UserDefaults.standard.string(forKey: "speechWords"), !script.isEmpty else { return false }
+        var words = UserDefaults.standard.string(forKey: "speechWords") ?? ""
+        if let all = UserDefaults.standard.string(forKey: "speechTurns")?.components(separatedBy: "||"), !all.isEmpty { words = all[min(Self.turn, all.count - 1)]; Self.turn += 1 }
+        let script = words
+        guard !script.isEmpty else { return false }
         clipTask = Task { [weak self] in
             for phrase in script.split(separator: "|") {
                 try? await Task.sleep(for: .milliseconds(700))

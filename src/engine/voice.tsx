@@ -270,8 +270,13 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   }
 
   /** Speech: on the phone once its model is loaded, otherwise through the cloud. */
-  function read(pcm: ArrayBuffer) {
+  async function read(pcm: ArrayBuffer) {
     const st = useStore.getState();
+    // Filming only: the words are given, so that the film shows what is done with them and not how well a made voice is heard.
+    if (FILM) {
+      const file = `${FS.documentDirectory}said.txt`;
+      if ((await FS.getInfoAsync(file).catch(() => ({ exists: false }))).exists) return { text: (await FS.readAsStringAsync(file)).trim(), ms: 0 };
+    }
     return st.mode === 'device' && st.sttLoaded ? transcribe(pcm) : cloudTranscribe(pcm);
   }
 

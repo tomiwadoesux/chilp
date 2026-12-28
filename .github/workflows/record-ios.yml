@@ -5,7 +5,7 @@ on:
     inputs:
       tests:
         description: "Which walks, as Name:file"
-        default: "Walkthrough:walk Formats:formats Shelves:shelves Speech:speech SimulatedSpeech:simulated"
+        default: "Walkthrough:walk Formats:formats Shelves:shelves Speech:speech SimulatedSpeech:simulated Brain:brain"
       runners:
         default: '["macos-15", "macos-15-intel"]'
 
