@@ -38,10 +38,17 @@ struct SearchView: View {
     var hits: [Hit] {
         let q = asked
         guard !q.isEmpty else { return [] }
-        return model.notes.map { Hit(note: $0, score: Find.score(title: $0.title, lines: $0.lines, asked: q)) }
-            .filter { $0.score > 0 }
-            .sorted { $0.score == $1.score ? $0.note.updatedAt > $1.note.updatedAt : $0.score > $1.score }
-            .prefix(30).map { $0 }
+        var found: [Hit] = []
+        for n in model.notes {
+            let score = Find.score(title: n.title, lines: n.lines, asked: q)
+            if score > 0 { found.append(Hit(note: n, score: score)) }
+        }
+        // The best answer first. When two are as good, the newer one.
+        found.sort { (a: Hit, b: Hit) -> Bool in
+            if a.score != b.score { return a.score > b.score }
+            return a.note.updatedAt > b.note.updatedAt
+        }
+        return Array(found.prefix(30))
     }
 
     var body: some View {
