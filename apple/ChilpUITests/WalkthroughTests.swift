@@ -317,14 +317,20 @@ final class WalkthroughTests: XCTestCase {
         }
         func from(_ a: CGFloat, _ b: CGFloat, _ v: XCUIGestureVelocity) { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: a)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: b)), withVelocity: v, thenHoldForDuration: 0); pause() }
         tryEdit("At rest")
-        mark("a"); app.swipeUp(velocity: .slow); pause(); tryEdit("After the kit's slow swipe up")
-        mark("b"); app.swipeDown(velocity: .slow); pause(); tryEdit("After the kit's slow swipe down")
-        mark("c"); app.swipeUp(velocity: .fast); pause(); tryEdit("After the kit's fast swipe up")
-        mark("d"); app.swipeDown(velocity: .fast); pause(); tryEdit("After the kit's fast swipe down")
-        mark("e"); from(0.7, 0.3, 500); tryEdit("After a drag up")
-        mark("f"); from(0.3, 0.7, 500); tryEdit("After a drag down")
-        mark("g"); from(0.7, 0.3, 3000); tryEdit("After a flick up")
-        mark("h"); from(0.3, 0.7, 3000); tryEdit("After a flick down")
+        func gone(_ a: CGFloat, _ b: CGFloat, _ y: CGFloat, _ v: XCUIGestureVelocity) { app.coordinate(withNormalizedOffset: CGVector(dx: a, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: b, dy: y)), withVelocity: v, thenHoldForDuration: 0.1); pause() }
+        for i in 1...2 {
+            mark("settings by hand \(i)"); gone(0.005, 0.8, 0.5, 260); gone(0.9, 0.1, 0.7, 300)
+            tryEdit("After Settings came and went by hand, \(i)")
+            mark("again \(i)"); gone(0.005, 0.8, 0.5, 260); gone(0.9, 0.1, 0.7, 300); app.swipeDown(velocity: .slow); pause()
+            tryEdit("The same, then a swipe down, \(i)")
+        }
+        mark("search, and nothing is said")
+        any("Search anything").tap()
+        for _ in 0..<14 {
+            pause(1)
+            print("NOTE search: type instead \(app.buttons["Type instead"].exists), keyboard \(app.keyboards.firstMatch.exists), back \(back.exists), home \(settings.exists)")
+        }
+        if back.exists { back.tap(); pause() }
         // The size slider, twice each way.
         settings.tap(); pause(); any("Text size").tap(); pause()
         let slider = any("Note size")

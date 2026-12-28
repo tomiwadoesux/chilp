@@ -532,7 +532,8 @@ struct SizePage: View {
                             .scaleEffect(held == nil ? 1 : 1.15)
                             .offset(x: x - 13)
                     }
-                    .frame(height: 44)
+                    // As wide as the whole line, or the knob cannot be picked up again at its right end.
+                    .frame(width: g.size.width, height: 44, alignment: .leading)
                     .animation(held == nil ? .spring(duration: 0.28, bounce: 0.15) : nil, value: at)
                     .animation(.spring(duration: 0.2), value: held == nil)
                     .contentShape(Rectangle())
