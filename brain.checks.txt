@@ -1,0 +1,47 @@
+Test Case '-[ChilpUITests.WalkthroughTests testBrain]' started.
+MARK 1798486360.2541652 Open a written note
+CHECK ok Open a written note
+MARK 1798486411.471484 Say it
+CHECK ok Say it
+MARK 1798486421.9342341 Stop
+CHECK ok Stop
+CHECK ok Words that only sound like an order are written down
+MARK 1798486430.523758 Say it
+CHECK ok Say it
+MARK 1798486438.5789862 Stop
+CHECK ok Stop
+CHECK ok The note is given a name
+CHECK ok And carries it
+NOTE note: Renamed to Supplier deposit | Supplier deposit | Today, 7:33 PM · 43 words | Supplier wants the deposit by Friday. Ask about the second batch, and whether delivery covers Ibadan or stops at the depot. | Call back before noon and get the name of the driver. The instructions said open the box and remove the battery first.
+MARK 1798486470.810051 Open the list
+CHECK ok Open the list
+MARK 1798486499.057191 Say it
+CHECK ok Say it
+MARK 1798486510.563933 Stop
+CHECK ok Stop
+CHECK ok Two things are understood from ordinary talk
+CHECK ok Butter is on the list too
+NOTE list: Added Butter and tomatoes | Grocery list | Today, 7:35 PM · 10 items, 2 done | Sort
+MARK 1798486520.96445 Undo takes back both
+CHECK ok Undo takes back both
+CHECK ok Both are gone again
+MARK 1798486528.90849 Say it
+CHECK ok Say it
+MARK 1798486538.4298558 Stop
+CHECK ok Stop
+CHECK ok Counting is done right
+NOTE list: Removed Plantain and Charger | Grocery list | Today, 7:35 PM · 6 items, 2 done | Sort
+MARK 1798486547.736182 Undo
+CHECK ok Undo
+MARK 1798486553.5088959 Back to Home
+CHECK ok Back to Home
+MARK 1798486561.26107 New note
+CHECK ok New note
+MARK 1798486577.58762 Say it
+CHECK ok Say it
+MARK 1798486596.847673 Stop
+CHECK ok Stop
+CHECK ok A note is deleted from Home
+MARK 1798486612.740849 Undo on Home
+/Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift:37: error: -[ChilpUITests.WalkthroughTests testBrain] : Failed to get matching snapshot: No matches found for Elements matching predicate '"Undo" IN identifiers' from input {(
+Test Case '-[ChilpUITests.WalkthroughTests testBrain]' failed (296.623 seconds).
