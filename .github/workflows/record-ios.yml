@@ -1,0 +1,58 @@
+name: Film the iPhone app
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Real taps on a simulated iPhone, filmed. Never uploads anywhere but the test-video branches.
+jobs:
+  film:
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [macos-15, macos-15-intel]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Pick the newest Xcode 26
+        run: |
+          XC=$(ls -d /Applications/Xcode_26*.app 2>/dev/null | sort -V | tail -1)
+          sudo xcode-select -s "$XC"; xcodebuild -version; xcrun simctl list runtimes | grep -i ios
+      - run: swift test --package-path apple/Packages/ChilpCore 2>&1 | tail -4
+      - run: brew install xcodegen && cd apple && xcodegen generate
+      - name: Build the app and the walk
+        run: |
+          DEV=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; c=[(k,x) for k,v in d.items() if 'iOS-26' in k for x in v if 'iPhone' in x['name'] and 'Pro' in x['name'] and 'Max' not in x['name']]; c.sort(key=lambda t:t[0]); print(c[-1][1]['udid'])")
+          echo "DEV=$DEV" >> $GITHUB_ENV
+          (xcrun simctl boot "$DEV"; xcrun simctl bootstatus "$DEV" -b >/dev/null) &
+          xcodebuild build-for-testing -project apple/Chilp.xcodeproj -scheme Walkthrough -destination "id=$DEV" \
+            -configuration Debug -derivedDataPath build/dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -40; tail -15 build.log; exit 1; }
+          wait; echo BUILD SUCCEEDED
+      - name: Walk through it on film
+        timeout-minutes: 25
+        run: |
+          mkdir -p out
+          APP=$(find build/dd/Build/Products -name "Chilp.app" -maxdepth 2 | head -1)
+          xcrun simctl install "$DEV" "$APP"
+          xcrun simctl privacy "$DEV" grant microphone com.xchilp.app || true
+          xcrun simctl spawn "$DEV" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl spawn "$DEV" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
+          xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
+          xcrun simctl io "$DEV" recordVideo --codec h264 --force out/walk.mov & REC=$!
+          sleep 3; python3 -c "import time;print(time.time())" > out/start.txt
+          set +e
+          xcodebuild test-without-building -project apple/Chilp.xcodeproj -scheme Walkthrough -destination "id=$DEV" -derivedDataPath build/dd > test.log 2>&1
+          RC=$?
+          sleep 2; kill -INT $REC; wait $REC
+          grep -E "^(MARK|CHECK|NOTE)|error:|Test Case|crash" test.log | tee out/checks.txt
+          ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i chilp && cp ~/Library/Logs/DiagnosticReports/Chilp* out/
+          ls -la out; exit $RC
+      - name: Save the film
+        if: always()
+        run: |
+          mkdir -p out; cp build.log out/ 2>/dev/null; cd out && git init -q -b v && git config user.name ci && git config user.email ci@chilp.local
+          git add -A && git commit -qm "film ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" v:test-video-${{ matrix.runner }}
