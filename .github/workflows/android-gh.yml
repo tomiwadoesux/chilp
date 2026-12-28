@@ -39,7 +39,7 @@ jobs:
         run: |
           cp app.apk xchilp.apk
           gh release delete android-latest --yes --cleanup-tag 2>/dev/null || true
-          gh release create android-latest xchilp.apk --title "Xchilp for Android (latest test build)" --notes "Built from ${{ github.sha }}. Install on an Android phone; uninstall any older Xchilp first." --prerelease
+          gh release create android-latest xchilp.apk --title "Xchilp for Android (latest test build)" --notes "Built from ${{ github.sha }}. Install it over the last one on an Android phone and the notes stay." --prerelease
       - name: Enable KVM
         if: contains(github.event.inputs.abi || 'x86_64', 'x86_64')
         run: |

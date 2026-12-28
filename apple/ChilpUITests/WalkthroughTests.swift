@@ -289,8 +289,13 @@ final class WalkthroughTests: XCTestCase {
         func here(_ secs: Double, _ expect: String, _ what: String) { tap(talk, "Say it", expect: stop); pause(secs); tap(stop, "Stop", gone: stop); check(any(expect).waitForExistence(timeout: 14), what); pause(1) }
         func there(_ secs: Double, _ expect: XCUIElement, _ what: String) {
             tap(app.buttons["New note"], "New note", expect: app.buttons["Say a new note"]); tap(app.buttons["Say a new note"], "Say it", expect: stop)
-            pause(secs); tap(stop, "Stop"); check(expect.waitForExistence(timeout: 14), what); pause(1.4)
+            pause(secs); tap(stop, "Stop"); check(expect.waitForExistence(timeout: 14), what); pause(0.3)
         }
+        open("home", ["-speechTurns", "the instructions said open the box and remove the battery first||call this supplier deposit"])
+        tap(note("Call notes"), "Open a written note", expect: talk)
+        here(4.4, "remove the battery first", "Words that only sound like an order are written down")
+        here(2.4, "Renamed to Supplier deposit", "The note is given a name"); check(app.staticTexts["Supplier deposit"].exists, "And carries it"); seen("note")
+
         open("home", ["-speechTurns", "we are out of butter, and get two tins of tomatoes||remove the last two||delete the packing list||what did I say about the deposit"])
         tap(note("Grocery list"), "Open the list", expect: talk)
         here(4, "Tomatoes", "Two things are understood from ordinary talk")
@@ -309,10 +314,6 @@ final class WalkthroughTests: XCTestCase {
         tap(back, "Back to Home again", expect: settings)
         there(2.6, any("?"), "It asks when it could mean several"); seen("asked")
 
-        open("home", ["-speechTurns", "the instructions said open the box and remove the battery first||call this supplier deposit"])
-        tap(note("Call notes"), "Open a written note", expect: talk)
-        here(4.4, "remove the battery first", "Words that only sound like an order are written down")
-        here(2.4, "Renamed to Supplier deposit", "The note is given a name"); check(app.staticTexts["Supplier deposit"].exists, "And carries it"); seen("note")
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
