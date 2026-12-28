@@ -65,6 +65,12 @@ def cut():
     sh('pkill -INT screenrecord'); rec[0].wait(timeout=20); time.sleep(1.5); adb('pull','/sdcard/f.mp4',f'{OUT}/{rec[1]}.mp4',t=120); rec=None
 def play(): subprocess.Popen(['paplay','-d','voice','clip.wav'])
 
+# "python3 film_android.py 4" films only that part.
+if len(sys.argv)>1 and sys.argv[1] and __name__=='__main__':
+    parts=re.split(r'(?m)^(?=# \d\. )',open(__file__).read()); head=parts[0].replace("if len(sys.argv)>1 and sys.argv[1] and __name__","if False and __name__")
+    tail="\nc=[l for l in adb("+parts[-1].split("\nc=[l for l in adb(")[1]
+    exec(compile(head+"\nKIND='clip'\n"+''.join(x.split("\nc=[l for l in adb(")[0]+'\n' for x in parts[1:] if x[2] in sys.argv[1])+tail,__file__,'exec')); sys.exit(0)
+
 time.sleep(20)
 print(adb('root')); time.sleep(6); subprocess.run(['adb','wait-for-device'],timeout=60)
 for _ in range(3):
@@ -220,7 +226,7 @@ there('delete the packing list','Deleted Packing list','A note is deleted from H
 there('what did I say about the deposit','Supplier wants','A question finds the note'); say('NOTE found:',' | '.join(n[0] for n in nodes() if n[0])[:200]); cut(); film('brain2'); demo('home'); top()
 there('new stack called gym and put a list in it called week one with squats, rows and press ups','Week one','A stack and a list in it, in one go'); say('NOTE stack:',' | '.join(n[1] or n[0] for n in nodes() if n[1] or n[0])[:240]); demo('home')
 there('delete the dealer call','?','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
-demo('home'); top(); tap('Call notes,','Open a written note',exact=False,expect='Keep talking')
+demo('noteText'); check(wait('Keep talking',10,True),'A written note is open')
 here('the instructions said open the box and remove the battery first','remove the battery first','Words that only sound like an order are written down')
 here('call this supplier deposit','Renamed to Supplier deposit','The note is given a name'); check(find('Supplier deposit',exact=True),'And carries it')
 cut(); sh('rm -f /data/data/com.xchilp.app/files/said.txt')
