@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { BackHandler, Linking, View } from 'react-native';
+import { BackHandler, Linking, StyleSheet, View } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import { useFonts } from 'expo-font';
 import { useStore, type Route } from './src/store';
@@ -16,7 +16,7 @@ export default function App() {
   return <SafeAreaProvider><Root /></SafeAreaProvider>;
 }
 
-/** The pages on top of Home. The one just left stays a moment to slide away. */
+/** Home, and the pages on top of it. The one just left stays a moment to slide away; the ones covered are not drawn. */
 function Pages({ path }: { path: Route[] }) {
   const [st, setSt] = useState<{ path: Route[]; leaving: Route | null; settled: number }>({ path, leaving: null, settled: -1 });
   if (st.path !== path) {
@@ -27,6 +27,14 @@ function Pages({ path }: { path: Route[] }) {
   const all = st.leaving ? [...path, st.leaving] : path;
   return (
     <>
+      <View
+        collapsable={false}
+        pointerEvents={path.length ? 'none' : 'auto'}
+        importantForAccessibility={path.length ? 'no-hide-descendants' : 'auto'}
+        style={[StyleSheet.absoluteFill, { opacity: st.settled >= 0 ? 0 : 1 }]}
+      >
+        <OnTop.Provider value={path.length === 0}><Home /></OnTop.Provider>
+      </View>
       {all.map((r, i) => (
         <Page key={i + ':' + JSON.stringify(r)} leaving={i >= path.length} covered={i < st.settled} still={r.name === 'note' && r.id === fresh} onIn={() => setSt((s) => ({ ...s, settled: Math.min(i, s.path.length - 1) }))} onGone={() => setSt((s) => ({ ...s, leaving: null }))}>
           <OnTop.Provider value={i === path.length - 1}>
@@ -109,7 +117,6 @@ function Root() {
       <StatusBar style="dark" />
       {!onboarded ? <Onboarding key={`i${insets.top}:${insets.bottom}`} /> : (
         <View key={`i${insets.top}:${insets.bottom}`} style={{ flex: 1, backgroundColor: colors.paper }}>
-          <OnTop.Provider value={path.length === 0}><Home /></OnTop.Provider>
           <Pages path={path} />
         </View>
       )}
