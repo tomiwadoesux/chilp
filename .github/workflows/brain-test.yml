@@ -1,0 +1,16 @@
+name: Voice brain test, today's app
+on:
+  push: { branches: [brain-test] }
+permissions: { contents: write }
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null; pip install -q pyarrow piper-tts
+      - run: python3 -u run.py
+      - if: always()
+        run: |
+          mkdir -p o/server && cp server/vercel.json o/server/ && cp out/*.json o/ && cd o && git init -q -b v && git config user.name ci && git config user.email ci@chilp.local && git add -A && git commit -qm "results ${{ github.run_id }}"
+          git push -f "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}" v:brain-test-out

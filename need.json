@@ -1,0 +1,102 @@
+[
+ {
+  "said": "cancel the milk from the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "delete the first item on the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "delete last item listed",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "clear out the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "i don't want this list any more",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts"
+ },
+ {
+  "said": "scratch that one from the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Butter"
+ },
+ {
+  "said": "we're out of paint so take bathroom painting off the list",
+  "list": "1. [ ] Call the bank\n2. [ ] Mop the kitchen\n3. [ ] Send the invoice\n4. [ ] Book the truck\n5. [ ] Bathroom painting"
+ },
+ {
+  "said": "what does the list contain",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "change the title to party plans",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "abeg add two tins of milk",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "add butter, no, cheese",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "no no undo that",
+  "list": "1. [ ] Milk\n2. [ ] Bread\n3. [ ] Garri\n4. [ ] Plantain\n5. [x] Greek yogurt\n6. [ ] Rice"
+ },
+ {
+  "said": "can you sort the list please",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "TTG notes, Reincarnated, one minute five, that laugh before the second verse",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "move the packing list to journal",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "okay so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "I spoke to mum and she said she's bringing the plantain and the garri so we can leave those two, but get palm oil",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "which song has the bass going out",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "we never buy bread o, put am back",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [x] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "tick everything except rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "swap the milk for oat milk and put rice at the top",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "remove the last two",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "hello, can you hear me",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice"
+ },
+ {
+  "said": "tick the first one",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Tomatoes"
+ },
+ {
+  "said": "no the towel",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts\n4. [x] Socks\n5. [ ] Towel"
+ }
+]
