@@ -333,12 +333,14 @@ final class WalkthroughTests: XCTestCase {
             how(); _ = sheet.waitForNonExistence(timeout: 5); pause(wait)
         }
         bins("Before any sheet")
-        shut({ sheet.swipeDown(velocity: .fast) }, 1); bins("Fast swipe on the title, one second")
-        shut({ sheet.swipeDown(velocity: .fast) }, 5); bins("Fast swipe on the title, five seconds")
-        let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.52)), low = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.97))
-        shut({ top.press(forDuration: 0.05, thenDragTo: low, withVelocity: 700, thenHoldForDuration: 0) }, 1); bins("Drag by the handle")
-        shut({ app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.2)).tap() }, 1); bins("Tap outside")
-        shut({ app.buttons["Poems"].firstMatch.tap(); pause(0.5); sheet.swipeDown(velocity: .fast) }, 1); bins("After a tick, fast swipe")
+        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ideas, ")).firstMatch
+        func spot(_ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
+        shut({ sheet.swipeDown(velocity: .fast) }, 1); bins("Fast swipe on the title")
+        shut({ sheet.swipeDown(velocity: .slow) }, 1); bins("Slow swipe on the title")
+        shut({ spot(0.485).press(forDuration: 0.02, thenDragTo: spot(0.97), withVelocity: 3000, thenHoldForDuration: 0) }, 1); bins("Fast drag by the handle")
+        shut({ spot(0.62).press(forDuration: 0.05, thenDragTo: spot(0.98), withVelocity: 600, thenHoldForDuration: 0) }, 1); bins("Slow drag on the rows")
+        shut({ spot(0.62).press(forDuration: 0.02, thenDragTo: spot(0.98), withVelocity: 3000, thenHoldForDuration: 0) }, 1); bins("Fast drag on the rows")
+        shut({ if row.exists { row.tap(); pause(0.4); row.tap(); pause(0.4) }; spot(0.3).tap() }, 1); bins("Two ticks, tap outside")
     }
 
     /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.

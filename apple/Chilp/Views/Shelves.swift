@@ -136,11 +136,12 @@ struct ShelvingSheet: View {
     @State private var making = false
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+        title(heading)
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 switch what {
                 case .shelf(let shelf):
-                    title("On \(shelf)")
                     ForEach(model.folders, id: \.name) { f in
                         let home = model.shelves.first { $0.stacks.contains(f.name) }?.name
                         row(f.name, home == nil || home == shelf ? "\(f.count)" : "On \(home ?? "")", tick: home == shelf) {
@@ -148,16 +149,17 @@ struct ShelvingSheet: View {
                         }
                     }
                 case .stacks(let all):
-                    title("Put on a shelf")
                     ForEach(model.shelves, id: \.name) { s in
                         row(s.name, stacks(s.stacks.count), tick: nil) { dismiss(); withAnimation(.house) { model.shelve(all, on: s.name) } }
                     }
                     row("New shelf", "", tick: nil) { making = true }
                 }
             }
-            .padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 24)
+            .padding(.horizontal, 20).padding(.bottom, 24)
         }
         .scrollIndicators(.hidden)
+        .scrollBounceBehavior(.basedOnSize)
+        }
         .presentationDetents([.medium, .large])
         .presentationCornerRadius(38)
         .presentationDragIndicator(.visible)
@@ -171,7 +173,13 @@ struct ShelvingSheet: View {
         }
     }
 
-    func title(_ t: String) -> some View { Text(t).font(Face.serif(26, bold: true)).foregroundStyle(Ink.text).padding(.bottom, 8) }
+    var heading: String { if case .shelf(let s) = what { return "On \(s)" }; return "Put on a shelf" }
+    /// It stays in place while the rows scroll, and the sheet can be pulled down by it.
+    func title(_ t: String) -> some View {
+        Text(t).font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
+            .frame(maxWidth: .infinity, alignment: .leading).padding(.horizontal, 20).padding(.top, 28).padding(.bottom, 8)
+            .contentShape(Rectangle())
+    }
 
     func row(_ name: String, _ side: String, tick: Bool?, _ run: @escaping () -> Void) -> some View {
         Button(action: run) {
