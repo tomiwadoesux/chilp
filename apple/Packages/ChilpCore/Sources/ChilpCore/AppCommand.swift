@@ -26,15 +26,19 @@ public enum AppCommands {
         let lower = s.lowercased()
         if lower.isEmpty { return nil }
 
-        if Router.test("^(?:(?:go|take me) )?(?:back )?home$|^(?:show|open)(?: me)?(?: the| my)? (?:home|folders)$", lower) { return .home }
+        if Router.test("^(?:(?:go|take me) )?(?:back )?home$|^(?:show|open)(?: me)?(?: the| my)? (?:home|folders|stacks)$", lower) { return .home }
         if Router.test("^(?:go )?back$", lower) { return .back }
         if Router.test("^(?:show|open)(?: me)?(?: the| my| all)? recent(?: notes)?$|^see all recent$", lower) { return .recent }
 
         if let m = Router.match("^(?:new|create|make|start|add)(?: a| an)?(?: new)? folder(?: called| named| for)? (.+)$", lower) {
             return .newFolder(title(m[1]))
         }
+        // A stack is what a folder is called on screen. "Add a stack of plates" is still something to buy.
+        if let m = Router.match("^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) stack(?: called| named| for)? (?!of\\b)(.+)$|^add(?: a| an)? stack (?:called|named) (.+)$", lower) {
+            return .newFolder(title(m[1].isEmpty ? m[2] : m[1]))
+        }
         // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
-        if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$", lower) {
+        if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$", lower) {
             let t: String? = m[2].isEmpty ? nil : title(m[2])
             let f: String? = m[3].isEmpty ? nil : title(m[3])
             if m[1] == "list" { return .newList(title: t, folder: f) }
@@ -44,7 +48,7 @@ public enum AppCommands {
         if Router.test("^pin(?: (?:this|that|it))?(?: note| list| one)?$", lower) { return .pin }
         if Router.test("^unpin(?: (?:this|that|it))?(?: note| list| one)?$", lower) { return .unpin }
 
-        if let m = Router.match("^(?:move|put|file|send) (?:this|that|it)(?: note| list| one)? (?:to|in|into|under)(?: the| my)? (.+?)(?: folder)?$", lower) {
+        if let m = Router.match("^(?:move|put|file|send) (?:this|that|it)(?: note| list| one)? (?:to|in|into|under)(?: the| my)? (.+?)(?: folder| stack)?$", lower) {
             if Router.test("^(?:top|bottom|start|end)$", m[1]) { return nil }   // "move it to the top" is list talk
             return .move(title(m[1]))
         }
@@ -57,7 +61,7 @@ public enum AppCommands {
             return .renameNote(title(m[1]))
         }
 
-        if let m = Router.match("^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| list| note)?$", lower) {
+        if let m = Router.match("^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| stack| list| note)?$", lower) {
             return .open(m[1])
         }
         return nil

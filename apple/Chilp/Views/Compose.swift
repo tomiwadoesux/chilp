@@ -89,7 +89,9 @@ struct ComposeButton: View {
                        }
                    },
                    hold: { model.composeListen() },
-                   letGo: { model.composeLetGo() })
+                   letGo: { model.composeLetGo() },
+                   // On the open mic a tap means listen, which it is already doing. On New note a tap means open.
+                   slip: { if model.heldFromRest { model.composeCancel(); model.composeOpen() } })
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { found(CGPoint(x: $0.midX, y: $0.midY)) }
         }
         // Tall enough to hold the pen too: a tap on something drawn outside its frame falls through to the page.
@@ -108,10 +110,15 @@ struct MicKey: View {
     let tap: () -> Void
     let hold: () -> Void
     let letGo: () -> Void
+    /// A quick tap that was taken for a hold because the phone was busy: carry on as the tap would have.
+    var slip: () -> Void = {}
     @GestureState private var pressing = false
     @State private var held = false
     @State private var strayed = false
     @State private var wait: Task<Void, Never>?
+    /// How long the finger was really down, by the screen's own clock.
+    @State private var landed: Date?
+    @State private var down: TimeInterval = 1
 
     var red: Bool { face == .stop || held }
     var size: CGFloat {
@@ -137,7 +144,11 @@ struct MicKey: View {
         .animation(.easeOut(duration: 0.2), value: red)
         .gesture(DragGesture(minimumDistance: 0)
             .updating($pressing) { _, on, _ in on = true }
-            .onChanged { strayed = abs($0.translation.width) > 60 || abs($0.translation.height) > 60 })
+            .onChanged {
+                if landed == nil { landed = $0.time }
+                strayed = abs($0.translation.width) > 60 || abs($0.translation.height) > 60
+            }
+            .onEnded { down = $0.time.timeIntervalSince(landed ?? $0.time); landed = nil })
         .onChange(of: pressing) { _, down in if down { pressed() } else { released() } }
         .accessibilityElement().accessibilityAddTraits(.isButton)
         .accessibilityLabel(label)
@@ -164,7 +175,9 @@ struct MicKey: View {
 
     func released() {
         wait?.cancel(); wait = nil
-        if held { held = false; letGo(); return }
+        let time = down
+        down = 1; landed = nil
+        if held { held = false; if time < 0.24 { slip() } else { letGo() }; return }
         if !strayed { tap() }
     }
 }

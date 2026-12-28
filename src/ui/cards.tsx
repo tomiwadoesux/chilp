@@ -148,7 +148,7 @@ export function BottomBar({ folders, onRename }: { folders?: boolean; onRename?:
   const count = selected.length;
   const push = useStore((s) => s.push);
   if (editing) {
-    const what = folders ? 'folder' : 'note';
+    const what = folders ? 'stack' : 'note';
     const askDelete = () => {
       const st = useStore.getState();
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);

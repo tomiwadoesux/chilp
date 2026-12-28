@@ -4,11 +4,12 @@ import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, preview, shortWhen, isWritten, linesOf, paragraphs, poemLines, wordCount, plainText, type Mode, type Note } from '../store';
 import { SmallStack, Stack, StackSprite } from './stack';
+import { NotePages, PinnedRows } from './pages';
 import { BottomBar, EditChip, NoteGrid, SelectAllChip, ViewSwitch } from './cards';
 import { ComposeHost, MicKey } from './compose';
 import { Slide } from './bloom';
 import { useVoice } from '../engine/voice';
-import { BackChip, BottomFade, calm, ChipIcon, frost, Icon, NoteRows, Press, Rise, SectionHeading, SeeAll, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
+import { BackChip, BottomFade, calm, ChipIcon, frost, Icon, Press, Rise, SectionHeading, SeeAll, TOP, BOTTOM, useKeyboard, TopBar, TranscriptStrip } from './parts';
 import { SECTION_ORDER, sectionFor } from '../core/sections';
 import { tokens } from '../core/fuzzy';
 import { startDeviceSetup, totalMb } from '../engine/setup';
@@ -43,24 +44,24 @@ export function Home() {
   return (
     <View style={{ flex: 1 }}>
     <ComposeHost>
-      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
+      <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 50, paddingBottom: 170 + BOTTOM }}>
         {pinned.length > 0 && (
-          <Rise order={0}>
+          <Rise order={0} style={{ paddingHorizontal: 20 }}>
             <SectionHeading icon="pin" text="Pinned" />
-            <NoteRows notes={pinned} />
+            <PinnedRows notes={pinned} />
           </Rise>
         )}
-        <Rise order={1} style={{ marginTop: 6 }}>
-          <SectionHeading icon="clock" text="Recent" right={<SeeAll onPress={() => push({ name: 'recent' })} />} />
-          {recent.length ? <NoteRows notes={recent} /> : (
-            <View style={[frost, { borderRadius: 20, padding: 16 }]}>
+        <Rise order={1} style={{ marginTop: 14 }}>
+          <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="clock" text="Recent notes" right={<SeeAll onPress={() => push({ name: 'recent' })} />} /></View>
+          {recent.length ? <NotePages notes={recent} /> : (
+            <View style={[frost, { borderRadius: 20, padding: 16, marginHorizontal: 16 }]}>
               <Text style={{ fontFamily: fonts.sans, fontSize: 14, color: colors.inkSoft }}>Nothing yet. Tap New note and say it.</Text>
             </View>
           )}
         </Rise>
-        <Rise order={2} style={{ marginTop: 10 }}>
-          <SectionHeading icon="folder" text={`Folders (${allFolders.length})`} right={<SeeAll onPress={() => push({ name: 'folders' })} />} />
-          <View style={{ marginTop: 4 }}><SmallFolders folders={allFolders.slice(0, 5)} newest={newest} /></View>
+        <Rise order={2} style={{ marginTop: 4 }}>
+          <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="stack" text={`Stacks (${allFolders.length})`} right={<SeeAll onPress={() => push({ name: 'folders' })} />} /></View>
+          <View style={{ marginTop: 6, paddingHorizontal: 16 }}><SmallFolders folders={allFolders.slice(0, 5)} newest={newest} /></View>
         </Rise>
       </ScrollView>
 
@@ -69,7 +70,7 @@ export function Home() {
 
       <TopBar
         left={<ChipIcon name="gear" label="Settings" onPress={() => setSettings(true)} />}
-        right={<><EditChip /><ChipIcon name="folderPlus" label="New folder" onPress={() => setNewFolder(true)} /></>}
+        right={<><EditChip /><ChipIcon name="stackPlus" label="New stack" onPress={() => setNewFolder(true)} /></>}
       />
     </ComposeHost>
       <SettingsSheet visible={settings} onClose={() => setSettings(false)} />
@@ -292,7 +293,7 @@ export function RecentScreen() {
     <View style={{ flex: 1 }}>
     <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
-        <PageTitle title="Recent" sub="Every note, newest first" />
+        <PageTitle title="Recent notes" sub="Every note, newest first" />
         <NoteGrid notes={all} view={view} />
       </ScrollView>
       <BottomFade />
@@ -353,7 +354,7 @@ export function FoldersScreen() {
     <View style={{ flex: 1 }}>
     <ComposeHost>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 64, paddingBottom: 170 + BOTTOM }}>
-        <View style={{ paddingHorizontal: 16 }}><PageTitle title="Folders" sub={editing ? 'Tap folders to select them' : `${folders.length} folder${folders.length === 1 ? '' : 's'}`} /></View>
+        <View style={{ paddingHorizontal: 16 }}><PageTitle title="Stacks" sub={editing ? 'Tap stacks to select them' : `${folders.length} stack${folders.length === 1 ? '' : 's'}`} /></View>
         {editing ? <Rise key="edit" far={0} style={{ paddingHorizontal: 16 }}><SmallFolders folders={folders} newest={newest} editing /></Rise> : (
         <Rise key="all" far={0} style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 18 }}>
           {folders.map((f, i) => {
@@ -375,7 +376,7 @@ export function FoldersScreen() {
       <BottomBar folders onRename={setRenaming} />
       <TopBar
         left={editing ? <SelectAllChip ids={folders.map((f) => f.name)} /> : <BackChip onPress={pop} />}
-        right={<><EditChip />{!editing && <ChipIcon name="folderPlus" label="New folder" onPress={() => st.set({ newFolderOpen: true })} />}</>}
+        right={<><EditChip />{!editing && <ChipIcon name="stackPlus" label="New stack" onPress={() => st.set({ newFolderOpen: true })} />}</>}
       />
     </ComposeHost>
       <NewFolderSheetHost />
@@ -479,7 +480,7 @@ function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () =>
   const shown = name.trim() || 'Recipes';
   return (
     <Sheet visible={visible} onClose={onClose}>
-      <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>New folder</Text>
+      <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>New stack</Text>
       <Text style={[SUB, { marginTop: 6, lineHeight: 18 }]}>The name goes on the front page as you type.</Text>
       {/* The typed name is written on the front page of the stack as it is typed. */}
       <View importantForAccessibility="no-hide-descendants" style={{ alignItems: 'center', marginTop: 2, marginBottom: 4 }}>
@@ -489,7 +490,7 @@ function NewFolderSheet({ visible, onClose }: { visible: boolean; onClose: () =>
       <TextInput value={name} onChangeText={setName} placeholder="Recipes" placeholderTextColor="#9A958B" autoFocus={!prefill} returnKeyType="done" onSubmitEditing={create} style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, marginTop: 12, marginLeft: 4 }}>
         <Icon name="mic" size={16} width={1.8} color={colors.inkSoft} />
-        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or tap the mic and say “{name.trim() || 'new folder'}”.</Text>
+        <Text style={[SUB, { flex: 1, lineHeight: 18 }]}>Or tap the mic and say “{name.trim() || 'new stack'}”.</Text>
       </View>
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
         <View style={{ flex: 1 }}><Press onPress={onClose} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>
@@ -507,7 +508,7 @@ function RenameSheet({ name, onClose }: { name: string | null; onClose: () => vo
   const save = () => { if (name && st.renameFolder(name, text)) void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); onClose(); };
   return (
     <Sheet visible={!!name} onClose={onClose}>
-      <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>Rename folder</Text>
+      <Text style={[H1, { fontSize: 26, lineHeight: 32 }]}>Rename stack</Text>
       <View style={{ alignItems: 'center', marginTop: 2, marginBottom: 4 }}>
         <Stack title={text.trim() || name || ''} lines={[]} band={name ? st.bandOf(name) : 96} size={160} />
       </View>
@@ -559,7 +560,7 @@ function SettingsSheet({ visible, onClose }: { visible: boolean; onClose: () => 
       </View>
       {dl.state === 'downloading' && <View style={{ height: 4, borderRadius: 2, backgroundColor: 'rgba(25,56,130,0.16)', marginTop: 10, overflow: 'hidden' }}><View style={{ height: 4, width: `${Math.round(dl.pct * 100)}%`, backgroundColor: colors.ink }} /></View>}
       <View style={{ height: 16 }} />
-      <SectionHeading icon="folder" text="Your notes" />
+      <SectionHeading icon="stack" text="Your notes" />
       <View style={[frost, { borderRadius: 18, overflow: 'hidden' }]}>
         <Pressable onPress={exportAll} android_ripple={{ color: 'rgba(25,56,130,0.08)' }} style={{ minHeight: 50, paddingHorizontal: 16, justifyContent: 'center', borderBottomWidth: 1, borderColor: 'rgba(25,56,130,0.08)' }}><Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.text }}>Export all notes</Text></Pressable>
         <Pressable onPress={() => Alert.alert('Delete every note?', 'This removes all notes from this phone and cannot be undone.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Delete all', style: 'destructive', onPress: () => { st.deleteAll(); onClose(); } }])} android_ripple={{ color: 'rgba(217,72,43,0.1)' }} style={{ minHeight: 50, paddingHorizontal: 16, justifyContent: 'center' }}><Text style={{ fontFamily: fonts.sans, fontSize: 15, color: colors.live }}>Delete all notes</Text></Pressable>

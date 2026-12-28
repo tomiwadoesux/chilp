@@ -24,32 +24,32 @@ struct HomeView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         if !model.pinned.isEmpty {
-                            SectionHeading(icon: "pin", text: "Pinned").padding(.leading, 4).frame(minHeight: 36).riseIn(0)
-                            NoteRows(notes: model.pinned).riseIn(0)
+                            SectionHeading(icon: "pin", text: "Pinned").frame(minHeight: 36).padding(.horizontal, 20).riseIn(0)
+                            PinnedRows(notes: model.pinned).padding(.horizontal, 20).riseIn(0)
                         }
                         HStack {
-                            SectionHeading(icon: "clock", text: "Recent")
+                            SectionHeading(icon: "clock", text: "Recent notes")
                             Spacer()
                             NavigationLink(value: Route.recent) { SeeAll() }.buttonStyle(Press())
                         }
-                        .padding(.leading, 4).padding(.top, 6).frame(minHeight: 36)
+                        .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14).padding(.top, 14)
                         .riseIn(1)
                         if model.recent.isEmpty {
                             Text("Nothing yet. Tap New note and say it.")
                                 .font(Face.ui(14)).foregroundStyle(Ink.soft).padding(16)
                                 .frame(maxWidth: .infinity, alignment: .leading).frost(20)
+                                .padding(.horizontal, 16)
                         } else {
-                            NoteRows(notes: Array(model.recent.prefix(6))).riseIn(1)
+                            NotePages(notes: Array(model.recent.prefix(6))).riseIn(1)
                         }
                         HStack {
-                            SectionHeading(icon: "folder", text: "Folders (\(model.folders.count))")
+                            SectionHeading(icon: "stack", text: "Stacks (\(model.folders.count))")
                             Spacer()
                             NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
                         }
-                        .padding(.leading, 4).padding(.top, 10).frame(minHeight: 36)
-                        SmallFolders(folders: Array(model.folders.prefix(5)), zoom: zoom).padding(.top, 4).riseIn(2)
+                        .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14).padding(.top, 4)
+                        SmallFolders(folders: Array(model.folders.prefix(5)), zoom: zoom).padding(.horizontal, 16).padding(.top, 6).riseIn(2)
                     }
-                    .padding(.horizontal, 16)
                     .padding(.top, 52)
                     .padding(.bottom, 150)
                 }
@@ -65,9 +65,9 @@ struct HomeView: View {
                         .accessibilityLabel("Settings")
                 } trailing: {
                     EditChip()
-                    Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
+                    Button { model.showNewFolder = true } label: { ChipIcon(systemName: "stack.plus") }
                         .buttonStyle(Press(scale: 0.9))
-                        .accessibilityLabel("New folder")
+                        .accessibilityLabel("New stack")
                 }
             }
             }
@@ -99,9 +99,9 @@ struct SeeAll: View {
     }
 }
 
-/// A frosted card of slim note rows: title, one-line preview, day, chevron.
-/// In edit mode a tap selects the row, and a selected row inverts.
-struct NoteRows: View {
+/// Pinned notes, one plain line each: the title, and the day it last changed.
+/// In edit mode a tap selects the line, and a selected line inverts.
+struct PinnedRows: View {
     @Environment(AppModel.self) private var model
     let notes: [Note]
     var body: some View {
@@ -111,29 +111,111 @@ struct NoteRows: View {
                 Button {
                     if model.editing { model.toggleSelected(n.id) } else { model.path.append(.note(n.id)) }
                 } label: {
-                    HStack(spacing: 10) {
-                        VStack(alignment: .leading, spacing: 2) {
-                            Text(n.title).font(Face.ui(15, .semibold)).foregroundStyle(on ? Ink.paper : Ink.text).lineLimit(1)
-                            Text(n.preview).font(Face.ui(13)).foregroundStyle(on ? Ink.paper.opacity(0.75) : Ink.soft).lineLimit(1)
-                        }
-                        Spacer(minLength: 8)
+                    HStack(spacing: 16) {
+                        Text(n.title).font(Face.ui(16, .medium)).foregroundStyle(on ? Ink.paper : Ink.text).lineLimit(1)
+                        Spacer(minLength: 0)
                         Text(n.updatedAt.shortWhen).font(Face.ui(13)).foregroundStyle(on ? Ink.paper.opacity(0.75) : Ink.soft)
-                        Image(systemName: on ? "checkmark" : "chevron.right").font(.system(size: 11, weight: .bold)).foregroundStyle(on ? Ink.paper : Ink.chevron)
+                        if on { Image(systemName: "checkmark").font(.system(size: 11, weight: .bold)).foregroundStyle(Ink.paper) }
                     }
-                    .padding(.horizontal, 16).padding(.vertical, 5)
-                    .frame(minHeight: 46)
-                    .background(on ? Ink.ink : Color.clear)
+                    .frame(minHeight: 44)
                     .contentShape(Rectangle())
                 }
-                .buttonStyle(RowPress())
-                if i < notes.count - 1 {
-                    Rectangle().fill(Ink.ink.opacity(0.08)).frame(height: 1)
+                .buttonStyle(RowPress(on: on))
+                .accessibilityAddTraits(on ? .isSelected : [])
+                if i < notes.count - 1 { Rectangle().fill(Ink.line).frame(height: 1) }
+            }
+        }
+        .sensoryFeedback(.selection, trigger: model.selected)
+    }
+}
+
+/// Recent notes as small pages in a row to swipe through, newest first. The row runs to both edges of the screen, and
+/// comes to rest with a page on the left margin.
+struct NotePages: View {
+    let notes: [Note]
+    @State private var at = ScrollPosition(edge: .leading)
+
+    var body: some View {
+        ScrollView(.horizontal) {
+            HStack(alignment: .top, spacing: 12) {
+                ForEach(notes) { NotePage(note: $0).transition(.opacity.combined(with: .scale(scale: 0.9, anchor: .top))) }
+            }
+            .scrollTargetLayout()
+            .padding(.top, 2).padding(.bottom, 14)
+            .animation(.house, value: notes.map(\.id))
+        }
+        .contentMargins(.horizontal, 20, for: .scrollContent)
+        .scrollTargetBehavior(.viewAligned(limitBehavior: .never))
+        .scrollIndicators(.hidden)
+        .scrollClipDisabled()
+        .scrollPosition($at)
+        // A new note goes first, so the row goes back to its start to show it.
+        .onChange(of: notes.first?.id) { withAnimation(.house) { at.scrollTo(edge: .leading) } }
+    }
+}
+
+/// One page: the title, then the first lines as they are in the note, fading out at the foot. The day is written under it.
+/// In edit mode a tap selects the page, and a selected page inverts. The writing does not grow with the phone's text size.
+struct NotePage: View {
+    @Environment(AppModel.self) private var model
+    let note: Note
+
+    var on: Bool { model.editing && model.selected.contains(note.id) }
+    var ink: Color { on ? Ink.paper : Ink.page }
+
+    var body: some View {
+        Button {
+            if model.editing { model.toggleSelected(note.id) } else { model.path.append(.note(note.id)) }
+        } label: {
+            VStack(alignment: .leading, spacing: 7) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text(note.title).font(.custom("Newsreader-SemiBold", fixedSize: 15)).foregroundStyle(on ? Ink.paper : Ink.text).lineLimit(2)
+                    writing
+                }
+                .padding(.horizontal, 11).padding(.top, 12)
+                .frame(width: 128, height: 152, alignment: .topLeading)
+                .background(on ? Ink.ink : Ink.card)
+                .clipShape(RoundedRectangle(cornerRadius: 6))
+                .overlay(RoundedRectangle(cornerRadius: 6).strokeBorder(on ? Ink.ink : Ink.rule, lineWidth: 1))
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black, location: 0.84), .init(color: .black.opacity(on ? 1 : 0.45), location: 1)], startPoint: .top, endPoint: .bottom))
+                .shadow(color: Ink.ink.opacity(0.05), radius: 1, y: 1)
+                .shadow(color: Ink.ink.opacity(0.06), radius: 8, y: 6)
+                HStack(spacing: 5) {
+                    Text(note.updatedAt.shortWhen).font(Face.ui(12)).foregroundStyle(Ink.soft)
+                    if on { Image(systemName: "checkmark").font(.system(size: 10, weight: .bold)).foregroundStyle(Ink.ink) }
+                }
+                .frame(height: 16).padding(.leading, 2)
+            }
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(Press(scale: 0.95))
+        .accessibilityElement(children: .ignore)
+        .accessibilityAddTraits(on ? [.isButton, .isSelected] : .isButton)
+        .accessibilityLabel("\(note.title), \(note.updatedAt.shortWhen)")
+    }
+
+    @ViewBuilder var writing: some View {
+        if note.kind == "poem" {
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(note.poemLines.prefix(9).enumerated()), id: \.offset) { _, l in
+                    Text(l.isEmpty ? " " : l).font(.custom("Newsreader-Italic", fixedSize: 10.5)).foregroundStyle(ink).frame(minHeight: 14, alignment: .leading)
+                }
+            }
+        } else if note.kind == "text" {
+            Text(note.paragraphs.isEmpty ? "Empty" : note.paragraphs.joined(separator: "\n\n")).font(.custom("Newsreader-Regular", fixedSize: 10.5)).lineSpacing(1.5).foregroundStyle(ink)
+        } else if note.list.items.isEmpty {
+            Text("Empty").font(.custom("Newsreader-Regular", fixedSize: 10.5)).foregroundStyle(ink)
+        } else {
+            VStack(alignment: .leading, spacing: 4) {
+                ForEach(note.list.items.prefix(7)) { item in
+                    HStack(spacing: 5) {
+                        Circle().strokeBorder(on ? Ink.paper : Ink.ink, lineWidth: 1).background(Circle().fill(item.checked ? (on ? Ink.paper : Ink.ink) : .clear)).frame(width: 7, height: 7)
+                        Text(item.name).font(.custom("Newsreader-Regular", fixedSize: 10.5)).strikethrough(item.checked).foregroundStyle(item.checked && !on ? Ink.soft : ink).lineLimit(1)
+                    }
+                    .frame(height: 14)
                 }
             }
         }
-        .frost(20)
-        .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
-        .sensoryFeedback(.selection, trigger: model.selected)
     }
 }
 
@@ -308,7 +390,7 @@ struct BottomBar: View {
 
     var listening: Bool { model.phase == .listening }
     var count: Int { folders ? model.selectedFolders.count : model.selected.count }
-    var what: String { folders ? "folder" : "note" }
+    var what: String { folders ? "stack" : "note" }
 
     /// “Dinner for six” and “Sunday”, or the first two and how many more.
     var named: String {
@@ -343,7 +425,7 @@ struct BottomBar: View {
                 Text(folders ? "\(named) and the \(inside) note\(inside == 1 ? "" : "s") inside will be removed from this phone. You can’t undo this."
                              : "\(named) will be removed from this phone. You can’t undo this.")
             }
-            .alert("Rename folder", isPresented: $renaming) {
+            .alert("Rename stack", isPresented: $renaming) {
                 TextField("Name", text: $newName)
                 Button("Cancel", role: .cancel) {}
                 Button("Rename") { if let from = model.selectedFolders.first { withAnimation(.house) { _ = model.renameFolder(from, to: newName) } } }
@@ -473,7 +555,7 @@ struct RecentView: View {
     var body: some View {
         ListScreen {
             VStack(spacing: 0) {
-                PageTitle(title: "Recent", sub: "Every note, newest first")
+                PageTitle(title: "Recent notes", sub: "Every note, newest first")
                 NoteGrid(notes: model.notes.sorted { $0.updatedAt > $1.updatedAt }, grid: grid)
             }
             .padding(.horizontal, 16)
@@ -492,7 +574,7 @@ struct AllFoldersView: View {
         let folders = model.folders
         ListScreen(folders: true) {
             VStack(spacing: 0) {
-                PageTitle(title: "Folders", sub: model.editing ? "Tap folders to select them" : "\(folders.count) folder\(folders.count == 1 ? "" : "s")").padding(.horizontal, 16)
+                PageTitle(title: "Stacks", sub: model.editing ? "Tap stacks to select them" : "\(folders.count) stack\(folders.count == 1 ? "" : "s")").padding(.horizontal, 16)
                 ZStack(alignment: .top) {
                 if model.editing {
                     SmallFolders(folders: folders, editing: true).padding(.horizontal, 16)
@@ -522,9 +604,9 @@ struct AllFoldersView: View {
         } trailing: {
             EditChip()
             if !model.editing {
-                Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
+                Button { model.showNewFolder = true } label: { ChipIcon(systemName: "stack.plus") }
                     .buttonStyle(Press(scale: 0.9))
-                    .accessibilityLabel("New folder")
+                    .accessibilityLabel("New stack")
             }
         }
         .sensoryFeedback(.selection, trigger: model.selectedFolders)

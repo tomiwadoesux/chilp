@@ -49,6 +49,18 @@ final class WalkthroughTests: XCTestCase {
         check(settings.waitForExistence(timeout: 20), "Home is up")
         pause(1.5)
 
+        // Recent notes: swipe the pages sideways, open one, come back.
+        func page(_ t: String) -> XCUIElement { app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", t + ", ")).firstMatch }
+        let wide = app.frame.width
+        mark("Swipe the pages")
+        page("Dinner for six").swipeLeft(velocity: .slow); pause(1)
+        let last = page("Sunday")
+        if last.frame.minX > wide - 40 { page("Dealer call 1").swipeLeft(velocity: .slow); pause(1) }
+        check(last.exists && last.frame.maxX <= wide + 60 && last.frame.minX >= 0, "The pages swipe sideways")
+        tap(last, "Open a page", expect: app.buttons["Back"])
+        tap(app.buttons["Back"], "Back from the page", expect: settings)
+        mark("Swipe back to the start"); page("Morning pages").swipeRight(velocity: .fast); pause(1)
+
         // The New note button, closed again, then the pen.
         let new = app.buttons["New note"], pen = app.buttons["Type a new note"]
         tap(new, "New note turns into the mic, with the pen above", expect: pen)
@@ -79,17 +91,17 @@ final class WalkthroughTests: XCTestCase {
             pause()
         }
         tap(back, "Back from the note", expect: settings)
-        check(any("Bread, Oranges").waitForExistence(timeout: 3), "The new note is in Recent")
+        check(page("New list").waitForExistence(timeout: 3) && page("New list").frame.minX < 40, "The new note is the first page")
         pause(1)
 
         // Folders.
         let seeAll = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "See all"))
         mark("scroll"); app.swipeUp(velocity: .slow); pause()
-        tap(seeAll.element(boundBy: max(0, seeAll.count - 1)), "See all folders", expect: app.staticTexts["Folders"])
+        tap(seeAll.element(boundBy: max(0, seeAll.count - 1)), "See all folders", expect: app.staticTexts["Stacks"])
         tap(app.buttons["Edit"], "Edit on All folders", expect: app.buttons["Done"])
         let poems = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Poems, ")).firstMatch
-        tap(poems, "Select the Poems folder", expect: any("1 folder selected"))
-        tap(poems, "Let it go again", gone: any("1 folder selected"))
+        tap(poems, "Select the Poems folder", expect: any("1 stack selected"))
+        tap(poems, "Let it go again", gone: any("1 stack selected"))
         tap(app.buttons["Done"], "Done on All folders", expect: app.buttons["Edit"])
         let lists = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Lists, ")).firstMatch
         tap(lists, "Open the Lists folder", expect: any("last changed"))
@@ -98,11 +110,11 @@ final class WalkthroughTests: XCTestCase {
         check(app.buttons["List view"].isSelected, "List view is on")
         tap(app.buttons["Box view"], "Switch to boxes")
         check(app.buttons["Box view"].isSelected, "Box view is on")
-        tap(back, "Back from the folder", expect: app.staticTexts["Folders"], gone: any("last changed"))
+        tap(back, "Back from the folder", expect: app.staticTexts["Stacks"], gone: any("last changed"))
 
         // New folder.
         let name = app.textFields.firstMatch
-        tap(app.buttons["New folder"], "New folder sheet", expect: app.buttons["Create"])
+        tap(app.buttons["New stack"], "New folder sheet", expect: app.buttons["Create"])
         pause(2.6)   // the band slides three times and stops
         if name.exists {
             if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { name.tap(); pause(0.5) }
@@ -158,7 +170,8 @@ final class WalkthroughTests: XCTestCase {
         print("NOTE on screen: " + app.staticTexts.allElementsBoundByIndex.prefix(30).map { $0.label }.joined(separator: " | "))
         pause(1.2)
         tap(app.buttons["Back"], "Back from the spoken note", expect: settings)
-        check(any("Oat milk").waitForExistence(timeout: 3), "The spoken note is in Recent")
+        let first = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "New list, ")).firstMatch
+        check(first.waitForExistence(timeout: 3) && first.frame.minX < 40, "The spoken note is the first page")
         pause(1)
         // Hold from Home, let go to finish.
         mark("Hold to talk"); new.press(forDuration: hold)

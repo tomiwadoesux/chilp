@@ -1,5 +1,5 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Pressable, StyleSheet, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, StyleSheet, Text, View, type GestureResponderEvent } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore } from '../store';
@@ -55,8 +55,9 @@ export function ComposeHost({ children }: { children: React.ReactNode }) {
 
 /** The blue button. Tap: it turns into the mic with a pen above it. Hold, or tap the mic: it listens. */
 function ComposeButton({ state }: { state: string }) {
-  const { listen, letGo, finish } = useVoice();
+  const { listen, letGo, finish, cancel } = useVoice();
   const open = state === 'open';
+  const from = useRef('idle');
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     if (calm) Animated.timing(v, { toValue: open ? 1 : 0, duration: 180, useNativeDriver: true }).start();
@@ -84,8 +85,10 @@ function ComposeButton({ state }: { state: string }) {
             else if (state === 'open') listen();
             else if (state === 'hear') finish();
           }}
-          hold={listen}
+          hold={() => { from.current = state; listen(); }}
           letGo={letGo}
+          // On the open mic a tap means listen, which it is already doing. On New note a tap means open.
+          slip={() => { if (from.current === 'idle') { cancel(); useStore.getState().set({ compose: 'open' }); } }}
         />
       </View>
     </View>
@@ -98,10 +101,12 @@ type Face = 'compose' | 'mic' | 'stop';
  * The round button itself, the same one on every screen. A tap is a tap. Held for a quarter of a second it starts
  * listening, turns red and swells so it can be seen around the finger; letting go finishes.
  */
-export function MicKey({ face, label, tap, hold, letGo, disabled }: { face: Face; label: string; tap: () => void; hold: () => void; letGo: () => void; disabled?: boolean }) {
+export function MicKey({ face, label, tap, hold, letGo, slip, disabled }: { face: Face; label: string; tap: () => void; hold: () => void; letGo: () => void; slip?: () => void; disabled?: boolean }) {
   const [held, setHeld] = useState(false);
   const isHeld = useRef(false);
   const ended = useRef(0);
+  /** When the finger really came down, by the screen's own clock. */
+  const landed = useRef(0);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const size = useRef(new Animated.Value(1)).current;
   const lean = useRef(new Animated.Value(0)).current;
@@ -112,7 +117,8 @@ export function MicKey({ face, label, tap, hold, letGo, disabled }: { face: Face
   useEffect(() => { if (!isHeld.current) spring(rest).start(); }, [rest]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
 
-  const down = () => {
+  const down = (e: GestureResponderEvent) => {
+    landed.current = e.nativeEvent.timestamp;
     if (!calm) Animated.timing(size, { toValue: 0.93 * rest, duration: 80, useNativeDriver: true }).start();
     if (face === 'stop') return;
     timer.current = setTimeout(() => {
@@ -122,9 +128,12 @@ export function MicKey({ face, label, tap, hold, letGo, disabled }: { face: Face
       hold();
     }, 260);
   };
-  const up = () => {
+  const up = (e: GestureResponderEvent) => {
     if (timer.current) { clearTimeout(timer.current); timer.current = null; }
-    if (isHeld.current) { isHeld.current = false; ended.current = Date.now(); setHeld(false); letGo(); }
+    if (isHeld.current) { isHeld.current = false; ended.current = Date.now(); setHeld(false);
+      // A busy phone can hear of a quick tap late and take it for a hold. The screen's clock knows better: then it carries on as a tap would.
+      if (e.nativeEvent.timestamp - landed.current < 240) slip?.(); else letGo();
+    }
     Animated.parallel([spring(1), Animated.spring(lean, { toValue: 0, tension: 210, friction: 16, useNativeDriver: true })]).start();
   };
   const glyph: Face = held ? 'mic' : face;

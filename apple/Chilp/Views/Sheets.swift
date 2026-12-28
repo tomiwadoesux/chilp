@@ -98,7 +98,7 @@ struct NewFolderSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("New folder").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
+            Text("New stack").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
             Text("The name goes on the front page as you type.")
                 .font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 6)
             FolderSlide(rest: rest, name: shown)
@@ -116,7 +116,7 @@ struct NewFolderSheet: View {
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
             HStack(spacing: 8) {
                 Image(systemName: "mic").font(.system(size: 13, weight: .regular))
-                Text("Or tap the mic and say “\(trimmed.isEmpty ? "new folder" : trimmed)”.").font(Face.ui(13))
+                Text("Or tap the mic and say “\(trimmed.isEmpty ? "new stack" : trimmed)”.").font(Face.ui(13))
             }
             .foregroundStyle(Ink.soft)
             .padding(.leading, 4).padding(.top, 12)

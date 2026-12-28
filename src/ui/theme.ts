@@ -8,6 +8,8 @@ export const colors = {
   inkSoft: '#6B675F',
   rule: '#DDD8CC',
   card: '#FFFEFB',
+  line: '#E4DFD4',
+  page: '#4A473F',
   done: '#6B675F',
   accent: '#193882',
   live: '#D9482B',

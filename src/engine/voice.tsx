@@ -49,6 +49,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   const take = useRef(0);
   const starting = useRef<Promise<void> | null>(null);
   const askedNow = useRef(false);
+  const finishing = useRef(false);
   const peeking = useRef(false);
   const [permitted, setPermitted] = useState(false);
 
@@ -149,8 +150,8 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   async function finish() {
     const st = useStore.getState();
     if (st.compose !== 'hear') return;
-    if (st.phase === 'transcribing') return;
-    if (st.phase === 'listening') await stop();
+    if (finishing.current) return;
+    if (st.phase === 'listening') { finishing.current = true; await stop(); finishing.current = false; }
     else take.current++;   // let go before the mic was even on
     if (useStore.getState().compose === 'hear') useStore.getState().settle();
   }
@@ -158,9 +159,13 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   function listen() {
     const st = useStore.getState();
     if (st.compose !== 'idle' && st.compose !== 'open') return;
-    if (st.phase !== 'idle') return;
     st.set({ compose: 'hear', spoken: [], live: '' });
-    void start();
+    if (st.phase === 'idle') { void start(); return; }
+    // The last talk is still being written down. Start the moment that is done.
+    const un = useStore.subscribe((s) => {
+      if (s.compose !== 'hear') un();
+      else if (s.phase === 'idle') { un(); void start(); }
+    });
   }
 
   function letGo() {

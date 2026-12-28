@@ -13,6 +13,8 @@ enum Ink {
     static let text = Color(red: 22 / 255, green: 24 / 255, blue: 29 / 255)       // #16181D
     static let note = Color(red: 43 / 255, green: 42 / 255, blue: 38 / 255)       // #2B2A26
     static let cardRule = Color(red: 232 / 255, green: 227 / 255, blue: 216 / 255) // #E8E3D8
+    static let line = Color(red: 228 / 255, green: 223 / 255, blue: 212 / 255)     // #E4DFD4
+    static let page = Color(red: 74 / 255, green: 71 / 255, blue: 63 / 255)        // #4A473F
     static let sheet = Color(red: 251 / 255, green: 250 / 255, blue: 246 / 255)   // #FBFAF6
 }
 
@@ -70,12 +72,41 @@ struct LogoMark: View {
 }
 
 /// Small grey section heading with an outline icon close to the text.
+/// A stack: a page with a thick band across it. With a plus it means New stack. Drawn on a 24 point grid.
+struct StackIcon: View {
+    let size: CGFloat
+    let line: CGFloat
+    var plus = false
+
+    var body: some View {
+        let u = size / 24
+        let x: CGFloat = plus ? 4 : 6, w: CGFloat = plus ? 11 : 12
+        ZStack {
+            RoundedRectangle(cornerRadius: 1.5 * u).path(in: CGRect(x: x * u, y: 3.5 * u, width: w * u, height: 17 * u))
+                .stroke(style: StrokeStyle(lineWidth: line * u, lineCap: .round, lineJoin: .round))
+            Path { p in
+                p.move(to: CGPoint(x: (plus ? 2 : 3.5) * u, y: 13.5 * u)); p.addLine(to: CGPoint(x: (plus ? 17 : 20.5) * u, y: 13.5 * u))
+            }
+            .stroke(style: StrokeStyle(lineWidth: (plus ? 3.2 : 3.6) * u, lineCap: .round))
+            if plus {
+                Path { p in
+                    p.move(to: CGPoint(x: 20 * u, y: 3.5 * u)); p.addLine(to: CGPoint(x: 20 * u, y: 9.5 * u))
+                    p.move(to: CGPoint(x: 17 * u, y: 6.5 * u)); p.addLine(to: CGPoint(x: 23 * u, y: 6.5 * u))
+                }
+                .stroke(style: StrokeStyle(lineWidth: line * u, lineCap: .round))
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}
+
 struct SectionHeading: View {
     let icon: String
     let text: String
     var body: some View {
         HStack(spacing: 4) {
-            Image(systemName: icon).font(.system(size: 12, weight: .regular))
+            if icon == "stack" { StackIcon(size: 14, line: 2) } else { Image(systemName: icon).font(.system(size: 12, weight: .regular)) }
             Text(text).font(Face.ui(13))
         }
         .foregroundStyle(Ink.soft)
@@ -100,8 +131,9 @@ extension View {
 struct ChipIcon: View {
     let systemName: String
     var body: some View {
-        Image(systemName: systemName)
-            .font(.system(size: 15, weight: .semibold))
+        Group {
+            if systemName == "stack.plus" { StackIcon(size: 18, line: 1.8, plus: true) } else { Image(systemName: systemName).font(.system(size: 15, weight: .semibold)) }
+        }
             .foregroundStyle(Ink.ink)
             .frame(width: 36, height: 36)
             .glassEffect(.regular, in: .circle)
@@ -439,9 +471,12 @@ extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
 
 /// Rows do not shrink; they tint under the finger, like a system list.
 struct RowPress: ButtonStyle {
+    /// Selected in edit mode.
+    var on = false
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .background(Ink.ink.opacity(configuration.isPressed ? 0.07 : 0))
+            // The tint runs a little past the words, so a line without a box still answers as a whole.
+            .background(RoundedRectangle(cornerRadius: 10, style: .continuous).fill(Ink.ink.opacity(on ? 1 : configuration.isPressed ? 0.07 : 0)).padding(.horizontal, -10))
             .animation(.easeOut(duration: configuration.isPressed ? 0.05 : 0.3), value: configuration.isPressed)
     }
 }

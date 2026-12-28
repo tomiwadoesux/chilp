@@ -553,7 +553,7 @@ final class AppModel {
             return (true, "Back")
         case .recent:
             path = [.recent]
-            return (true, "Recent")
+            return (true, "Recent notes")
         case .open(let spoken):
             if let f = AppCommands.resolve(spoken, in: folders.map { $0.name }) {
                 path = [.folder(f)]
@@ -568,7 +568,7 @@ final class AppModel {
         case .newFolder(let name):
             addFolder(name)
             path = [.folder(AppCommands.resolve(name, in: folders.map { $0.name }) ?? name)]
-            return (true, "Made the folder \(name)")
+            return (true, "Made the stack \(name)")
         case .newList(let title, let folder):
             var target = currentFolder ?? "Inbox"
             if let folder {
@@ -709,15 +709,24 @@ final class AppModel {
     var wantsKeyboard = false
     /// Listening was asked for before the phone had allowed the mic, so letting go does not end it.
     private var handsFree = false
+    /// Listening began straight from the resting button, by a hold.
+    var heldFromRest = false
 
     func composeOpen() { guard compose == .idle else { return }; compose = .open }
 
     func composeListen() {
         guard compose == .idle || compose == .open else { return }
+        heldFromRest = compose == .idle
         spoken = []; liveTranscript = ""
         handsFree = phase != .idle
         compose = .hear
-        if phase != .listening { micTap() }
+        if phase == .transcribing || phase == .thinking {
+            // The last talk is still being put away. Start the moment that is done.
+            Task {
+                while phase == .transcribing || phase == .thinking { try? await Task.sleep(for: .milliseconds(40)) }
+                if compose == .hear, phase == .idle { startListening() }
+            }
+        } else if phase != .listening { micTap() }
     }
 
     /// The finger came up after a hold.
@@ -727,13 +736,18 @@ final class AppModel {
         composeFinish()
     }
 
+    private var finishing = false
+
     /// Done talking: the words become a note, or Home comes back when there were none.
     func composeFinish() {
         guard compose == .hear else { return }
         listenWhenReady = false
-        guard phase == .listening else { if phase != .transcribing { settle() }; return }
+        guard !finishing else { return }
+        guard phase == .listening else { settle(); return }
         phase = .transcribing
+        finishing = true
         Task {
+            defer { finishing = false }
             await startTask?.value
             if phase == .transcribing {
                 let rest = await stopSpeech()

@@ -402,7 +402,7 @@ export const useStore = create<Store>((set, get) => {
       switch (c.cmd) {
         case 'home': set({ path: [] }); return { ok: true, note: 'Home' };
         case 'back': set({ path: s.path.slice(0, -1) }); return { ok: true, note: 'Back' };
-        case 'recent': set({ path: [{ name: 'recent' }] }); return { ok: true, note: 'Recent' };
+        case 'recent': set({ path: [{ name: 'recent' }] }); return { ok: true, note: 'Recent notes' };
         case 'open': {
           const f = resolveName(c.name, folderNames);
           if (f) { set({ path: [{ name: 'folder', folder: f }] }); return { ok: true, note: `Opened ${f}` }; }
@@ -416,7 +416,7 @@ export const useStore = create<Store>((set, get) => {
           s.addFolder(c.name);
           const f = resolveName(c.name, get().folderList().map((x) => x.name)) ?? c.name;
           set({ path: [{ name: 'folder', folder: f }] });
-          return { ok: true, note: `Made the folder ${f}` };
+          return { ok: true, note: `Made the stack ${f}` };
         }
         case 'newList': {
           let target = s.currentFolder() ?? 'Inbox';

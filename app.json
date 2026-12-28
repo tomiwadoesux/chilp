@@ -12,7 +12,7 @@
       "bundleIdentifier": "com.xchilp.app",
       "supportsTablet": false,
       "infoPlist": {
-        "NSMicrophoneUsageDescription": "Xchilp listens only while you hold the button.",
+        "NSMicrophoneUsageDescription": "Xchilp listens only while the mic is on.",
         "ITSAppUsesNonExemptEncryption": false
       }
     },
@@ -34,7 +34,7 @@
       [
         "expo-audio",
         {
-          "microphonePermission": "Xchilp listens only while you hold the button."
+          "microphonePermission": "Xchilp listens only while the mic is on."
         }
       ],
       [

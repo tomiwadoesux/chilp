@@ -25,13 +25,15 @@ export function parseAppCommand(text: string): AppCommand | null {
   if (!lower) return null;
   let m: RegExpMatchArray | null;
 
-  if (/^(?:(?:go|take me) )?(?:back )?home$|^(?:show|open)(?: me)?(?: the| my)? (?:home|folders)$/.test(lower)) return { cmd: 'home' };
+  if (/^(?:(?:go|take me) )?(?:back )?home$|^(?:show|open)(?: me)?(?: the| my)? (?:home|folders|stacks)$/.test(lower)) return { cmd: 'home' };
   if (/^(?:go )?back$/.test(lower)) return { cmd: 'back' };
   if (/^(?:show|open)(?: me)?(?: the| my| all)? recent(?: notes)?$|^see all recent$/.test(lower)) return { cmd: 'recent' };
 
   if ((m = lower.match(/^(?:new|create|make|start|add)(?: a| an)?(?: new)? folder(?: called| named| for)? (.+)$/))) return { cmd: 'newFolder', name: cap(m[1]) };
+  // A stack is what a folder is called on screen. "Add a stack of plates" is still something to buy.
+  if ((m = lower.match(/^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) stack(?: called| named| for)? (?!of\b)(.+)$|^add(?: a| an)? stack (?:called|named) (.+)$/))) return { cmd: 'newFolder', name: cap(m[1] ?? m[2]) };
   // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
-  if ((m = lower.match(/^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder)?)?$/))) {
+  if ((m = lower.match(/^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$/))) {
     const out: AppCommand = { cmd: 'newList' };
     if (m[2]) out.title = cap(m[2]);
     if (m[3]) out.folder = cap(m[3]);
@@ -43,7 +45,7 @@ export function parseAppCommand(text: string): AppCommand | null {
   if (/^pin(?: (?:this|that|it))?(?: note| list| one)?$/.test(lower)) return { cmd: 'pin' };
   if (/^unpin(?: (?:this|that|it))?(?: note| list| one)?$/.test(lower)) return { cmd: 'unpin' };
 
-  if ((m = lower.match(/^(?:move|put|file|send) (?:this|that|it)(?: note| list| one)? (?:to|in|into|under)(?: the| my)? (.+?)(?: folder)?$/))) {
+  if ((m = lower.match(/^(?:move|put|file|send) (?:this|that|it)(?: note| list| one)? (?:to|in|into|under)(?: the| my)? (.+?)(?: folder| stack)?$/))) {
     if (/^(?:top|bottom|start|end)$/.test(m[1])) return null; // "move it to the top" is list talk
     return { cmd: 'move', folder: cap(m[1]) };
   }
@@ -52,7 +54,7 @@ export function parseAppCommand(text: string): AppCommand | null {
 
   if ((m = lower.match(/^(?:rename|call|name|title) (?:this|that|it)(?: note| list| one)?(?: to| as)? (.+)$/))) return { cmd: 'renameNote', title: cap(m[1]) };
 
-  if ((m = lower.match(/^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| list| note)?$/))) return { cmd: 'open', name: m[1] };
+  if ((m = lower.match(/^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| stack| list| note)?$/))) return { cmd: 'open', name: m[1] };
   return null;
 }
 

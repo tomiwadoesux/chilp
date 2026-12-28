@@ -15,6 +15,7 @@ import android.graphics.Paint
 import android.graphics.PorterDuff
 import android.graphics.RadialGradient
 import android.graphics.Shader
+import android.os.Build
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.LinearInterpolator
@@ -142,6 +143,12 @@ class BloomView(context: Context, appContext: AppContext) : ExpoView(context, ap
     pictures.fill(null)
     r = start; h = start; shrink = 1f; disc = 0f; paper = 0f; alpha = 1f
     invalidate()
+  }
+
+  override fun onAttachedToWindow() {
+    super.onAttachedToWindow()
+    // The paper runs to the very bottom, under the phone's own buttons, with no pale strip behind them.
+    if (Build.VERSION.SDK_INT >= 29) appContext.currentActivity?.window?.isNavigationBarContrastEnforced = false
   }
 
   override fun onDetachedFromWindow() { super.onDetachedFromWindow(); reset() }

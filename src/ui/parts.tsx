@@ -20,7 +20,7 @@ export function setInsets(top: number, bottom: number) {
 
 // ---------- icons (drawn, so no icon font is needed)
 
-type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'folderPlus' | 'folder' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash' | 'compose' | 'keyboard' | 'stop';
+type IconName = 'chevR' | 'chevL' | 'search' | 'mic' | 'gear' | 'stackPlus' | 'stack' | 'pin' | 'clock' | 'plus' | 'x' | 'undo' | 'sort' | 'check' | 'more' | 'list' | 'grid' | 'cloud' | 'phone' | 'pencil' | 'trash' | 'compose' | 'keyboard' | 'stop';
 
 export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name: IconName; size?: number; color?: string; width?: number }) {
   const p = { stroke: color, strokeWidth: width, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, fill: 'none' };
@@ -31,8 +31,9 @@ export function Icon({ name, size = 16, color = colors.ink, width = 2 }: { name:
       {name === 'search' && <><Circle cx="11" cy="11" r="7" {...p} /><Path d="M20 20l-3.5-3.5" {...p} /></>}
       {name === 'mic' && <><Rect x="9" y="3" width="6" height="11" rx="3" {...p} /><Path d="M5 11a7 7 0 0 0 14 0M12 18v3" {...p} /></>}
       {name === 'gear' && <><Circle cx="12" cy="12" r="3" {...p} /><Path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z" {...p} /></>}
-      {name === 'folder' && <Path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" {...p} />}
-      {name === 'folderPlus' && <><Path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" {...p} /><Path d="M12 10.5v5M9.5 13h5" {...p} /></>}
+      {/* A stack: a page with a thick band across it. */}
+      {name === 'stack' && <><Rect x="6" y="3.5" width="12" height="17" rx="1.5" {...p} /><Path d="M3.5 13.5h17" {...p} strokeWidth={3.6} /></>}
+      {name === 'stackPlus' && <><Rect x="4" y="3.5" width="11" height="17" rx="1.5" {...p} /><Path d="M2 13.5h15" {...p} strokeWidth={3.2} /><Path d="M20 3.5v6M17 6.5h6" {...p} /></>}
       {name === 'pin' && <><Path d="M9 3h6l-1 7 3 3H7l3-3z" {...p} /><Path d="M12 13v8" {...p} /></>}
       {name === 'clock' && <><Circle cx="12" cy="12" r="9" {...p} /><Path d="M12 7v5l3 2" {...p} /></>}
       {name === 'plus' && <Path d="M12 5v14M5 12h14" {...p} />}
@@ -160,9 +161,9 @@ export function TopBar({ left, right }: { left?: React.ReactNode; right?: React.
 
 export function SectionHeading({ icon, text, right }: { icon: IconName; text: string; right?: React.ReactNode }) {
   return (
-    <View style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', paddingLeft: 4 }}>
+    <View style={{ minHeight: 36, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-        <Icon name={icon} size={13} color={colors.inkSoft} />
+        <Icon name={icon} size={14} color={colors.inkSoft} />
         <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>{text}</Text>
       </View>
       {right}
@@ -176,32 +177,6 @@ export function SeeAll({ onPress }: { onPress: () => void }) {
       <Text style={{ fontFamily: fonts.sansBold, fontSize: 13, color: colors.ink }}>See all</Text>
       <Icon name="chevR" size={12} width={2.4} />
     </Press>
-  );
-}
-
-/** A frosted card of slim note rows: title, one-line preview, day, chevron. */
-export function NoteRows({ notes }: { notes: Note[] }) {
-  const push = useStore((s) => s.push);
-  const editing = useStore((s) => s.editing);
-  const selected = useStore((s) => s.selected);
-  return (
-    <View style={[frost, { borderRadius: 20, overflow: 'hidden' }]}>
-      {notes.map((n, i) => { const on = editing && selected.includes(n.id); return (
-        <Pressable
-          key={n.id}
-          onPress={() => { if (editing) { void Haptics.selectionAsync(); useStore.getState().toggleSelected(n.id); } else push({ name: 'note', id: n.id }); }}
-          android_ripple={{ color: 'rgba(25,56,130,0.08)' }}
-          style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16, paddingVertical: 5, minHeight: 48, borderBottomWidth: i < notes.length - 1 ? 1 : 0, borderColor: 'rgba(25,56,130,0.08)', backgroundColor: on ? colors.ink : 'transparent' }}
-        >
-          <View style={{ flex: 1, gap: 2 }}>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, color: on ? colors.paper : colors.text }}>{n.title}</Text>
-            <Text numberOfLines={1} style={{ fontFamily: fonts.sans, fontSize: 13, color: on ? 'rgba(244,241,234,0.75)' : colors.inkSoft }}>{preview(n)}</Text>
-          </View>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: on ? 'rgba(244,241,234,0.75)' : colors.inkSoft }}>{shortWhen(n.updatedAt)}</Text>
-          {on ? <Icon name="check" size={14} color={colors.paper} width={2.6} /> : <Icon name="chevR" size={13} color="#9A958B" width={2.3} />}
-        </Pressable>
-      ); })}
-    </View>
   );
 }
 
