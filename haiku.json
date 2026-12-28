@@ -1,0 +1,3045 @@
+[
+ {
+  "said": "cancel the milk from the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Milk"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1832,
+  "ms": 2010,
+  "usage": {
+   "prompt_tokens": 1199,
+   "completion_tokens": 26,
+   "total_tokens": 1225,
+   "cost": 0.0001329,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001329,
+   "gateway_cost": 0.0001329
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "cancel the milk from the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Milk"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 758,
+  "ms": 859,
+  "usage": {
+   "prompt_tokens": 1199,
+   "completion_tokens": 26,
+   "total_tokens": 1225,
+   "cost": 0.0001329,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001329,
+   "gateway_cost": 0.0001329
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "cancel the milk from the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Milk"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 673,
+  "ms": 761,
+  "usage": {
+   "prompt_tokens": 1199,
+   "completion_tokens": 26,
+   "total_tokens": 1225,
+   "cost": 0.0001329,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001329,
+   "gateway_cost": 0.0001329
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "delete the first item on the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Milk"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 528,
+  "ms": 606,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 26,
+   "total_tokens": 1221,
+   "cost": 0.0001325,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001325,
+   "gateway_cost": 0.0001325
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "delete the first item on the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Milk"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 641,
+  "ms": 723,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 26,
+   "total_tokens": 1221,
+   "cost": 0.0001325,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001325,
+   "gateway_cost": 0.0001325
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "delete the first item on the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Milk"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 778,
+  "ms": 871,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 26,
+   "total_tokens": 1221,
+   "cost": 0.0001325,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001325,
+   "gateway_cost": 0.0001325
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "delete last item listed",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Rice"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 772,
+  "ms": 1049,
+  "usage": {
+   "prompt_tokens": 1193,
+   "completion_tokens": 57,
+   "total_tokens": 1250,
+   "cost": 0.0001478,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 31,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001478,
+   "gateway_cost": 0.0001478
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "delete last item listed",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "items": [
+     "Rice"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 795,
+  "ms": 905,
+  "usage": {
+   "prompt_tokens": 1193,
+   "completion_tokens": 66,
+   "total_tokens": 1259,
+   "cost": 0.0001523,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 39,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001523,
+   "gateway_cost": 0.0001523
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "delete last item listed",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "items": [
+     "Rice"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 700,
+  "ms": 828,
+  "usage": {
+   "prompt_tokens": 1193,
+   "completion_tokens": 65,
+   "total_tokens": 1258,
+   "cost": 0.0001518,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 38,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001518,
+   "gateway_cost": 0.0001518
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "clear out the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "clear"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 514,
+  "ms": 563,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 19,
+   "total_tokens": 1214,
+   "cost": 0.000129,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000129,
+   "gateway_cost": 0.000129
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "clear out the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "clear"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 515,
+  "ms": 626,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 19,
+   "total_tokens": 1214,
+   "cost": 0.000129,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000129,
+   "gateway_cost": 0.000129
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "clear out the shopping list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "clear"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 487,
+  "ms": 555,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 19,
+   "total_tokens": 1214,
+   "cost": 0.000129,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000129,
+   "gateway_cost": 0.000129
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "i don't want this list any more",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts",
+  "ops": [
+   {
+    "op": "clear"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 955,
+  "ms": 1023,
+  "usage": {
+   "prompt_tokens": 1152,
+   "completion_tokens": 65,
+   "total_tokens": 1217,
+   "cost": 0.0001477,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 46,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001477,
+   "gateway_cost": 0.0001477
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "i don't want this list any more",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts",
+  "ops": [
+   {
+    "op": "clear"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 769,
+  "ms": 887,
+  "usage": {
+   "prompt_tokens": 1152,
+   "completion_tokens": 55,
+   "total_tokens": 1207,
+   "cost": 0.0001427,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 36,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001427,
+   "gateway_cost": 0.0001427
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "i don't want this list any more",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts",
+  "ops": [
+   {
+    "op": "clear"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 798,
+  "ms": 839,
+  "usage": {
+   "prompt_tokens": 1152,
+   "completion_tokens": 71,
+   "total_tokens": 1223,
+   "cost": 0.0001507,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 52,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001507,
+   "gateway_cost": 0.0001507
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "scratch that one from the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Butter",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "unclear which item 'that one' refers to"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 920,
+  "ms": 962,
+  "usage": {
+   "prompt_tokens": 1205,
+   "completion_tokens": 103,
+   "total_tokens": 1308,
+   "cost": 0.000172,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 66,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000172,
+   "gateway_cost": 0.000172
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "scratch that one from the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Butter",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "unclear which item 'that one' refers to"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 972,
+  "ms": 1022,
+  "usage": {
+   "prompt_tokens": 1205,
+   "completion_tokens": 122,
+   "total_tokens": 1327,
+   "cost": 0.0001815,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 85,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001815,
+   "gateway_cost": 0.0001815
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "scratch that one from the list",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Butter",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "ambiguous: 'that one' does not identify a specific item"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 803,
+  "ms": 854,
+  "usage": {
+   "prompt_tokens": 1205,
+   "completion_tokens": 101,
+   "total_tokens": 1306,
+   "cost": 0.000171,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 58,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000171,
+   "gateway_cost": 0.000171
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "we're out of paint so take bathroom painting off the list",
+  "list": "1. [ ] Call the bank\n2. [ ] Mop the kitchen\n3. [ ] Send the invoice\n4. [ ] Book the truck\n5. [ ] Bathroom painting",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Bathroom painting"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 613,
+  "ms": 656,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 30,
+   "total_tokens": 1225,
+   "cost": 0.0001345,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001345,
+   "gateway_cost": 0.0001345
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "we're out of paint so take bathroom painting off the list",
+  "list": "1. [ ] Call the bank\n2. [ ] Mop the kitchen\n3. [ ] Send the invoice\n4. [ ] Book the truck\n5. [ ] Bathroom painting",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Bathroom painting"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 482,
+  "ms": 554,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 30,
+   "total_tokens": 1225,
+   "cost": 0.0001345,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001345,
+   "gateway_cost": 0.0001345
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "we're out of paint so take bathroom painting off the list",
+  "list": "1. [ ] Call the bank\n2. [ ] Mop the kitchen\n3. [ ] Send the invoice\n4. [ ] Book the truck\n5. [ ] Bathroom painting",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Bathroom painting"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 568,
+  "ms": 624,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 30,
+   "total_tokens": 1225,
+   "cost": 0.0001345,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001345,
+   "gateway_cost": 0.0001345
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "what does the list contain",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "question about list contents, not an edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 669,
+  "ms": 786,
+  "usage": {
+   "prompt_tokens": 1193,
+   "completion_tokens": 34,
+   "total_tokens": 1227,
+   "cost": 0.0001363,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001363,
+   "gateway_cost": 0.0001363
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "what does the list contain",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "question about list contents, not an edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 611,
+  "ms": 724,
+  "usage": {
+   "prompt_tokens": 1193,
+   "completion_tokens": 34,
+   "total_tokens": 1227,
+   "cost": 0.0001363,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001363,
+   "gateway_cost": 0.0001363
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "what does the list contain",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "question about list contents, not an edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 656,
+  "ms": 765,
+  "usage": {
+   "prompt_tokens": 1193,
+   "completion_tokens": 34,
+   "total_tokens": 1227,
+   "cost": 0.0001363,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001363,
+   "gateway_cost": 0.0001363
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "change the title to party plans",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "list has no title field; cannot rename title"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 641,
+  "ms": 764,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 36,
+   "total_tokens": 1230,
+   "cost": 0.0001374,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001374,
+   "gateway_cost": 0.0001374
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "change the title to party plans",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "list has no title field; cannot rename title"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 599,
+  "ms": 640,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 36,
+   "total_tokens": 1230,
+   "cost": 0.0001374,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001374,
+   "gateway_cost": 0.0001374
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "change the title to party plans",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "list has no title field; cannot rename the list title"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 658,
+  "ms": 770,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 38,
+   "total_tokens": 1232,
+   "cost": 0.0001384,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001384,
+   "gateway_cost": 0.0001384
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "abeg add two tins of milk",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "2 tins of milk"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1056,
+  "ms": 1120,
+  "usage": {
+   "prompt_tokens": 1197,
+   "completion_tokens": 119,
+   "total_tokens": 1316,
+   "cost": 0.0001792,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 89,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001792,
+   "gateway_cost": 0.0001792
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "abeg add two tins of milk",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "2 tins of milk"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1203,
+  "ms": 1272,
+  "usage": {
+   "prompt_tokens": 1197,
+   "completion_tokens": 144,
+   "total_tokens": 1341,
+   "cost": 0.0001917,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 114,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001917,
+   "gateway_cost": 0.0001917
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "abeg add two tins of milk",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "two tins of milk"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 929,
+  "ms": 969,
+  "usage": {
+   "prompt_tokens": 1197,
+   "completion_tokens": 87,
+   "total_tokens": 1284,
+   "cost": 0.0001632,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 58,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001632,
+   "gateway_cost": 0.0001632
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "add butter, no, cheese",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "cheese"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1378,
+  "ms": 1428,
+  "usage": {
+   "prompt_tokens": 1196,
+   "completion_tokens": 192,
+   "total_tokens": 1388,
+   "cost": 0.0002156,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 166,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0002156,
+   "gateway_cost": 0.0002156
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "add butter, no, cheese",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "cheese"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1171,
+  "ms": 1226,
+  "usage": {
+   "prompt_tokens": 1196,
+   "completion_tokens": 151,
+   "total_tokens": 1347,
+   "cost": 0.0001951,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 125,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001951,
+   "gateway_cost": 0.0001951
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "add butter, no, cheese",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "cheese"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 998,
+  "ms": 1047,
+  "usage": {
+   "prompt_tokens": 1196,
+   "completion_tokens": 96,
+   "total_tokens": 1292,
+   "cost": 0.0001676,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 70,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001676,
+   "gateway_cost": 0.0001676
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "no no undo that",
+  "list": "1. [ ] Milk\n2. [ ] Bread\n3. [ ] Garri\n4. [ ] Plantain\n5. [x] Greek yogurt\n6. [ ] Rice",
+  "ops": [
+   {
+    "op": "undo"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 783,
+  "ms": 830,
+  "usage": {
+   "prompt_tokens": 1181,
+   "completion_tokens": 44,
+   "total_tokens": 1225,
+   "cost": 0.0001401,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 25,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001401,
+   "gateway_cost": 0.0001401
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "no no undo that",
+  "list": "1. [ ] Milk\n2. [ ] Bread\n3. [ ] Garri\n4. [ ] Plantain\n5. [x] Greek yogurt\n6. [ ] Rice",
+  "ops": [
+   {
+    "op": "undo"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 748,
+  "ms": 789,
+  "usage": {
+   "prompt_tokens": 1181,
+   "completion_tokens": 41,
+   "total_tokens": 1222,
+   "cost": 0.0001386,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 22,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001386,
+   "gateway_cost": 0.0001386
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "no no undo that",
+  "list": "1. [ ] Milk\n2. [ ] Bread\n3. [ ] Garri\n4. [ ] Plantain\n5. [x] Greek yogurt\n6. [ ] Rice",
+  "ops": [
+   {
+    "op": "undo"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 850,
+  "ms": 961,
+  "usage": {
+   "prompt_tokens": 1181,
+   "completion_tokens": 44,
+   "total_tokens": 1225,
+   "cost": 0.0001401,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 25,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001401,
+   "gateway_cost": 0.0001401
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "can you sort the list please",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "regroup",
+    "by": "none"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 634,
+  "ms": 743,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 25,
+   "total_tokens": 1219,
+   "cost": 0.0001319,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001319,
+   "gateway_cost": 0.0001319
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "can you sort the list please",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "regroup",
+    "by": "none"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 582,
+  "ms": 656,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 25,
+   "total_tokens": 1219,
+   "cost": 0.0001319,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001319,
+   "gateway_cost": 0.0001319
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "can you sort the list please",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "regroup",
+    "by": "section"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 962,
+  "ms": 1013,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 119,
+   "total_tokens": 1313,
+   "cost": 0.0001789,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 94,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001789,
+   "gateway_cost": 0.0001789
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "TTG notes, Reincarnated, one minute five, that laugh before the second verse",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit; the utterance is not a shopping item or list command"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 705,
+  "ms": 752,
+  "usage": {
+   "prompt_tokens": 1214,
+   "completion_tokens": 44,
+   "total_tokens": 1258,
+   "cost": 0.0001434,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001434,
+   "gateway_cost": 0.0001434
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "TTG notes, Reincarnated, one minute five, that laugh before the second verse",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 873,
+  "ms": 951,
+  "usage": {
+   "prompt_tokens": 1214,
+   "completion_tokens": 57,
+   "total_tokens": 1271,
+   "cost": 0.0001499,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 28,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001499,
+   "gateway_cost": 0.0001499
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "TTG notes, Reincarnated, one minute five, that laugh before the second verse",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit; unrelated speech"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 719,
+  "ms": 762,
+  "usage": {
+   "prompt_tokens": 1214,
+   "completion_tokens": 36,
+   "total_tokens": 1250,
+   "cost": 0.0001394,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001394,
+   "gateway_cost": 0.0001394
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "move the packing list to journal",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a shopping list edit; no packing list or journal exists here"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 911,
+  "ms": 975,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 100,
+   "total_tokens": 1295,
+   "cost": 0.0001695,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 57,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001695,
+   "gateway_cost": 0.0001695
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "move the packing list to journal",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "request refers to a packing list, not this shopping list"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 846,
+  "ms": 887,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 94,
+   "total_tokens": 1289,
+   "cost": 0.0001665,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 55,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001665,
+   "gateway_cost": 0.0001665
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "move the packing list to journal",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "no packing list item or journal destination exists on this shopping list"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1009,
+  "ms": 1060,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 105,
+   "total_tokens": 1300,
+   "cost": 0.000172,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 63,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000172,
+   "gateway_cost": 0.000172
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "okay so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "tomatoes",
+     "pepper"
+    ]
+   },
+   {
+    "op": "noop",
+    "reason": "rice is well stocked, so no change"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1186,
+  "ms": 1249,
+  "usage": {
+   "prompt_tokens": 1248,
+   "completion_tokens": 158,
+   "total_tokens": 1406,
+   "cost": 0.0002038,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 101,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0002038,
+   "gateway_cost": 0.0002038
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "okay so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "tomatoes",
+     "pepper"
+    ]
+   },
+   {
+    "op": "noop",
+    "reason": "rice is not needed; no change to existing rice item"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 801,
+  "ms": 850,
+  "usage": {
+   "prompt_tokens": 1248,
+   "completion_tokens": 61,
+   "total_tokens": 1309,
+   "cost": 0.0001553,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001553,
+   "gateway_cost": 0.0001553
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "okay so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "add",
+    "items": [
+     "Tomatoes",
+     "Pepper"
+    ]
+   },
+   {
+    "op": "noop",
+    "reason": "Rice is still stocked, so no change to Rice"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 846,
+  "ms": 887,
+  "usage": {
+   "prompt_tokens": 1248,
+   "completion_tokens": 64,
+   "total_tokens": 1312,
+   "cost": 0.0001568,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001568,
+   "gateway_cost": 0.0001568
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "I spoke to mum and she said she's bringing the plantain and the garri so we can leave those two, but get palm oil",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Garri"
+   },
+   {
+    "op": "remove",
+    "item": "Plantain"
+   },
+   {
+    "op": "add",
+    "items": [
+     "palm oil"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 800,
+  "ms": 875,
+  "usage": {
+   "prompt_tokens": 1224,
+   "completion_tokens": 60,
+   "total_tokens": 1284,
+   "cost": 0.0001524,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001524,
+   "gateway_cost": 0.0001524
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "I spoke to mum and she said she's bringing the plantain and the garri so we can leave those two, but get palm oil",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Garri"
+   },
+   {
+    "op": "remove",
+    "item": "Plantain"
+   },
+   {
+    "op": "add",
+    "items": [
+     "palm oil"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 694,
+  "ms": 742,
+  "usage": {
+   "prompt_tokens": 1224,
+   "completion_tokens": 60,
+   "total_tokens": 1284,
+   "cost": 0.0001524,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001524,
+   "gateway_cost": 0.0001524
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "I spoke to mum and she said she's bringing the plantain and the garri so we can leave those two, but get palm oil",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "item": "Garri"
+   },
+   {
+    "op": "remove",
+    "item": "Plantain"
+   },
+   {
+    "op": "add",
+    "items": [
+     "palm oil"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1044,
+  "ms": 1093,
+  "usage": {
+   "prompt_tokens": 1224,
+   "completion_tokens": 118,
+   "total_tokens": 1342,
+   "cost": 0.0001814,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 58,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001814,
+   "gateway_cost": 0.0001814
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "which song has the bass going out",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 707,
+  "ms": 749,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 29,
+   "total_tokens": 1224,
+   "cost": 0.000134,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000134,
+   "gateway_cost": 0.000134
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "which song has the bass going out",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 647,
+  "ms": 690,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 29,
+   "total_tokens": 1224,
+   "cost": 0.000134,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000134,
+   "gateway_cost": 0.000134
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "which song has the bass going out",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 769,
+  "ms": 820,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 29,
+   "total_tokens": 1224,
+   "cost": 0.000134,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000134,
+   "gateway_cost": 0.000134
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "we never buy bread o, put am back",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [x] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "uncheck",
+    "items": [
+     "Bread"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 717,
+  "ms": 821,
+  "usage": {
+   "prompt_tokens": 1197,
+   "completion_tokens": 70,
+   "total_tokens": 1267,
+   "cost": 0.0001547,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 41,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001547,
+   "gateway_cost": 0.0001547
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "we never buy bread o, put am back",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [x] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "uncheck",
+    "items": [
+     "Bread"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 873,
+  "ms": 913,
+  "usage": {
+   "prompt_tokens": 1197,
+   "completion_tokens": 85,
+   "total_tokens": 1282,
+   "cost": 0.0001622,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 56,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001622,
+   "gateway_cost": 0.0001622
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "we never buy bread o, put am back",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [x] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "uncheck",
+    "items": [
+     "Bread"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 830,
+  "ms": 916,
+  "usage": {
+   "prompt_tokens": 1197,
+   "completion_tokens": 69,
+   "total_tokens": 1266,
+   "cost": 0.0001542,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 40,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001542,
+   "gateway_cost": 0.0001542
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "tick everything except rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "check",
+    "items": [
+     "Milk",
+     "Eggs",
+     "Bread",
+     "Garri",
+     "Plantain"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1473,
+  "ms": 1518,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 208,
+   "total_tokens": 1402,
+   "cost": 0.0002234,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 164,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0002234,
+   "gateway_cost": 0.0002234
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "tick everything except rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "check",
+    "items": [
+     "Milk",
+     "Eggs",
+     "Bread",
+     "Garri",
+     "Plantain"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1224,
+  "ms": 1269,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 152,
+   "total_tokens": 1346,
+   "cost": 0.0001954,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 108,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001954,
+   "gateway_cost": 0.0001954
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "tick everything except rice",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "check",
+    "items": [
+     "Milk",
+     "Eggs",
+     "Bread",
+     "Garri",
+     "Plantain"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1273,
+  "ms": 1321,
+  "usage": {
+   "prompt_tokens": 1194,
+   "completion_tokens": 151,
+   "total_tokens": 1345,
+   "cost": 0.0001949,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 107,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001949,
+   "gateway_cost": 0.0001949
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "swap the milk for oat milk and put rice at the top",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "rename",
+    "from": "Milk",
+    "to": "Oat milk"
+   },
+   {
+    "op": "move",
+    "item": "Rice",
+    "by": "none",
+    "reason": "put at top"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 945,
+  "ms": 996,
+  "usage": {
+   "prompt_tokens": 1204,
+   "completion_tokens": 111,
+   "total_tokens": 1315,
+   "cost": 0.0001759,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 48,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001759,
+   "gateway_cost": 0.0001759
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "swap the milk for oat milk and put rice at the top",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "rename",
+    "from": "Milk",
+    "to": "Oat milk"
+   },
+   {
+    "op": "move",
+    "item": "Rice",
+    "by": "none",
+    "reason": "top"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1233,
+  "ms": 1290,
+  "usage": {
+   "prompt_tokens": 1204,
+   "completion_tokens": 112,
+   "total_tokens": 1316,
+   "cost": 0.0001764,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 51,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001764,
+   "gateway_cost": 0.0001764
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "swap the milk for oat milk and put rice at the top",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "rename",
+    "from": "Milk",
+    "to": "Oat milk"
+   },
+   {
+    "op": "move",
+    "item": "Rice",
+    "by": "none",
+    "reason": "move to top"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 909,
+  "ms": 956,
+  "usage": {
+   "prompt_tokens": 1204,
+   "completion_tokens": 110,
+   "total_tokens": 1314,
+   "cost": 0.0001754,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 47,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001754,
+   "gateway_cost": 0.0001754
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "remove the last two",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "items": [
+     "Greek yogurt",
+     "Rice"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 578,
+  "ms": 621,
+  "usage": {
+   "prompt_tokens": 1192,
+   "completion_tokens": 35,
+   "total_tokens": 1227,
+   "cost": 0.0001367,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001367,
+   "gateway_cost": 0.0001367
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "remove the last two",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "items": [
+     "Greek yogurt",
+     "Rice"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 520,
+  "ms": 565,
+  "usage": {
+   "prompt_tokens": 1192,
+   "completion_tokens": 35,
+   "total_tokens": 1227,
+   "cost": 0.0001367,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001367,
+   "gateway_cost": 0.0001367
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "remove the last two",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "remove",
+    "items": [
+     "Greek yogurt",
+     "Rice"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 539,
+  "ms": 583,
+  "usage": {
+   "prompt_tokens": 1192,
+   "completion_tokens": 35,
+   "total_tokens": 1227,
+   "cost": 0.0001367,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001367,
+   "gateway_cost": 0.0001367
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "hello, can you hear me",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 608,
+  "ms": 658,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 29,
+   "total_tokens": 1224,
+   "cost": 0.000134,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000134,
+   "gateway_cost": 0.000134
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "hello, can you hear me",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 646,
+  "ms": 710,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 29,
+   "total_tokens": 1224,
+   "cost": 0.000134,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000134,
+   "gateway_cost": 0.000134
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "hello, can you hear me",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "not a list edit"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 611,
+  "ms": 651,
+  "usage": {
+   "prompt_tokens": 1195,
+   "completion_tokens": 29,
+   "total_tokens": 1224,
+   "cost": 0.000134,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.000134,
+   "gateway_cost": 0.000134
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "tick the first one",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Tomatoes",
+  "ops": [
+   {
+    "op": "check",
+    "items": [
+     "Milk"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 621,
+  "ms": 669,
+  "usage": {
+   "prompt_tokens": 1205,
+   "completion_tokens": 26,
+   "total_tokens": 1231,
+   "cost": 0.0001335,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001335,
+   "gateway_cost": 0.0001335
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "tick the first one",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Tomatoes",
+  "ops": [
+   {
+    "op": "check",
+    "items": [
+     "Milk"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 546,
+  "ms": 607,
+  "usage": {
+   "prompt_tokens": 1205,
+   "completion_tokens": 26,
+   "total_tokens": 1231,
+   "cost": 0.0001335,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001335,
+   "gateway_cost": 0.0001335
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "tick the first one",
+  "list": "1. [ ] Milk\n2. [ ] Eggs\n3. [ ] Bread\n4. [ ] Garri\n5. [ ] Plantain\n6. [x] Greek yogurt\n7. [ ] Rice\n8. [ ] Tomatoes",
+  "ops": [
+   {
+    "op": "check",
+    "items": [
+     "Milk"
+    ]
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 530,
+  "ms": 573,
+  "usage": {
+   "prompt_tokens": 1205,
+   "completion_tokens": 26,
+   "total_tokens": 1231,
+   "cost": 0.0001335,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 0,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001335,
+   "gateway_cost": 0.0001335
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "no the towel",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts\n4. [x] Socks\n5. [ ] Towel",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "unclear whether to remove, check, or rename the towel"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1038,
+  "ms": 1085,
+  "usage": {
+   "prompt_tokens": 1167,
+   "completion_tokens": 143,
+   "total_tokens": 1310,
+   "cost": 0.0001882,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 102,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001882,
+   "gateway_cost": 0.0001882
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "no the towel",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts\n4. [x] Socks\n5. [ ] Towel",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "unclear whether to remove, check, or move the towel"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1101,
+  "ms": 1144,
+  "usage": {
+   "prompt_tokens": 1167,
+   "completion_tokens": 123,
+   "total_tokens": 1290,
+   "cost": 0.0001782,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 83,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001782,
+   "gateway_cost": 0.0001782
+  },
+  "error": null,
+  "detail": null
+ },
+ {
+  "said": "no the towel",
+  "list": "1. [ ] Passport\n2. [ ] Charger\n3. [ ] Two shirts\n4. [x] Socks\n5. [ ] Towel",
+  "ops": [
+   {
+    "op": "noop",
+    "reason": "unclear whether to remove, check, or change the towel"
+   }
+  ],
+  "model": "anthropic/claude-haiku-5.5",
+  "server_ms": 1037,
+  "ms": 1084,
+  "usage": {
+   "prompt_tokens": 1167,
+   "completion_tokens": 98,
+   "total_tokens": 1265,
+   "cost": 0.0001657,
+   "is_byok": false,
+   "prompt_tokens_details": {
+    "cached_tokens": 0,
+    "audio_tokens": 0,
+    "video_tokens": 0
+   },
+   "cost_details": {
+    "upstream_inference_cost": null,
+    "upstream_inference_prompt_cost": 0,
+    "upstream_inference_completions_cost": 0
+   },
+   "completion_tokens_details": {
+    "reasoning_tokens": 58,
+    "image_tokens": 0
+   },
+   "cache_creation_input_tokens": 0,
+   "market_cost": 0.0001657,
+   "gateway_cost": 0.0001657
+  },
+  "error": null,
+  "detail": null
+ }
+]

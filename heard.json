@@ -1,0 +1,2512 @@
+[
+ {
+  "say": "take out the milk from the shopping list",
+  "voice": "real person",
+  "seconds": 1.92,
+  "heard": "Take out the milk from the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 692,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "take out the milk from the shopping list",
+  "voice": "real person",
+  "seconds": 1.92,
+  "heard": "Take out the milk from the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 538,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what items are on my shopping list",
+  "voice": "real person",
+  "seconds": 3.84,
+  "heard": "What items are on my shopping list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 448,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what items are on my shopping list",
+  "voice": "real person",
+  "seconds": 2.5,
+  "heard": "What items are on my shopping list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 665,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete item",
+  "voice": "real person",
+  "seconds": 1.28,
+  "heard": "Delete item.",
+  "model": "openai/gpt-transcribe",
+  "ms": 816,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete item",
+  "voice": "real person",
+  "seconds": 1.28,
+  "heard": "Thely item.",
+  "model": "openai/gpt-transcribe",
+  "ms": 474,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add detergent to the list of things i need to buy",
+  "voice": "real person",
+  "seconds": 3.52,
+  "heard": "Add detergent to the list of things I need to buy.",
+  "model": "openai/gpt-transcribe",
+  "ms": 434,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add detergent to the list of things i need to buy",
+  "voice": "real person",
+  "seconds": 2.82,
+  "heard": "Add detergent to the list of things I need to buy.",
+  "model": "openai/gpt-transcribe",
+  "ms": 479,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add the post office to my list of errands for saturday",
+  "voice": "real person",
+  "seconds": 4.29,
+  "heard": "At the new post office to my list of errands for Saturday.",
+  "model": "openai/gpt-transcribe",
+  "ms": 601,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add the post office to my list of errands for saturday",
+  "voice": "real person",
+  "seconds": 3.58,
+  "heard": "The new post office to my list of errands for Saturday.",
+  "model": "openai/gpt-transcribe",
+  "ms": 533,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a new shopping list",
+  "voice": "real person",
+  "seconds": 1.34,
+  "heard": "Make a new shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 374,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a new shopping list",
+  "voice": "real person",
+  "seconds": 0.9,
+  "heard": "Shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 385,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove the second row from the list",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "Remove the second row from the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 571,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove that item",
+  "voice": "real person",
+  "seconds": 1.79,
+  "heard": "Remove that item.",
+  "model": "openai/gpt-transcribe",
+  "ms": 357,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove that item",
+  "voice": "real person",
+  "seconds": 2.09,
+  "heard": "Remove that item.",
+  "model": "openai/gpt-transcribe",
+  "ms": 591,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add a wrist watch to the shopping list",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "Add rest was the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 405,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what is on my to do list today",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "What is on my to-do list today?",
+  "model": "openai/gpt-transcribe",
+  "ms": 542,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what is on my to do list today",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "What is on my to-do list today?",
+  "model": "openai/gpt-transcribe",
+  "ms": 450,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "clear the list",
+  "voice": "real person",
+  "seconds": 2.11,
+  "heard": "Clear the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 415,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "clear the list",
+  "voice": "real person",
+  "seconds": 2.18,
+  "heard": "Clear the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 374,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "clear out the shopping list",
+  "voice": "real person",
+  "seconds": 2.11,
+  "heard": "Clear out the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 396,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "clear out the shopping list",
+  "voice": "real person",
+  "seconds": 2.44,
+  "heard": "Clear out the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 445,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove my task list",
+  "voice": "real person",
+  "seconds": 1.98,
+  "heard": "Remove my task list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 631,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove my task list",
+  "voice": "real person",
+  "seconds": 1.98,
+  "heard": "Remove my task list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 423,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please add sugar to my grocery list",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "He's actually my girlfriend's.",
+  "model": "openai/gpt-transcribe",
+  "ms": 418,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please add sugar to my grocery list",
+  "voice": "real person",
+  "seconds": 2.82,
+  "heard": "Please add sugar to my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 596,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add toothpaste to my shopping list",
+  "voice": "real person",
+  "seconds": 2.88,
+  "heard": "Add toothpaste to my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 333,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add toothpaste to my shopping list",
+  "voice": "real person",
+  "seconds": 2.75,
+  "heard": "Add toothpaste to my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 537,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please add list of things to buy for party",
+  "voice": "real person",
+  "seconds": 4.29,
+  "heard": "Here's our list of things to buy for party.",
+  "model": "openai/gpt-transcribe",
+  "ms": 427,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please add list of things to buy for party",
+  "voice": "real person",
+  "seconds": 4.22,
+  "heard": "Please add this to fixed device report.",
+  "model": "openai/gpt-transcribe",
+  "ms": 545,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add paav bhaji in menu card",
+  "voice": "real person",
+  "seconds": 3.65,
+  "heard": "Add path budget in menu card.",
+  "model": "openai/gpt-transcribe",
+  "ms": 465,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a list about selena gomez concert schedule",
+  "voice": "real person",
+  "seconds": 3.46,
+  "heard": "Mikolas Vasilina woman's concert schedule.",
+  "model": "openai/gpt-transcribe",
+  "ms": 461,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a list about selena gomez concert schedule",
+  "voice": "real person",
+  "seconds": 3.71,
+  "heard": "Make a list about Selena Gomez concert schedule.",
+  "model": "openai/gpt-transcribe",
+  "ms": 500,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please clean my shopping list",
+  "voice": "real person",
+  "seconds": 1.47,
+  "heard": "Please clear my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 515,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please clean my shopping list",
+  "voice": "real person",
+  "seconds": 1.15,
+  "heard": "Clean my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 406,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete all lists",
+  "voice": "real person",
+  "seconds": 1.34,
+  "heard": "Read all this.",
+  "model": "openai/gpt-transcribe",
+  "ms": 454,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete all lists",
+  "voice": "real person",
+  "seconds": 1.47,
+  "heard": "Delete all this.",
+  "model": "openai/gpt-transcribe",
+  "ms": 384,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the first item on the list",
+  "voice": "real person",
+  "seconds": 2.5,
+  "heard": "Delete the first item on the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 459,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the first item on the list",
+  "voice": "real person",
+  "seconds": 2.56,
+  "heard": "Delete the first item on the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 388,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "read my grocery list",
+  "voice": "real person",
+  "seconds": 3.26,
+  "heard": "Read my gross release.",
+  "model": "openai/gpt-transcribe",
+  "ms": 496,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "read my grocery list",
+  "voice": "real person",
+  "seconds": 3.33,
+  "heard": "Read my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 471,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please add oranges to my grocery list",
+  "voice": "real person",
+  "seconds": 2.88,
+  "heard": "Please add oranges to my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 554,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tell me that list i wrote two days ago",
+  "voice": "real person",
+  "seconds": 2.82,
+  "heard": "Tell me that list I wrote two days ago.",
+  "model": "openai/gpt-transcribe",
+  "ms": 551,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tell me that list i wrote two days ago",
+  "voice": "real person",
+  "seconds": 2.82,
+  "heard": "Tell me that list I wrote two days ago.",
+  "model": "openai/gpt-transcribe",
+  "ms": 465,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "list items on my work list",
+  "voice": "real person",
+  "seconds": 2.11,
+  "heard": "These items are my work list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 352,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "list items on my work list",
+  "voice": "real person",
+  "seconds": 1.54,
+  "heard": "Items on my work list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 394,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add broccoli to my grocery list",
+  "voice": "real person",
+  "seconds": 2.62,
+  "heard": "Add broccoli to my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 368,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add broccoli to my grocery list",
+  "voice": "real person",
+  "seconds": 2.62,
+  "heard": "Add broccoli to my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 484,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove milk from my grocery list",
+  "voice": "real person",
+  "seconds": 2.37,
+  "heard": "Remove milk from my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 422,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove milk from my grocery list",
+  "voice": "real person",
+  "seconds": 2.43,
+  "heard": "Remove milk from my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 428,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i want to make this week's shopping list",
+  "voice": "real person",
+  "seconds": 2.37,
+  "heard": "I want to make this week's shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 462,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i want to make this week's shopping list",
+  "voice": "real person",
+  "seconds": 2.5,
+  "heard": "I want to make this week's shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 361,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "scratch that one from the list",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "Scratch that one from the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 521,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "scratch that one from the list",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "Scratch that one from the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 501,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "find the list",
+  "voice": "real person",
+  "seconds": 1.86,
+  "heard": "Find the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 309,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "find the list",
+  "voice": "real person",
+  "seconds": 1.79,
+  "heard": "Find the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 538,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "can you please add an item to my grocery list",
+  "voice": "real person",
+  "seconds": 3.9,
+  "heard": "Can you please add an item to my grocery list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 534,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "can you please add an item to my grocery list",
+  "voice": "real person",
+  "seconds": 3.97,
+  "heard": "Can you please add an item to my grocery list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 557,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "new list",
+  "voice": "real person",
+  "seconds": 1.73,
+  "heard": "New list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 402,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "new list",
+  "voice": "real person",
+  "seconds": 1.54,
+  "heard": "New list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 475,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please update my grocery list with one gallon of two percent milk",
+  "voice": "real person",
+  "seconds": 2.82,
+  "heard": "Please use to your my grocery list, gallon of 2% milk.",
+  "model": "openai/gpt-transcribe",
+  "ms": 821,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "please update my grocery list with one gallon of two percent milk",
+  "voice": "real person",
+  "seconds": 4.61,
+  "heard": "Please update my grocery list with one gallon of two percent milk.",
+  "model": "openai/gpt-transcribe",
+  "ms": 580,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add spent five dollars in my expenses list",
+  "voice": "real person",
+  "seconds": 2.05,
+  "heard": "I'd spend five dollars in my expenses.",
+  "model": "openai/gpt-transcribe",
+  "ms": 591,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add spent five dollars in my expenses list",
+  "voice": "real person",
+  "seconds": 2.18,
+  "heard": "I spent five dollars in my expenses.",
+  "model": "openai/gpt-transcribe",
+  "ms": 441,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete last item listed",
+  "voice": "real person",
+  "seconds": 2.18,
+  "heard": "Delete lost item listed.",
+  "model": "openai/gpt-transcribe",
+  "ms": 519,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete last item listed",
+  "voice": "real person",
+  "seconds": 2.18,
+  "heard": "Delete lost item listed.",
+  "model": "openai/gpt-transcribe",
+  "ms": 553,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i don't have enough money to buy the nintendo switch right now can you please remove it on my amazon wishlist",
+  "voice": "real person",
+  "seconds": 9.66,
+  "heard": "I don't have enough money to buy the Nintendo Switch right now. Can you please remove it on my Amazon wish list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 615,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i don't have enough money to buy the nintendo switch right now can you please remove it on my amazon wishlist",
+  "voice": "real person",
+  "seconds": 6.34,
+  "heard": "I don't have enough money to buy the Nintendo Switch right now. Can you please remove it on my Amazon wish list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 570,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "help me start my kitchen list",
+  "voice": "real person",
+  "seconds": 2.56,
+  "heard": "Help me start my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 482,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "help me start my kitchen list",
+  "voice": "real person",
+  "seconds": 2.43,
+  "heard": "Help me start my kitchen list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 418,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "put hamburger on my grocery list",
+  "voice": "real person",
+  "seconds": 3.26,
+  "heard": "Put hamburger on my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 443,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "put hamburger on my grocery list",
+  "voice": "real person",
+  "seconds": 3.33,
+  "heard": "Put hamburger on my grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 477,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "on my to dos remove mop kitchen",
+  "voice": "real person",
+  "seconds": 3.07,
+  "heard": "On my doers, remove mop kitchen.",
+  "model": "openai/gpt-transcribe",
+  "ms": 414,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "on my to dos remove mop kitchen",
+  "voice": "real person",
+  "seconds": 3.84,
+  "heard": "On my to-dos, remove mop kitchen.",
+  "model": "openai/gpt-transcribe",
+  "ms": 561,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "open google keep",
+  "voice": "real person",
+  "seconds": 2.43,
+  "heard": "Open Google Keep.",
+  "model": "openai/gpt-transcribe",
+  "ms": 600,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "open google keep",
+  "voice": "real person",
+  "seconds": 2.37,
+  "heard": "Open Google Keep.",
+  "model": "openai/gpt-transcribe",
+  "ms": 572,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i need to create a new to do list",
+  "voice": "real person",
+  "seconds": 2.94,
+  "heard": "I need to create a new to-do list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 364,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i need to create a new to do list",
+  "voice": "real person",
+  "seconds": 3.01,
+  "heard": "I need to create a new to do list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 483,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add red wine to my shopping list",
+  "voice": "real person",
+  "seconds": 2.24,
+  "heard": "Add red wine to my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 626,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add red wine to my shopping list",
+  "voice": "real person",
+  "seconds": 2.24,
+  "heard": "I rewind my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 444,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i don't want this list any more",
+  "voice": "real person",
+  "seconds": 2.24,
+  "heard": "I don't want this list anymore.",
+  "model": "openai/gpt-transcribe",
+  "ms": 460,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i don't want this list any more",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "I don't want this list anymore.",
+  "model": "openai/gpt-transcribe",
+  "ms": 452,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "put pencil on a new grocery list",
+  "voice": "real person",
+  "seconds": 2.94,
+  "heard": "Put pencil on a new grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 418,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "put pencil on a new grocery list",
+  "voice": "real person",
+  "seconds": 3.34,
+  "heard": "Who cancelled on the new release?",
+  "model": "openai/gpt-transcribe",
+  "ms": 497,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what are my lists",
+  "voice": "real person",
+  "seconds": 3.33,
+  "heard": "PDA, what are my lists?",
+  "model": "openai/gpt-transcribe",
+  "ms": 347,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what are my lists",
+  "voice": "real person",
+  "seconds": 2.69,
+  "heard": "What are my lists?",
+  "model": "openai/gpt-transcribe",
+  "ms": 426,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "do i have a list of contacts for the party i'm planning",
+  "voice": "real person",
+  "seconds": 2.62,
+  "heard": "I have list of contacts for the party I'm planning.",
+  "model": "openai/gpt-transcribe",
+  "ms": 494,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "do i have a list of contacts for the party i'm planning",
+  "voice": "real person",
+  "seconds": 2.69,
+  "heard": "Do I have a list of contacts for the party I'm planning?",
+  "model": "openai/gpt-transcribe",
+  "ms": 420,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "are eggs on my shopping list",
+  "voice": "real person",
+  "seconds": 2.37,
+  "heard": "Are eggs on my shopping list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 506,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "are eggs on my shopping list",
+  "voice": "real person",
+  "seconds": 2.43,
+  "heard": "Are eggs on my shopping list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 449,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "erase my old english songs list",
+  "voice": "real person",
+  "seconds": 5.89,
+  "heard": "Erase my old English songs list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 561,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "erase my old english songs list",
+  "voice": "real person",
+  "seconds": 2.75,
+  "heard": "Erase my old English sounds list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 604,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what does the list contain",
+  "voice": "real person",
+  "seconds": 1.41,
+  "heard": "What does the list contain?",
+  "model": "openai/gpt-transcribe",
+  "ms": 592,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what does the list contain",
+  "voice": "real person",
+  "seconds": 2.43,
+  "heard": "What does the list contain?",
+  "model": "openai/gpt-transcribe",
+  "ms": 468,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a list for work",
+  "voice": "real person",
+  "seconds": 3.46,
+  "heard": "Make a list for work.",
+  "model": "openai/gpt-transcribe",
+  "ms": 364,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a list for work",
+  "voice": "real person",
+  "seconds": 3.46,
+  "heard": "Make a list for work.",
+  "model": "openai/gpt-transcribe",
+  "ms": 470,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "cancel the milk from the shopping list",
+  "voice": "real person",
+  "seconds": 2.69,
+  "heard": "Cancel the milk from the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 436,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "cancel the milk from the shopping list",
+  "voice": "real person",
+  "seconds": 3.07,
+  "heard": "Cancel the milk from the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 987,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tell me what lists i have",
+  "voice": "real person",
+  "seconds": 2.05,
+  "heard": "Tell me, what list do I have?",
+  "model": "openai/gpt-transcribe",
+  "ms": 414,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tell me what lists i have",
+  "voice": "real person",
+  "seconds": 2.18,
+  "heard": "Tell me, what list do I have?",
+  "model": "openai/gpt-transcribe",
+  "ms": 413,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "cross out bread from shopping list",
+  "voice": "real person",
+  "seconds": 3.33,
+  "heard": "Cross out bread from shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 786,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "cross out bread from shopping list",
+  "voice": "real person",
+  "seconds": 3.96,
+  "heard": "Cross off ride from the shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 446,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove item three",
+  "voice": "real person",
+  "seconds": 2.11,
+  "heard": "Remove item three.",
+  "model": "openai/gpt-transcribe",
+  "ms": 456,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove item three",
+  "voice": "real person",
+  "seconds": 1.66,
+  "heard": "Remove item three.",
+  "model": "openai/gpt-transcribe",
+  "ms": 440,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "create a new list of my pending bills",
+  "voice": "real person",
+  "seconds": 4.1,
+  "heard": "I need a new list for my pending bill.",
+  "model": "openai/gpt-transcribe",
+  "ms": 432,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "we're out of paint so take bathroom painting off the list",
+  "voice": "real person",
+  "seconds": 5.31,
+  "heard": "We are out of paint, so take bathroom painting off the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 537,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "we're out of paint so take bathroom painting off the list",
+  "voice": "real person",
+  "seconds": 4.16,
+  "heard": "We're out of paint, so take bathroom painting off the list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 491,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove last played song",
+  "voice": "real person",
+  "seconds": 3.46,
+  "heard": "Remove last plate song.",
+  "model": "openai/gpt-transcribe",
+  "ms": 497,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove last played song",
+  "voice": "real person",
+  "seconds": 1.92,
+  "heard": "Last played song.",
+  "model": "openai/gpt-transcribe",
+  "ms": 454,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i'd like to cancel the trip to vegas next week",
+  "voice": "real person",
+  "seconds": 5.25,
+  "heard": "I'd like to cancel the trip to Vegas next week.",
+  "model": "openai/gpt-transcribe",
+  "ms": 412,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i'd like to cancel the trip to vegas next week",
+  "voice": "real person",
+  "seconds": 3.78,
+  "heard": "I'd like to cancel the trip to Vegas next week.",
+  "model": "openai/gpt-transcribe",
+  "ms": 542,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "can i see my work lists",
+  "voice": "real person",
+  "seconds": 2.62,
+  "heard": "Can I see my work list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 336,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "can i see my work lists",
+  "voice": "real person",
+  "seconds": 2.62,
+  "heard": "Can I see my work list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 452,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add buy groceries to my to do list for today",
+  "voice": "real person",
+  "seconds": 3.52,
+  "heard": "Add buy groceries to my to-do list for today.",
+  "model": "openai/gpt-transcribe",
+  "ms": 382,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add buy groceries to my to do list for today",
+  "voice": "real person",
+  "seconds": 3.58,
+  "heard": "Add buy groceries to my to-do list for today.",
+  "model": "openai/gpt-transcribe",
+  "ms": 358,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add vodka to my party shopping list",
+  "voice": "real person",
+  "seconds": 3.17,
+  "heard": "Add vodka to my party shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 535,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add vodka to my party shopping list",
+  "voice": "real person",
+  "seconds": 4.41,
+  "heard": "Add both color to my party shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 600,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remind me to order more soap",
+  "voice": "real person",
+  "seconds": 3.58,
+  "heard": "Remind me to order some soap.",
+  "model": "openai/gpt-transcribe",
+  "ms": 476,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remind me to order more soap",
+  "voice": "real person",
+  "seconds": 3.65,
+  "heard": "Remind me to order some soap.",
+  "model": "openai/gpt-transcribe",
+  "ms": 474,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i don't want eggs",
+  "voice": "real person",
+  "seconds": 1.6,
+  "heard": "I don't want X.",
+  "model": "openai/gpt-transcribe",
+  "ms": 457,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "i don't want eggs",
+  "voice": "real person",
+  "seconds": 2.3,
+  "heard": "I don't want eggs.",
+  "model": "openai/gpt-transcribe",
+  "ms": 356,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "google translate",
+  "voice": "real person",
+  "seconds": 1.66,
+  "heard": "Google Translate.",
+  "model": "openai/gpt-transcribe",
+  "ms": 507,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "google translate",
+  "voice": "real person",
+  "seconds": 1.73,
+  "heard": "Google Translate.",
+  "model": "openai/gpt-transcribe",
+  "ms": 361,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "create a new list for school supplies",
+  "voice": "real person",
+  "seconds": 2.5,
+  "heard": "Create a new list for school supplies.",
+  "model": "openai/gpt-transcribe",
+  "ms": 398,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "create a new list for school supplies",
+  "voice": "real person",
+  "seconds": 2.43,
+  "heard": "Create a new list for school supplies.",
+  "model": "openai/gpt-transcribe",
+  "ms": 437,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add pastries to the christmas list",
+  "voice": "real person",
+  "seconds": 3.14,
+  "heard": "Add pastries to the Christmas list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 474,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add pastries to the christmas list",
+  "voice": "real person",
+  "seconds": 3.2,
+  "heard": "Add pastries to the Christmas list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 359,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add cereal to my shopping list",
+  "voice": "real person",
+  "seconds": 1.98,
+  "heard": "Add a zero to my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 608,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add cereal to my shopping list",
+  "voice": "real person",
+  "seconds": 1.98,
+  "heard": "Add a zero to my shopping list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 379,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "in my TTG notes add that on Euphoria at two ten he switches the flow and the drums drop",
+  "voice": "made voice, second-language English",
+  "seconds": 6.92,
+  "heard": "In my TTD notes, add the on Euphoria, add 210, he switches the flow and the drums drop.",
+  "model": "openai/gpt-transcribe",
+  "ms": 534,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "TTG notes, Reincarnated, one minute five, that laugh before the second verse",
+  "voice": "made voice, second-language English",
+  "seconds": 6.2,
+  "heard": "TTD notes, reincarnated, one minute five, that laugh before the second verse.",
+  "model": "openai/gpt-transcribe",
+  "ms": 598,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "put this in the call with Ade note, he can wait till the fifteenth",
+  "voice": "made voice, second-language English",
+  "seconds": 4.34,
+  "heard": "Put this in the call with a dead note. He can wait till the fifteenth.",
+  "model": "openai/gpt-transcribe",
+  "ms": 750,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add to the Sunday sermon, faith is a muscle",
+  "voice": "made voice, second-language English",
+  "seconds": 2.96,
+  "heard": "Add to the Sunday sermon, faith is a muscle.",
+  "model": "openai/gpt-transcribe",
+  "ms": 564,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "oh and add batteries to the packing list",
+  "voice": "made voice, second-language English",
+  "seconds": 2.47,
+  "heard": "O, and add batteries to the packing list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 371,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick passport on my packing list",
+  "voice": "made voice, second-language English",
+  "seconds": 2.44,
+  "heard": "The passport on my packing list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 563,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "move the packing list to journal",
+  "voice": "made voice, second-language English",
+  "seconds": 2.61,
+  "heard": "Move the packing list to journal.",
+  "model": "openai/gpt-transcribe",
+  "ms": 479,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "pin the sermon",
+  "voice": "made voice, second-language English",
+  "seconds": 0.86,
+  "heard": "In the sermon.",
+  "model": "openai/gpt-transcribe",
+  "ms": 364,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "rename the house note to landlord stuff",
+  "voice": "made voice, second-language English",
+  "seconds": 3.88,
+  "heard": "Rename the house note to landlord stuff.",
+  "model": "openai/gpt-transcribe",
+  "ms": 362,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add a row, N95, thirty seconds, the piano comes in alone",
+  "voice": "made voice, second-language English",
+  "seconds": 5.45,
+  "heard": "At a roll, and ninety five, thirty seconds. The piano comes in alone.",
+  "model": "openai/gpt-transcribe",
+  "ms": 581,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "take out the last row",
+  "voice": "made voice, second-language English",
+  "seconds": 1.31,
+  "heard": "Take out the last row.",
+  "model": "openai/gpt-transcribe",
+  "ms": 432,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a table called match scores with columns team, score and date",
+  "voice": "made voice, second-language English",
+  "seconds": 6.0,
+  "heard": "MegaTable call match scores with columns team, score and date.",
+  "model": "openai/gpt-transcribe",
+  "ms": 464,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "start a table for my petrol, date, litres and price, and put today twenty litres eighteen thousand",
+  "voice": "made voice, second-language English",
+  "seconds": 7.05,
+  "heard": "Start the table format petrol, date, liters and price, and put today twenty liters, eighteen thousand.",
+  "model": "openai/gpt-transcribe",
+  "ms": 801,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "okay so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice",
+  "voice": "made voice, second-language English",
+  "seconds": 13.29,
+  "heard": "Okay, so I'm in the kitchen and I'm cooking, and we definitely need more tomatoes. Um, the pepper is finished too, oh, and there's still plenty rice, so don't worry about rice.",
+  "model": "openai/gpt-transcribe",
+  "ms": 625,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "so the thing I want to remember about this place is the light, it comes in from the side around five and everybody looks like they are in a film",
+  "voice": "made voice, second-language English",
+  "seconds": 9.51,
+  "heard": "So the thing I want to remember about this place is the light. It comes in from the side around five, and everybody looks like they are in a film.",
+  "model": "openai/gpt-transcribe",
+  "ms": 618,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "right I need a list for the trip, so passport obviously, the charger, my white shoes, no wait not the shoes, the slippers, and, what else, sunscreen",
+  "voice": "made voice, second-language English",
+  "seconds": 10.93,
+  "heard": "Right, I need a list for the trip. So passport obviously, the charger, my white shoes, no wait, not the shoes, the slippers, and what else? Sunscreen.",
+  "model": "openai/gpt-transcribe",
+  "ms": 625,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "he said he will pay half now, and then the rest when the bikes land, but honestly I don't believe him until I see the alert",
+  "voice": "made voice, second-language English",
+  "seconds": 9.1,
+  "heard": "He said he will pay half now, and then the rest when the bikes land, but honestly I don't believe him until I see the alert.",
+  "model": "openai/gpt-transcribe",
+  "ms": 541,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "I spoke to mum and she said she's bringing the plantain and the garri so we can leave those two, but get palm oil",
+  "voice": "made voice, second-language English",
+  "seconds": 7.2,
+  "heard": "I spoke to mom and she said she's bringing the plant in, and the dairy so we can leave those too, but get pump oil.",
+  "model": "openai/gpt-transcribe",
+  "ms": 630,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add six eggs, actually make it a dozen, to the grocery list",
+  "voice": "made voice, second-language English",
+  "seconds": 4.63,
+  "heard": "Add six eggs, actually make it a dozen, to the grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 690,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the milk, no sorry, the bread",
+  "voice": "made voice, second-language English",
+  "seconds": 3.05,
+  "heard": "Delete the milk, no sorry, the bread.",
+  "model": "openai/gpt-transcribe",
+  "ms": 496,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "open the call with Ade, I mean Tunde",
+  "voice": "made voice, second-language English",
+  "seconds": 2.64,
+  "heard": "Open the call with a, I'm in town.",
+  "model": "openai/gpt-transcribe",
+  "ms": 399,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "new list called weekend, no, call it Saturday market",
+  "voice": "made voice, second-language English",
+  "seconds": 4.18,
+  "heard": "New list called weekend, now call it Saturday Market.",
+  "model": "openai/gpt-transcribe",
+  "ms": 452,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick eggs and, no not eggs, milk and garri",
+  "voice": "made voice, second-language English",
+  "seconds": 4.34,
+  "heard": "Take eggs and, no not eggs, milk and dairy.",
+  "model": "openai/gpt-transcribe",
+  "ms": 414,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "when is the plumber coming",
+  "voice": "made voice, second-language English",
+  "seconds": 1.36,
+  "heard": "Where is the plumber coming?",
+  "model": "openai/gpt-transcribe",
+  "ms": 420,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "how many units does Ade want",
+  "voice": "made voice, second-language English",
+  "seconds": 2.14,
+  "heard": "How many units does it want?",
+  "model": "openai/gpt-transcribe",
+  "ms": 431,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "did Tunde ask for the price list",
+  "voice": "made voice, second-language English",
+  "seconds": 2.58,
+  "heard": "Didn't ask for the price list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 489,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what was that thing I wrote about patience",
+  "voice": "made voice, second-language English",
+  "seconds": 2.87,
+  "heard": "What was that thing I wrote about patience?",
+  "model": "openai/gpt-transcribe",
+  "ms": 490,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "which song has the bass going out",
+  "voice": "made voice, second-language English",
+  "seconds": 1.95,
+  "heard": "Which song has the bass going out?",
+  "model": "openai/gpt-transcribe",
+  "ms": 564,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what did I say the rent is going up to",
+  "voice": "made voice, second-language English",
+  "seconds": 2.65,
+  "heard": "What did I say the rent is going up to?",
+  "model": "openai/gpt-transcribe",
+  "ms": 437,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "open the call note",
+  "voice": "made voice, second-language English",
+  "seconds": 1.3,
+  "heard": "Open the call note.",
+  "model": "openai/gpt-transcribe",
+  "ms": 406,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the call",
+  "voice": "made voice, second-language English",
+  "seconds": 1.0,
+  "heard": "Delete the call.",
+  "model": "openai/gpt-transcribe",
+  "ms": 450,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete this",
+  "voice": "made voice, second-language English",
+  "seconds": 0.88,
+  "heard": "Delete this.",
+  "model": "openai/gpt-transcribe",
+  "ms": 447,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "move it to work",
+  "voice": "made voice, second-language English",
+  "seconds": 1.07,
+  "heard": "Move it to work.",
+  "model": "openai/gpt-transcribe",
+  "ms": 321,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete everything",
+  "voice": "made voice, second-language English",
+  "seconds": 1.08,
+  "heard": "Delete everything.",
+  "model": "openai/gpt-transcribe",
+  "ms": 398,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick it",
+  "voice": "made voice, second-language English",
+  "seconds": 0.57,
+  "heard": "Ticket.",
+  "model": "openai/gpt-transcribe",
+  "ms": 316,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "abeg remove garri, e don remain for house",
+  "voice": "made voice, second-language English",
+  "seconds": 3.4,
+  "heard": "Abed removed Gary. He don't remain for house.",
+  "model": "openai/gpt-transcribe",
+  "ms": 435,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make you add indomie join",
+  "voice": "made voice, second-language English",
+  "seconds": 1.44,
+  "heard": "Make your adenomy join.",
+  "model": "openai/gpt-transcribe",
+  "ms": 388,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "we never buy bread o, put am back",
+  "voice": "made voice, second-language English",
+  "seconds": 2.6,
+  "heard": "We never buy bread old, put and bad.",
+  "model": "openai/gpt-transcribe",
+  "ms": 537,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "help me check wetin I write about the landlord",
+  "voice": "made voice, second-language English",
+  "seconds": 2.54,
+  "heard": "Help me check whether I write about the landlord.",
+  "model": "openai/gpt-transcribe",
+  "ms": 460,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "garri don finish, buy two paint",
+  "voice": "made voice, second-language English",
+  "seconds": 2.31,
+  "heard": "Peridon finish by Tupain.",
+  "model": "openai/gpt-transcribe",
+  "ms": 593,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "I dey church since morning, e don do me",
+  "voice": "made voice, second-language English",
+  "seconds": 2.68,
+  "heard": "I stayed church since morning. It done do me.",
+  "model": "openai/gpt-transcribe",
+  "ms": 439,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "carry the house note enter work",
+  "voice": "made voice, second-language English",
+  "seconds": 2.04,
+  "heard": "Carry the house, not enter work.",
+  "model": "openai/gpt-transcribe",
+  "ms": 448,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete his number and move on, that is what she told me",
+  "voice": "made voice, second-language English",
+  "seconds": 3.82,
+  "heard": "Delete his number and move on, that is what she told me.",
+  "model": "openai/gpt-transcribe",
+  "ms": 466,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "the instructions said open the box and remove the battery first",
+  "voice": "made voice, second-language English",
+  "seconds": 5.04,
+  "heard": "The instructions said open the box and remove the battery first.",
+  "model": "openai/gpt-transcribe",
+  "ms": 573,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "he shouted go back and nobody moved",
+  "voice": "made voice, second-language English",
+  "seconds": 2.51,
+  "heard": "He shouted go back, and nobody moved.",
+  "model": "openai/gpt-transcribe",
+  "ms": 496,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "I need to undo everything I said to him on Friday",
+  "voice": "made voice, second-language English",
+  "seconds": 3.8,
+  "heard": "I need to undo everything I said to him on Friday.",
+  "model": "openai/gpt-transcribe",
+  "ms": 459,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "then pin the hem and sew it from the left",
+  "voice": "made voice, second-language English",
+  "seconds": 3.61,
+  "heard": "Then pinned him, and saw it from the left.",
+  "model": "openai/gpt-transcribe",
+  "ms": 469,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "clear the table, clear the air",
+  "voice": "made voice, second-language English",
+  "seconds": 2.31,
+  "heard": "Clear the table, clear the air.",
+  "model": "openai/gpt-transcribe",
+  "ms": 439,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "undo me slowly",
+  "voice": "made voice, second-language English",
+  "seconds": 1.1,
+  "heard": "Andumi slowly.",
+  "model": "openai/gpt-transcribe",
+  "ms": 492,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "home, take me home, the engine sings",
+  "voice": "made voice, second-language English",
+  "seconds": 3.23,
+  "heard": "Home, take me home, the engine sings.",
+  "model": "openai/gpt-transcribe",
+  "ms": 474,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the last line",
+  "voice": "made voice, second-language English",
+  "seconds": 1.39,
+  "heard": "Delete the last line.",
+  "model": "openai/gpt-transcribe",
+  "ms": 419,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "okay stop, go home",
+  "voice": "made voice, second-language English",
+  "seconds": 1.68,
+  "heard": "Okay, stop, go home.",
+  "model": "openai/gpt-transcribe",
+  "ms": 621,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "call this note slow start",
+  "voice": "made voice, second-language English",
+  "seconds": 1.68,
+  "heard": "Call this node slow start.",
+  "model": "openai/gpt-transcribe",
+  "ms": 511,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "take that back",
+  "voice": "made voice, second-language English",
+  "seconds": 0.93,
+  "heard": "Take that back.",
+  "model": "openai/gpt-transcribe",
+  "ms": 475,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "new stack called gym and put a list in it called week one with squats, rows and press ups",
+  "voice": "made voice, second-language English",
+  "seconds": 6.52,
+  "heard": "New stat called gym and put a list in it called week one with squats, rows, and press ups.",
+  "model": "openai/gpt-transcribe",
+  "ms": 596,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick everything except rice",
+  "voice": "made voice, second-language English",
+  "seconds": 1.61,
+  "heard": "Take everything, surprise.",
+  "model": "openai/gpt-transcribe",
+  "ms": 485,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "swap the milk for oat milk and put rice at the top",
+  "voice": "made voice, second-language English",
+  "seconds": 5.06,
+  "heard": "Swap the milk for oat milk and put rice at the top.",
+  "model": "openai/gpt-transcribe",
+  "ms": 557,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove the last two",
+  "voice": "made voice, second-language English",
+  "seconds": 1.34,
+  "heard": "Remove the last two.",
+  "model": "openai/gpt-transcribe",
+  "ms": 427,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what's the weather in Austin",
+  "voice": "made voice, second-language English",
+  "seconds": 1.42,
+  "heard": "What's the weather in Austin?",
+  "model": "openai/gpt-transcribe",
+  "ms": 481,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "hello, can you hear me",
+  "voice": "made voice, second-language English",
+  "seconds": 1.81,
+  "heard": "Hello, can you hear me?",
+  "model": "openai/gpt-transcribe",
+  "ms": 421,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "play some music",
+  "voice": "made voice, second-language English",
+  "seconds": 0.98,
+  "heard": "Play some music.",
+  "model": "openai/gpt-transcribe",
+  "ms": 365,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "in my TTG notes add that on Euphoria at two ten he switches the flow and the drums drop",
+  "voice": "made voice, British",
+  "seconds": 6.32,
+  "heard": "In my TTG notes, add that on Euphoria at 2:10 he switches the flow and the drums drop.",
+  "model": "openai/gpt-transcribe",
+  "ms": 604,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "TTG notes, Reincarnated, one minute five, that laugh before the second verse",
+  "voice": "made voice, British",
+  "seconds": 5.97,
+  "heard": "TTG notes reincarnated, one minute five, that laugh before the second verse.",
+  "model": "openai/gpt-transcribe",
+  "ms": 545,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "put this in the call with Ade note, he can wait till the fifteenth",
+  "voice": "made voice, British",
+  "seconds": 4.28,
+  "heard": "Put this in the call with a den note. He can wait till the fifteen.",
+  "model": "openai/gpt-transcribe",
+  "ms": 659,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add to the Sunday sermon, faith is a muscle",
+  "voice": "made voice, British",
+  "seconds": 3.17,
+  "heard": "Add to the Sunday sermon, faith is a muscle.",
+  "model": "openai/gpt-transcribe",
+  "ms": 605,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "oh and add batteries to the packing list",
+  "voice": "made voice, British",
+  "seconds": 2.94,
+  "heard": "Oh and add batteries to the packing list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 715,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick passport on my packing list",
+  "voice": "made voice, British",
+  "seconds": 2.52,
+  "heard": "Tick passport on my packing list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 473,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "move the packing list to journal",
+  "voice": "made voice, British",
+  "seconds": 2.22,
+  "heard": "Move the packing list to journal.",
+  "model": "openai/gpt-transcribe",
+  "ms": 442,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "pin the sermon",
+  "voice": "made voice, British",
+  "seconds": 1.3,
+  "heard": "Pin the sermon.",
+  "model": "openai/gpt-transcribe",
+  "ms": 405,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "rename the house note to landlord stuff",
+  "voice": "made voice, British",
+  "seconds": 2.66,
+  "heard": "Rename the house note to landlord stuff.",
+  "model": "openai/gpt-transcribe",
+  "ms": 486,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add a row, N95, thirty seconds, the piano comes in alone",
+  "voice": "made voice, British",
+  "seconds": 4.97,
+  "heard": "Adagio, N95, 30 seconds. The piano comes in alone.",
+  "model": "openai/gpt-transcribe",
+  "ms": 422,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "take out the last row",
+  "voice": "made voice, British",
+  "seconds": 1.87,
+  "heard": "Take out the last row.",
+  "model": "openai/gpt-transcribe",
+  "ms": 424,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make a table called match scores with columns team, score and date",
+  "voice": "made voice, British",
+  "seconds": 4.5,
+  "heard": "Make a table called match scores with columns team, score and date.",
+  "model": "openai/gpt-transcribe",
+  "ms": 528,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "start a table for my petrol, date, litres and price, and put today twenty litres eighteen thousand",
+  "voice": "made voice, British",
+  "seconds": 7.08,
+  "heard": "Start a table for my petrol, date, litres and price, and put today 20 litres 18.",
+  "model": "openai/gpt-transcribe",
+  "ms": 612,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "okay so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice",
+  "voice": "made voice, British",
+  "seconds": 10.69,
+  "heard": "Okay, so I'm in the kitchen and I'm looking and we definitely need more tomatoes, um, the pepper is finished too, oh and there's still plenty rice so don't worry about rice.",
+  "model": "openai/gpt-transcribe",
+  "ms": 684,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "so the thing I want to remember about this place is the light, it comes in from the side around five and everybody looks like they are in a film",
+  "voice": "made voice, British",
+  "seconds": 8.78,
+  "heard": "So the thing I want to remember about this place is the light. It comes in from the side around five, and everybody looks like they are in a film.",
+  "model": "openai/gpt-transcribe",
+  "ms": 646,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "right I need a list for the trip, so passport obviously, the charger, my white shoes, no wait not the shoes, the slippers, and, what else, sunscreen",
+  "voice": "made voice, British",
+  "seconds": 9.82,
+  "heard": "Right, I need a list for the trip, so passport obviously, the charger, my white shoes, no wait not the shoes, the slippers, and what else? Sunscreen.",
+  "model": "openai/gpt-transcribe",
+  "ms": 682,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "he said he will pay half now, and then the rest when the bikes land, but honestly I don't believe him until I see the alert",
+  "voice": "made voice, British",
+  "seconds": 7.51,
+  "heard": "He said he will pay half now and then the rest when the bikes land, but honestly I don't believe him until I see the alert.",
+  "model": "openai/gpt-transcribe",
+  "ms": 663,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "I spoke to mum and she said she's bringing the plantain and the garri so we can leave those two, but get palm oil",
+  "voice": "made voice, British",
+  "seconds": 6.75,
+  "heard": "I spoke to Mum and she said she's bringing the plantain and the gari so we can leave those too but get palm oil.",
+  "model": "openai/gpt-transcribe",
+  "ms": 550,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "add six eggs, actually make it a dozen, to the grocery list",
+  "voice": "made voice, British",
+  "seconds": 4.4,
+  "heard": "Add six eggs, actually make it a dozen to the grocery list.",
+  "model": "openai/gpt-transcribe",
+  "ms": 593,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the milk, no sorry, the bread",
+  "voice": "made voice, British",
+  "seconds": 2.9,
+  "heard": "Delete the milk, no sorry, the bread.",
+  "model": "openai/gpt-transcribe",
+  "ms": 843,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "open the call with Ade, I mean Tunde",
+  "voice": "made voice, British",
+  "seconds": 2.97,
+  "heard": "Open the call with a de, I mean ton.",
+  "model": "openai/gpt-transcribe",
+  "ms": 522,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "new list called weekend, no, call it Saturday market",
+  "voice": "made voice, British",
+  "seconds": 4.05,
+  "heard": "New list called weekend. No, call it Saturday market.",
+  "model": "openai/gpt-transcribe",
+  "ms": 466,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick eggs and, no not eggs, milk and garri",
+  "voice": "made voice, British",
+  "seconds": 3.58,
+  "heard": "Tick eggs and no not eggs, milk and Gary.",
+  "model": "openai/gpt-transcribe",
+  "ms": 595,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "when is the plumber coming",
+  "voice": "made voice, British",
+  "seconds": 1.71,
+  "heard": "When is the plumber coming?",
+  "model": "openai/gpt-transcribe",
+  "ms": 470,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "how many units does Ade want",
+  "voice": "made voice, British",
+  "seconds": 2.32,
+  "heard": "How many units does a day want?",
+  "model": "openai/gpt-transcribe",
+  "ms": 493,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "did Tunde ask for the price list",
+  "voice": "made voice, British",
+  "seconds": 2.53,
+  "heard": "Did Tand ask for the price list?",
+  "model": "openai/gpt-transcribe",
+  "ms": 521,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what was that thing I wrote about patience",
+  "voice": "made voice, British",
+  "seconds": 2.76,
+  "heard": "What was that thing I wrote about patience?",
+  "model": "openai/gpt-transcribe",
+  "ms": 534,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "which song has the bass going out",
+  "voice": "made voice, British",
+  "seconds": 2.31,
+  "heard": "Which song has the bass going out?",
+  "model": "openai/gpt-transcribe",
+  "ms": 473,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what did I say the rent is going up to",
+  "voice": "made voice, British",
+  "seconds": 2.77,
+  "heard": "What did I say the rent is going up to?",
+  "model": "openai/gpt-transcribe",
+  "ms": 506,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "open the call note",
+  "voice": "made voice, British",
+  "seconds": 1.7,
+  "heard": "Open the call note.",
+  "model": "openai/gpt-transcribe",
+  "ms": 527,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the call",
+  "voice": "made voice, British",
+  "seconds": 1.46,
+  "heard": "Delete the call.",
+  "model": "openai/gpt-transcribe",
+  "ms": 400,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete this",
+  "voice": "made voice, British",
+  "seconds": 1.32,
+  "heard": "Delete this.",
+  "model": "openai/gpt-transcribe",
+  "ms": 456,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "move it to work",
+  "voice": "made voice, British",
+  "seconds": 1.54,
+  "heard": "Move it to work.",
+  "model": "openai/gpt-transcribe",
+  "ms": 523,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete everything",
+  "voice": "made voice, British",
+  "seconds": 1.51,
+  "heard": "Delete everything.",
+  "model": "openai/gpt-transcribe",
+  "ms": 393,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick it",
+  "voice": "made voice, British",
+  "seconds": 0.94,
+  "heard": "Ticket.",
+  "model": "openai/gpt-transcribe",
+  "ms": 339,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "abeg remove garri, e don remain for house",
+  "voice": "made voice, British",
+  "seconds": 3.32,
+  "heard": "I beg remove Gary, he don remain for house.",
+  "model": "openai/gpt-transcribe",
+  "ms": 565,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "make you add indomie join",
+  "voice": "made voice, British",
+  "seconds": 2.11,
+  "heard": "Make you add in, do me join.",
+  "model": "openai/gpt-transcribe",
+  "ms": 542,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "we never buy bread o, put am back",
+  "voice": "made voice, British",
+  "seconds": 2.54,
+  "heard": "We never buy breado, put and back.",
+  "model": "openai/gpt-transcribe",
+  "ms": 556,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "help me check wetin I write about the landlord",
+  "voice": "made voice, British",
+  "seconds": 3.05,
+  "heard": "Help me check, what did I write about the landlord.",
+  "model": "openai/gpt-transcribe",
+  "ms": 449,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "garri don finish, buy two paint",
+  "voice": "made voice, British",
+  "seconds": 2.68,
+  "heard": "Gary Don Finish by Two Paint.",
+  "model": "openai/gpt-transcribe",
+  "ms": 362,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "I dey church since morning, e don do me",
+  "voice": "made voice, British",
+  "seconds": 3.09,
+  "heard": "I day church since morning, e don do me.",
+  "model": "openai/gpt-transcribe",
+  "ms": 666,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "carry the house note enter work",
+  "voice": "made voice, British",
+  "seconds": 2.33,
+  "heard": "Carry the house note enter work.",
+  "model": "openai/gpt-transcribe",
+  "ms": 463,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete his number and move on, that is what she told me",
+  "voice": "made voice, British",
+  "seconds": 3.76,
+  "heard": "Delete his number and move on, that is what she told me.",
+  "model": "openai/gpt-transcribe",
+  "ms": 499,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "the instructions said open the box and remove the battery first",
+  "voice": "made voice, British",
+  "seconds": 4.59,
+  "heard": "The instructions said open the box and remove the battery first.",
+  "model": "openai/gpt-transcribe",
+  "ms": 550,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "he shouted go back and nobody moved",
+  "voice": "made voice, British",
+  "seconds": 2.87,
+  "heard": "He shouted go back and nobody moved.",
+  "model": "openai/gpt-transcribe",
+  "ms": 472,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "I need to undo everything I said to him on Friday",
+  "voice": "made voice, British",
+  "seconds": 3.65,
+  "heard": "I need to undo everything I said to him on Friday.",
+  "model": "openai/gpt-transcribe",
+  "ms": 595,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "then pin the hem and sew it from the left",
+  "voice": "made voice, British",
+  "seconds": 2.98,
+  "heard": "Then pin the hem and sew it from the left.",
+  "model": "openai/gpt-transcribe",
+  "ms": 375,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "clear the table, clear the air",
+  "voice": "made voice, British",
+  "seconds": 2.39,
+  "heard": "Clear the table, clear the air.",
+  "model": "openai/gpt-transcribe",
+  "ms": 452,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "undo me slowly",
+  "voice": "made voice, British",
+  "seconds": 1.58,
+  "heard": "Undo me slowly.",
+  "model": "openai/gpt-transcribe",
+  "ms": 640,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "home, take me home, the engine sings",
+  "voice": "made voice, British",
+  "seconds": 3.03,
+  "heard": "Home, take me home, the engines sing.",
+  "model": "openai/gpt-transcribe",
+  "ms": 460,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "delete the last line",
+  "voice": "made voice, British",
+  "seconds": 1.73,
+  "heard": "Delete the last line.",
+  "model": "openai/gpt-transcribe",
+  "ms": 423,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "okay stop, go home",
+  "voice": "made voice, British",
+  "seconds": 1.94,
+  "heard": "OK stop, go home.",
+  "model": "openai/gpt-transcribe",
+  "ms": 522,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "call this note slow start",
+  "voice": "made voice, British",
+  "seconds": 2.09,
+  "heard": "Call this note slow start.",
+  "model": "openai/gpt-transcribe",
+  "ms": 548,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "take that back",
+  "voice": "made voice, British",
+  "seconds": 1.31,
+  "heard": "Take that back.",
+  "model": "openai/gpt-transcribe",
+  "ms": 309,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "new stack called gym and put a list in it called week one with squats, rows and press ups",
+  "voice": "made voice, British",
+  "seconds": 6.12,
+  "heard": "New stack called gym and put a list in it called week one with squats, rows and press ups.",
+  "model": "openai/gpt-transcribe",
+  "ms": 554,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "tick everything except rice",
+  "voice": "made voice, British",
+  "seconds": 2.22,
+  "heard": "Take everything except rice.",
+  "model": "openai/gpt-transcribe",
+  "ms": 453,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "swap the milk for oat milk and put rice at the top",
+  "voice": "made voice, British",
+  "seconds": 3.75,
+  "heard": "Swap the milk for oat milk and put rice at the top.",
+  "model": "openai/gpt-transcribe",
+  "ms": 542,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "remove the last two",
+  "voice": "made voice, British",
+  "seconds": 1.7,
+  "heard": "Remove the last two.",
+  "model": "openai/gpt-transcribe",
+  "ms": 458,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "what's the weather in Austin",
+  "voice": "made voice, British",
+  "seconds": 2.03,
+  "heard": "What's the weather in Austin?",
+  "model": "openai/gpt-transcribe",
+  "ms": 536,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "hello, can you hear me",
+  "voice": "made voice, British",
+  "seconds": 1.95,
+  "heard": "Hello, can you hear me?",
+  "model": "openai/gpt-transcribe",
+  "ms": 437,
+  "error": null,
+  "detail": null
+ },
+ {
+  "say": "play some music",
+  "voice": "made voice, British",
+  "seconds": 1.38,
+  "heard": "Play some music.",
+  "model": "openai/gpt-transcribe",
+  "ms": 411,
+  "error": null,
+  "detail": null
+ }
+]
