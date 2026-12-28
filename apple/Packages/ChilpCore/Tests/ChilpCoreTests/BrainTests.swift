@@ -55,6 +55,10 @@ final class BrainTests: XCTestCase {
         XCTAssertEqual(c("delete last item listed"), ["remove", "Rice"])
         for s in ["remove the last nine", "remove item twelve", "remove the milk", "the last two", "remove the last supper painting"] { XCTAssertNil(c(s), s) }
     }
+    func testGivenName() {
+        XCTAssertEqual(["Call this rent.", "rename it to slow start", "okay, name this note Album night", "call it printer meeting please", "call it a day", "call this number tomorrow", "call this whole thing off before anybody in the house notices", "call Mum", "name it and claim it", "Call this node slow start"].map(Brain.givenName),
+                       ["rent", "slow start", "Album night", "printer meeting", nil, nil, nil, nil, nil, "slow start"])
+    }
     func testRows() {
         XCTAssertEqual(Format.addRow(table + "\n\nLater.", ["hey now", "1:11", "The pause", "before the verse"]), table + "\n| hey now | 1:11 | The pause, before the verse |\n\nLater.")
         XCTAssertNil(Format.addRow("only words", ["a"]))

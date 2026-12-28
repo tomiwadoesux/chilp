@@ -342,7 +342,7 @@ struct TranscriptStrip: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(listening ? Ink.live.opacity(0.09) : Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(listening ? Ink.live.opacity(0.09) : Color(red: 253 / 255, green: 252 / 255, blue: 249 / 255).opacity(0.96), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(listening ? Ink.live.opacity(0.25) : Color.white.opacity(0.7), lineWidth: 1))
             .transition(.opacity.combined(with: .offset(y: 8)))
             // Seen, then out of the way.

@@ -319,7 +319,7 @@ export function TranscriptStrip({ noteId }: { noteId?: string }) {
   const line = error ? error : phase !== 'idle' ? 'Writing' : `“${transcript}”`;
   const meta = error ? '' : note;
   return (
-    <Animated.View style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: live ? 'rgba(217,72,43,0.10)' : 'rgba(255,255,255,0.72)', borderWidth: 1, borderColor: live ? 'rgba(217,72,43,0.25)' : 'rgba(255,255,255,0.8)', opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
+    <Animated.View style={{ marginHorizontal: 16, flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 18, backgroundColor: live ? 'rgba(217,72,43,0.10)' : 'rgba(253,252,249,0.96)', borderWidth: 1, borderColor: live ? 'rgba(217,72,43,0.25)' : 'rgba(255,255,255,0.8)', opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [10, 0] }) }] }}>
       {live && <View style={{ width: 7, height: 7, borderRadius: 4, backgroundColor: colors.live, marginTop: 7 }} />}
       <View style={{ flex: 1 }}>
         <Text numberOfLines={3} style={{ fontFamily: fonts.serif, fontSize: 16, lineHeight: 21, color: colors.text }}>{line}</Text>

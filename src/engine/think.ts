@@ -1,4 +1,4 @@
-import { addRow, counted, describeScreen, dropRow, kindOf, needsBrain, ownWords, plainOrder, tableBody, type Act, type Seen } from '../core/brain';
+import { addRow, counted, describeScreen, dropRow, givenName, kindOf, needsBrain, ownWords, plainOrder, tableBody, type Act, type Seen } from '../core/brain';
 import { parseAppCommand, resolveName } from '../core/appcmd';
 import { findScore, findWords } from '../core/find';
 import { blocksOf, cellsFrom, formatCommand, parseAddTo } from '../core/format';
@@ -310,12 +310,11 @@ export function atOnce(said: string, quiet = false): Outcome | null {
     const looks = isWritten(here) ? (formatCommand(here.body ?? '', said, st().notes.map((n) => n.title)) ? st().say(here.id, said) : null) : st().formatList(here.id, said);
     if (looks) { st().nameSoon(here.id); return done(looks, { target: here.id, changed: !!st().change }); }
   }
-  // "Remove the last two": counted here, never guessed.
-  const some = here && !isWritten(here) ? counted(said, here.list.items.map((i) => i.name)) : null;
-  if (some) {
-    const o = carryOut([some], said);
-    st().set({ change: o.note });
-    return done(o.note, { ok: o.ok, changed: o.ok, target: here!.id });
+  // "Remove the last two" is counted here, and "call this rent" is a name. Neither is left to a guess.
+  const some = here && !isWritten(here) ? counted(said, here.list.items.map((i) => i.name)) : null, name = here && !some ? givenName(said) : null;
+  if (some || name) {
+    const o = settleOn([some ?? { do: 'rename_note', title: name! }], said);
+    if (o) return o;
   }
   const cmd = parseAppCommand(said);
   if (cmd && (cmd.cmd === 'shelves' || cmd.cmd === 'newShelf' || cmd.cmd === 'shelve' || (cmd.cmd === 'open' && / shelf$/.test(cmd.name)))) {

@@ -218,8 +218,9 @@ extension AppModel {
             nameSoon(here.id)
             return done(looks) { $0.target = here.id; $0.changed = !change.isEmpty }
         }
-        // "Remove the last two": counted here, never guessed.
+        // "Remove the last two" is counted here, and "call this rent" is a name. Neither is left to a guess.
         if let here, !here.isWritten, let some = Brain.counted(said, here.list.items.map(\.name)) { return settle(on: [some], said, quiet: false) }
+        if here != nil, let name = Brain.givenName(said) { return settle(on: [Act("rename_note") { $0.title = name }], said, quiet: false) }
         if let cmd = AppCommands.parse(said) {
             var ours = false
             switch cmd {

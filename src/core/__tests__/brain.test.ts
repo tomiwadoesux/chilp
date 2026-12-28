@@ -1,4 +1,4 @@
-import { addRow, counted, describeScreen, dropRow, kindOf, needsBrain, ownWords, parseActs, plainOrder, tableBody, type SeenNote } from '../brain';
+import { addRow, counted, describeScreen, dropRow, givenName, kindOf, needsBrain, ownWords, parseActs, plainOrder, tableBody, type SeenNote } from '../brain';
 
 const list = (names: string[], done: string[] = []) => ({ title: '', grouped: false, items: names.map((n, i) => ({ id: String(i), name: n.split('|')[0], qty: n.split('|')[1], checked: done.includes(n) })) });
 const note = (p: Partial<SeenNote>): SeenNote => ({ title: 'Grocery list', stack: 'Lists', kind: 'list', body: '', list: list([]), pinned: false, ...p });
@@ -63,6 +63,11 @@ test('counting is done here', () => {
   expect(c('cross off number 4')).toEqual(['tick', 'Garri']);
   expect(c('delete last item listed')).toEqual(['remove', 'Rice']);
   for (const s of ['remove the last nine', 'remove item twelve', 'remove the milk', 'the last two', 'remove the last supper painting']) expect(c(s)).toBeNull();
+});
+
+test('a name for the note', () => {
+  expect(['Call this rent.', 'rename it to slow start', 'okay, name this note Album night', 'call it printer meeting please', 'call it a day', 'call this number tomorrow', 'call this whole thing off before anybody in the house notices', 'call Mum', 'name it and claim it', 'Call this node slow start'].map(givenName))
+    .toEqual(['rent', 'slow start', 'Album night', 'printer meeting', null, null, null, null, null, 'slow start']);
 });
 
 test('rows go into the table and out of it', () => {

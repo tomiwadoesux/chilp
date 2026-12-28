@@ -132,6 +132,17 @@ public enum Brain {
         return Router.test("^(?:undo|undo (?:that|it|this)|take (?:that|it) back)$", s) ? .undo : nil
     }
 
+    /// "Call this rent", "rename it to slow start": the name the person gives the open note. "Call it a day" and "call this number" are only words.
+    public static func givenName(_ said: String) -> String? {
+        var s = Router.replace("[.!?,]+$", in: said.trimmingCharacters(in: .whitespacesAndNewlines), with: "")
+        s = Router.replace(",? please$", in: Router.replace("^(?:ok(?:ay)?|please|now|and|then|can you)[, ]+", in: s, with: ""), with: "")
+        guard let m = Router.match("^(?:rename|name|title) (?:this|that|it)(?: note| node| list| poem| one)?(?: to| as)? (.+)$", s) ?? Router.match("^call (?:this|it|that)(?: note| node| list| poem| one)? (.+)$", s),
+              !m[1].lowercased().hasPrefix("and "),
+              m[1].split(whereSeparator: { $0.isWhitespace }).count <= 6 else { return nil }
+        let words = "^(?:a (?:day|night)|quits|off|even|back|again|in|out|up|number|guy|man|woman|person|lady|boy|girl|place|shop|company|client|people|today|tomorrow|now|later)\\b"
+        return s.lowercased().hasPrefix("call ") && Router.test(words, m[1]) ? nil : m[1]
+    }
+
     static let ordinals = ["first", "second", "third", "fourth", "fifth", "sixth", "seventh", "eighth", "ninth", "tenth"]
     static let cardinals = ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"]
     static func number(_ t: String) -> Int {

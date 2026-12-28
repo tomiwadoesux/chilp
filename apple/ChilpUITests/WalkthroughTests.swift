@@ -312,7 +312,7 @@ final class WalkthroughTests: XCTestCase {
         open("home", ["-speechTurns", "the instructions said open the box and remove the battery first||call this supplier deposit"])
         tap(note("Call notes"), "Open a written note", expect: talk)
         here(4.4, "remove the battery first", "Words that only sound like an order are written down")
-        here(2.4, "Supplier deposit", "The note is given a name"); seen("note")
+        here(2.4, "Renamed to Supplier deposit", "The note is given a name"); check(app.staticTexts["Supplier deposit"].exists, "And carries it"); seen("note")
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }

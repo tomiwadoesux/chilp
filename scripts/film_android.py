@@ -222,7 +222,7 @@ there('new stack called gym and put a list in it called week one with squats, ro
 there('delete the dealer call','?','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
 demo('home'); top(); tap('Call notes,','Open a written note',exact=False,expect='Keep talking')
 here('the instructions said open the box and remove the battery first','remove the battery first','Words that only sound like an order are written down')
-here('call this supplier deposit','Supplier deposit','The note is given a name')
+here('call this supplier deposit','Renamed to Supplier deposit','The note is given a name'); check(find('Supplier deposit',exact=True),'And carries it')
 cut(); sh('rm -f /data/data/com.xchilp.app/files/said.txt')
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]
 open(f'{OUT}/crashes.txt','w').write('\n'.join(c[-60:])); say('NOTE crash lines',len(c)); print('\n'.join(c[:30]))

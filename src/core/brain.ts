@@ -111,6 +111,14 @@ export function plainOrder(said: string): 'home' | 'back' | 'undo' | null {
   return /^(?:undo|undo (?:that|it|this)|take (?:that|it) back)$/.test(s) ? 'undo' : null;
 }
 
+/** "Call this rent", "rename it to slow start": the name the person gives the open note. "Call it a day" and "call this number" are only words. */
+export function givenName(said: string): string | null {
+  const s = said.trim().replace(/[.!?,]+$/, '').replace(/^(?:ok(?:ay)?|please|now|and|then|can you)[, ]+/i, '').replace(/,? please$/i, '');
+  const m = s.match(/^(?:rename|name|title) (?:this|that|it)(?: note| node| list| poem| one)?(?: to| as)? (.+)$/i) ?? s.match(/^call (?:this|it|that)(?: note| node| list| poem| one)? (.+)$/i);
+  if (!m || /^and\b/i.test(m[1]) || m[1].split(/\s+/).length > 6) return null;
+  return /^call /i.test(s) && /^(?:a (?:day|night)|quits|off|even|back|again|in|out|up|number|guy|man|woman|person|lady|boy|girl|place|shop|company|client|people|today|tomorrow|now|later)\b/i.test(m[1]) ? null : m[1];
+}
+
 const ORDINAL = ['first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth'];
 const CARDINAL = ['one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'];
 const numberIn = (t: string): number => { const w = t.replace(/(?<=\d)(?:st|nd|rd|th)$/, ''); return /^\d+$/.test(w) ? Number(w) : ORDINAL.indexOf(w) + 1 || CARDINAL.indexOf(w) + 1; };

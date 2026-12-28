@@ -138,6 +138,10 @@ test('what needs no cloud', () => {
   expect(atOnce('in my TTG notes add that on Euphoria he switches the flow')).toBeNull();
   expect(atOnce('add six eggs, actually make it a dozen, to the grocery list', true)).toBeNull();
   expect(atOnce('we are out of butter')).toBeNull();
+  expect(atOnce('call this weekly shop')!.changed).toBe(true);
+  expect(st().notes.find((n) => n.id === 'Grocery list')!.title).toBe('Weekly shop');
+  expect(st().undo('Grocery list')).toBe(true);
+  expect(st().notes.find((n) => n.id === 'Grocery list')!.title).toBe('Grocery list');
   expect(atOnce('Go home')!.moved).toBe(true);
   expect(st().path).toEqual([]);
 });
