@@ -73,10 +73,11 @@ export function Written({ id, body, scale }: { id: string; body: string; scale: 
 export function Table({ table: t, scale = 1, faded }: { table: Extract<Block, { k: 'table' }>; scale?: number; faded?: number }) {
   const n = Math.max(t.head.length, ...t.rows.map((r) => r.length));
   const longest = Array.from({ length: n }, (_, i) => Math.max(4, ...[t.head, ...t.rows].map((r) => (r[i] ?? '').length)));
-  // A column of times stays narrow; a column of sentences takes what is left.
-  const share = longest.map((k) => Math.pow(Math.min(k, 40), 1.2));
   // Every column is at least as wide as its longest word, so no word is ever cut.
-  const least = Array.from({ length: n }, (_, i) => 19 + 9 * scale * Math.min(14, Math.max(...[t.head, ...t.rows].flatMap((r) => (r[i] ?? '').split(/\s+/).map((w) => w.length)))));
+  const words = Array.from({ length: n }, (_, i) => Math.max(...[t.head, ...t.rows].flatMap((r) => (r[i] ?? '').split(/\s+/).map((w) => w.length))));
+  const least = words.map((w) => 19 + 9 * scale * Math.min(14, w));
+  // What is left over goes to the columns that have more than one word to a cell.
+  const share = longest.map((k, i) => Math.max(0, Math.min(k, 40) - Math.min(words[i], 40)) + 0.5);
   const seen = useRef(t.rows.length);
   const fresh = t.rows.length > seen.current ? t.rows.length - 1 : -1;
   useEffect(() => { seen.current = t.rows.length; }, [t.rows.length]);

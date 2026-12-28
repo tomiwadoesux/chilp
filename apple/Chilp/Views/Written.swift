@@ -149,12 +149,13 @@ struct TableGrid: View {
     @State private var fresh = -1
     private let edge = Color(red: 213 / 255, green: 208 / 255, blue: 196 / 255)
 
-    /// A column of times stays narrow; a column of sentences takes what is left.
+    /// What is left over goes to the columns that have more than one word to a cell.
     var shares: [CGFloat] {
         let n = max(head.count, rows.map(\.count).max() ?? 0)
         return (0..<max(1, n)).map { i in
-            let longest = ([head] + rows).map { i < $0.count ? $0[i].count : 0 }.max() ?? 4
-            return pow(CGFloat(min(40, max(4, longest))), 1.2)
+            let cells = ([head] + rows).map { i < $0.count ? $0[i] : "" }
+            let longest = cells.map(\.count).max() ?? 0, word = cells.flatMap { $0.split(separator: " ").map(\.count) }.max() ?? 0
+            return CGFloat(min(40, longest) - min(40, word)) + 0.5
         }
     }
     /// Every column is at least as wide as its longest word, so no word is ever cut.
@@ -192,6 +193,7 @@ struct TableGrid: View {
         s {
             ForEach(0..<s.of.count, id: \.self) { c in
                 Text(c < cells.count ? cells[c] : "").font(Face.serif(16 * scale, bold: bold)).foregroundStyle(Ink.text)
+                    .lineSpacing(Face.air("Newsreader-Regular", 16 * scale, 21 * scale))
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 9).padding(.top, 8).padding(.bottom, 9)
                     .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
