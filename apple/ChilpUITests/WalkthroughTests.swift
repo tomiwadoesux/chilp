@@ -119,9 +119,8 @@ final class WalkthroughTests: XCTestCase {
         pause(1)
 
         // Folders.
-        let seeAll = app.buttons.matching(NSPredicate(format: "label CONTAINS %@", "See all"))
         mark("scroll"); app.swipeUp(velocity: .slow); pause()
-        tap(seeAll.element(boundBy: max(0, seeAll.count - 1)), "See all folders", expect: app.staticTexts["Stacks"])
+        tap(app.buttons["See all stacks"], "See all folders", expect: app.staticTexts["Stacks"])
         tap(app.buttons["Edit"], "Edit on All folders", expect: app.buttons["Done"])
         let poems = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Poems, ")).firstMatch
         tap(poems, "Select the Poems folder", expect: any("1 stack selected"))
@@ -184,7 +183,7 @@ final class WalkthroughTests: XCTestCase {
         mark("scroll"); app.swipeDown(velocity: .slow); pause()
         tap(app.buttons["Edit"], "Edit on Home", expect: app.buttons["Done"])
         tap(app.buttons["Done"], "Done on Home", expect: app.buttons["Edit"])
-        tap(seeAll.firstMatch, "See all recent", expect: app.staticTexts["Every note, newest first"])
+        tap(app.buttons["See all recent notes"], "See all recent", expect: app.staticTexts["Every note, newest first"])
         tap(app.buttons["Edit"], "Edit on Recent notes", expect: app.buttons["Select all"])
         tap(any("Dinner for six"), "Select a note", expect: any("1 note selected"))
         tap(app.buttons["Done"], "Done on Recent notes", expect: app.buttons["Edit"])
@@ -203,7 +202,7 @@ final class WalkthroughTests: XCTestCase {
         tap(back, "Back from Search", expect: settings)
 
         // The system gesture: swipe from the left edge.
-        tap(seeAll.firstMatch, "See all recent again", expect: app.staticTexts["Every note, newest first"])
+        tap(app.buttons["See all recent notes"], "See all recent again", expect: app.staticTexts["Every note, newest first"])
         mark("Swipe back")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
         check(settings.waitForExistence(timeout: 4), "Swipe from the edge goes back")
@@ -240,7 +239,7 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["Note menu"], "The note's menu", expect: app.buttons["What you can say"])
         tap(app.buttons["What you can say"], "What you can say", expect: any("Just say it"))
         pause(1.5)
-        mark("Close it"); any("Just say it").swipeDown(velocity: .fast); pause()
+        mark("Close it"); pullDown(0.1); pause()
         open("formatLists")
         check(any("Two chairs from upstairs").waitForExistence(timeout: 15), "The lists are on the page")
         pause(1.5)
@@ -291,20 +290,9 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["Make it"], "Make it", expect: any("Nothing on it yet"))
         tap(app.buttons["Choose stacks"], "Choose stacks", expect: any("On Church"))
         for s in ["Journal", "Poems"] { mark("Put \(s) on it"); app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", s + ", ")).firstMatch.tap(); pause(0.6) }
-        mark("Close the sheet"); any("On Church").swipeDown(velocity: .fast); pause()
+        mark("Close the sheet"); pullDown(0.52); pause()
         check(any("2 stacks").waitForExistence(timeout: 4), "Two stacks stand on the shelf"); pause()
         tap(back, "Back from the shelf", expect: settings)
-        if !settings.exists {
-            print("NOTE backs: " + app.buttons.matching(identifier: "Back").allElementsBoundByIndex.map { "\($0.frame) hittable \($0.isHittable)" }.joined(separator: " | "))
-            tap(app.buttons["Take down the shelf"], "Does the bin answer", expect: app.alerts.firstMatch)
-            if app.alerts.firstMatch.exists { app.alerts.buttons["Cancel"].tap(); pause() }
-            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 34, dy: 78)).tap(); pause(1.2)
-            print("NOTE after a plain tap on Back, Home: \(settings.exists)")
-            if !settings.exists {
-                app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))); pause(1.2)
-                print("NOTE after a swipe from the edge, Home: \(settings.exists)")
-            }
-        }
         check(app.buttons["Church, 2 stacks"].waitForExistence(timeout: 4), "The shelf is on Home"); pause(1.5)
         open("shelves")
         mark("scroll"); app.swipeUp(velocity: .slow); pause(1.5)
@@ -315,32 +303,9 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
-    /// Is the first tap after a sheet was pulled down heard? One try for each way of pulling and each wait.
-    func testSheets() {
-        open("shelf")
-        let bin = app.buttons["Take down the shelf"], choose = app.buttons["Choose stacks"], sheet = any("On Home")
-        check(bin.waitForExistence(timeout: 15), "The shelf is up")
-        func bins(_ what: String) {
-            bin.tap()
-            let first = app.alerts.firstMatch.waitForExistence(timeout: 2.5)
-            print("NOTE \(what): first tap \(first ? "heard" : "LOST")")
-            if !first { bin.tap(); print("NOTE \(what): second tap \(app.alerts.firstMatch.waitForExistence(timeout: 2.5) ? "heard" : "LOST")") }
-            if app.alerts.firstMatch.exists { app.alerts.buttons["Cancel"].tap() }
-            pause(1.2)
-        }
-        func shut(_ how: () -> Void, _ wait: Double) {
-            choose.tap(); _ = sheet.waitForExistence(timeout: 5); pause(1)
-            how(); _ = sheet.waitForNonExistence(timeout: 5); pause(wait)
-        }
-        bins("Before any sheet")
-        let row = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Ideas, ")).firstMatch
-        func spot(_ y: CGFloat) -> XCUICoordinate { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)) }
-        shut({ sheet.swipeDown(velocity: .fast) }, 1); bins("Fast swipe on the title")
-        shut({ sheet.swipeDown(velocity: .slow) }, 1); bins("Slow swipe on the title")
-        shut({ spot(0.485).press(forDuration: 0.02, thenDragTo: spot(0.97), withVelocity: 3000, thenHoldForDuration: 0) }, 1); bins("Fast drag by the handle")
-        shut({ spot(0.62).press(forDuration: 0.05, thenDragTo: spot(0.98), withVelocity: 600, thenHoldForDuration: 0) }, 1); bins("Slow drag on the rows")
-        shut({ spot(0.62).press(forDuration: 0.02, thenDragTo: spot(0.98), withVelocity: 3000, thenHoldForDuration: 0) }, 1); bins("Fast drag on the rows")
-        shut({ if row.exists { row.tap(); pause(0.4); row.tap(); pause(0.4) }; spot(0.3).tap() }, 1); bins("Two ticks, tap outside")
+    /// Pulls a sheet down by its top edge, as a finger does. (The test kit's own swipe on a word in it leaves the next tap unheard; seen on 28 December.)
+    func pullDown(_ y: CGFloat) {
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: 1200, thenHoldForDuration: 0)
     }
 
     /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.

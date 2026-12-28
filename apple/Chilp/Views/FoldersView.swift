@@ -36,7 +36,7 @@ struct HomeView: View {
                         HStack {
                             SectionHeading(icon: "clock", text: "Recent notes")
                             Spacer()
-                            NavigationLink(value: Route.recent) { SeeAll() }.buttonStyle(Press())
+                            NavigationLink(value: Route.recent) { SeeAll() }.buttonStyle(Press()).accessibilityLabel("See all recent notes")
                         }
                         .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14).padding(.top, 14)
                         .riseIn(1)
@@ -51,7 +51,7 @@ struct HomeView: View {
                         HStack {
                             SectionHeading(icon: "stack", text: "Stacks (\(model.folders.count))")
                             Spacer()
-                            NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press())
+                            NavigationLink(value: Route.folders) { SeeAll() }.buttonStyle(Press()).accessibilityLabel("See all stacks")
                         }
                         .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14).padding(.top, 4)
                         SmallFolders(folders: Array(model.folders.prefix(5))).padding(.horizontal, 16).padding(.top, 8).riseIn(2)

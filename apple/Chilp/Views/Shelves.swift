@@ -56,7 +56,7 @@ struct HomeShelves: View {
             HStack {
                 SectionHeading(icon: "shelf", text: model.shelves.isEmpty ? "Shelves" : "Shelves (\(model.shelves.count))")
                 Spacer()
-                if !model.shelves.isEmpty { NavigationLink(value: Route.shelves) { SeeAll() }.buttonStyle(Press()) }
+                if !model.shelves.isEmpty { NavigationLink(value: Route.shelves) { SeeAll() }.buttonStyle(Press()).accessibilityLabel("See all shelves") }
             }
             .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14)
             if model.shelves.isEmpty {

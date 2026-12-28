@@ -69,7 +69,7 @@ struct SettingsSide: ViewModifier {
             .onChanged { v in
                 // Up and down belongs to the list.
                 if from == nil {
-                    guard !SizePage.holding, !SizePage.zone.contains(v.startLocation), abs(v.translation.width) > abs(v.translation.height) * 1.3 else { return }
+                    guard !SizePage.holding, !SizePage.up, abs(v.translation.width) > abs(v.translation.height) * 1.3 else { return }
                     from = p
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
@@ -493,8 +493,8 @@ struct SettingsPage: View {
 struct SizePage: View {
     /// A finger is on the slider, so the drag is not one that closes Settings.
     @MainActor static var holding = false
-    /// Where the slider is on the screen. A drag that starts on it never closes Settings.
-    @MainActor static var zone = CGRect.zero
+    /// While this page is up a drag to the left is for the slider, and never closes Settings. The arrow does.
+    @MainActor static var up = false
     @Binding var size: Double
     /// Where the knob is while a finger holds it, from 0 to 4.
     @State private var held: CGFloat?
@@ -515,7 +515,8 @@ struct SizePage: View {
             .clipped()
             .mask(LinearGradient(stops: [.init(color: .black, location: 0.82), .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
             .overlay(alignment: .bottom) { Rectangle().fill(Ink.rule).frame(height: 1) }
-            .animation(.spring(duration: 0.28, bounce: 0), value: at)
+            // Each step is simply there. Letters on their way to a new line would run over each other.
+            .transaction { $0.animation = nil }
 
             HStack(spacing: 2) {
                 Text("A").font(.custom("Newsreader-Regular", fixedSize: 17)).frame(width: 14)
@@ -535,8 +536,6 @@ struct SizePage: View {
                     .animation(held == nil ? .spring(duration: 0.28, bounce: 0.15) : nil, value: at)
                     .animation(.spring(duration: 0.2), value: held == nil)
                     .contentShape(Rectangle())
-                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Self.zone = $0 }
-                    .onDisappear { Self.zone = .zero }
                     // Ahead of the drag that closes Settings.
                     .highPriorityGesture(DragGesture(minimumDistance: 0)
                         .onChanged { v in
@@ -558,6 +557,8 @@ struct SizePage: View {
             Text(Prefs.sizes[at].0).font(Face.ui(14)).foregroundStyle(Ink.soft).padding(.top, 6)
         }
         .sensoryFeedback(.selection, trigger: at)
+        .onAppear { Self.up = true }
+        .onDisappear { Self.up = false }
         .accessibilityElement()
         .accessibilityLabel("Note size")
         .accessibilityValue(Prefs.sizes[at].0)
