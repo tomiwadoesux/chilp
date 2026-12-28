@@ -121,7 +121,7 @@ tap('Dinner for six,','A note grows out of its page',exact=False,expect='Note me
 say('MARK',round(time.time(),2),'Pull the note down'); sh(f'input swipe {W//2} {H*30//100} {W*54//100} {H*72//100} 520'); check(wait('Settings',6,True),'Pulling it down closes it'); time.sleep(1.2)
 say('MARK',round(time.time(),2),'Swipe right for Settings'); sh(f'input swipe {W*22//100} {H*62//100} {W*92//100} {H*62//100} 420'); check(wait('Close settings',6,True),'A swipe to the right brings Settings'); time.sleep(1)
 tap('Text size,','Text size opens',exact=False,expect='Back to settings',pause=1)
-h=find('Text size',[n for n in nodes() if n[1]=='Text size']); check(h,'The slider is there')
+z=[n for n in nodes() if n[1].startswith('Text size')]; say('NOTE sliders',z); h=max(z,key=lambda n:n[2][1]) if z else None; check(h,'The slider is there')
 if h:
     b=h[2]; y=at(b)[1]; a=b[0]+(b[2]-b[0])*30//100
     say('MARK',round(time.time(),2),'Slide it'); sh(f'input swipe {a} {y} {b[2]-60} {y} 900'); check(wait('Largest',4,True),'Sliding makes the note larger'); time.sleep(.8)
@@ -140,27 +140,16 @@ check(wait(' notes',6),'Notes with charger in them'); time.sleep(1); sh('input k
 tap('Back','Back from Search',expect='Settings')
 cut()
 
-# 2. Talking. First see whether the cloud phone's own microphone hears the clip.
-def heard(secs): 
-    end=time.time()+secs
-    while time.time()<end:
-        if find('milk',[n for n in nodes() if 'milk' in (n[0]+n[1]).lower()] or [('','',[0,0,1,1],'')]): return True
-    return False
-KIND='microphone'
-tap('New note','Mic test: open',expect='Say a new note'); tap('Say a new note','Mic test: listen',expect='Stop',pause=0); play()
-if not heard(18):
-    KIND='clip'; say('NOTE the cloud phone microphone heard nothing; the clip goes in where the mic would, in a film-only build')
-    sh('mkdir -p /sdcard/Android/data/com.xchilp.app/files'); print(adb('push','clip.wav','/sdcard/Android/data/com.xchilp.app/files/clip.wav')); print(sh('ls -la /sdcard/Android/data/com.xchilp.app/files'))
-h=find('Close New note',exact=True)
-if h: press(W*2//5,H//4)
-wait('New note',6,True)
+# 2. Talking.
+# The cloud phone has no sound card that works, so a recorded voice goes in where the microphone would, in this film-only build.
+KIND='clip'; sh('mkdir -p /sdcard/Android/data/com.xchilp.app/files'); clip('')
 sh("am start -a android.intent.action.VIEW -d 'xchilp://demo/home' com.xchilp.app"); time.sleep(3)
 say('NOTE speech source:',KIND,'; recogniser: the app\'s own cloud transcription')
 voice=play if KIND=='microphone' else (lambda:None)
 film('speech'); time.sleep(1)
 tap('New note','New note turns into the mic',expect='Say a new note',pause=.6)
 tap('Say a new note','The mic listens',expect='Stop',pause=0); voice()
-for w in ('milk','eggs','beans'): check(wait(w,20),w+' shows on the white while talking')
+for w in ('Oat milk','coffee beans'): check(wait(w,25),w+' shows on the white while talking')
 time.sleep(1); tap('Stop','Tap to stop settles into a note',expect='Back')
 check(wait('Oat milk',6,True),'Oat milk is a line in the new note'); check(find('Eggs',exact=True),'Eggs is a line in the new note')
 say('NOTE on screen:',' | '.join(n[0] for n in nodes() if n[0]))
