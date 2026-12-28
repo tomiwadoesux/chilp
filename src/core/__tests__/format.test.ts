@@ -1,4 +1,4 @@
-import { blocksOf, clock, formatCommand, goOn, parseAddTo, plainBody, refineTable, spansOf, touch } from '../format';
+import { aboutLooks, blocksOf, clock, formatCommand, goOn, parseAddTo, plainBody, refineTable, spansOf, touch } from '../format';
 import { parseAppCommand } from '../appcmd';
 
 /** Says one thing after another, and gives back the note. */
@@ -39,8 +39,17 @@ describe('what each format is said with', () => {
     expect(more.note).toBe('Added hey now');
     expect(more.body.split('\n').pop()).toBe('| hey now | 1:11 | He whispers, then the beat drops |');
     expect(talk(t, 'turn that table back into text')).toBe('Things he does.\n\ntv off, 2:10, The beat flips\nreincarnated, 0:42, Voice goes rough, like an old record');
-    expect(refineTable(more.body, [], [['hey now', '1:11', 'he whispers']], 1)?.split('\n').pop()).toBe('| hey now | 1:11 | He whispers |');
+    // Said clearly, a row stays as it was said, whatever a model makes of it. One with a gap may be filled in.
+    expect(more.ask).toBeUndefined();
+    expect(refineTable(more.body, [], [['', '1:11', 'Hey now']], 1)).toBe(more.body);
+    const gap = goOn(t, 'Hey now at one minute eleven he whispers.');
+    expect(gap.ask?.rows).toBe(1);
+    expect(refineTable(gap.body, [], [['hey now', '1:11', 'he whispers']], 1)?.split('\n').pop()).toBe('| hey now | 1:11 | He whispers |');
     expect(refineTable(more.body, [], [['hey now', '1:11']], 1)).toBeNull();
+  });
+  test('said to a list, some words can only be about looks', () => {
+    for (const t of ['New heading, food', 'Smaller heading, drinks', 'Heading: food', 'Okay, put these in a table', 'Make them points', 'Number these']) expect([t, aboutLooks(t)]).toEqual([t, true]);
+    for (const t of ['Milk, eggs and bread', 'Heading home, call mum', 'Add a table', 'Tick the milk', 'Make that two', 'Number 9 screws']) expect([t, aboutLooks(t)]).toEqual([t, false]);
   });
   test('fold', () => {
     const b = '# Food\nRice.\n\n# Old set list\nOne.\n## Part two\nTwo.\n# After\nEnd.';

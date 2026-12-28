@@ -16,6 +16,8 @@ struct HomeView: View {
     @Environment(AppModel.self) private var model
     /// How far Settings is in, from 0 to 1. It follows the finger.
     @State private var side: CGFloat = 0
+    /// A shelf that was just made. Its page opens once the sheet is out of the way.
+    @State private var madeShelf: String?
     @Namespace private var zoom
 
     var body: some View {
@@ -93,7 +95,7 @@ struct HomeView: View {
                 }
             }
             .sheet(isPresented: $model.showNewFolder) { NewFolderSheet() }
-            .sheet(isPresented: $model.showNewShelf) { NewShelfSheet { model.path.append(.shelf($0)) } }
+            .sheet(isPresented: $model.showNewShelf, onDismiss: { if let s = madeShelf { madeShelf = nil; model.path.append(.shelf(s)) } }) { NewShelfSheet { madeShelf = $0 } }
             .sheet(item: $model.shelving) { ShelvingSheet(what: $0) }
         }
         .environment(\.zoom, zoom)
@@ -367,10 +369,17 @@ extension View {
 
 /// Back is a round glass button with only the arrow.
 struct BackChip: View {
+    @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     var before: () -> Void = {}
+    /// How deep this page is. A second tap while it is already leaving does nothing.
+    @State private var depth = 0
     var body: some View {
-        Button { before(); dismiss() } label: { ChipIcon(systemName: "chevron.left") }
+        Button {
+            before()
+            if model.path.isEmpty { dismiss() } else if model.path.count == depth { model.path.removeLast() }
+        } label: { ChipIcon(systemName: "chevron.left") }
+            .onAppear { depth = model.path.count }
             .buttonStyle(Press(scale: 0.9))
             .accessibilityLabel("Back")
     }

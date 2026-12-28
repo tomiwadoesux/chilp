@@ -151,6 +151,9 @@ export function NoteScreen({ id }: { id: string }) {
   // Putting the keyboard away with the system button also ends typing.
   const up = useRef(false);
   useEffect(() => { if (up.current && kb === 0 && !draft) { ease(); setTyping(false); } up.current = kb > 0; }, [kb]);
+  // The title waits until the typing is done, so it never changes under someone's hands.
+  const wrote = useRef(false);
+  useEffect(() => { if (typing) wrote.current = true; else if (wrote.current) { wrote.current = false; useStore.getState().nameSoon(id); } }, [typing]);
   if (!note) return null;
   const startTyping = () => { if (typing || listening) return; void Haptics.selectionAsync(); ease(); setTyping(true); setTimeout(() => field.current?.focus(), 60); };
   const stopTyping = () => { up.current = false; Keyboard.dismiss(); setDraft(''); ease(); setTyping(false); };

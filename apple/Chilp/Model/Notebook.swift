@@ -34,7 +34,7 @@ extension AppModel {
         let lines = n.lines
         let size = lines.joined(separator: " ").split(whereSeparator: { $0.isWhitespace }).count
         // Named once, it is looked at again only when much more has been said.
-        guard size > 0, n.named == nil || size >= (n.sized ?? 0) * 2 + 12 else { return }
+        guard size > 0, n.named == nil || size >= (n.sized ?? 0) * 2 + ((n.sized ?? 0) < 6 ? 2 : 12) else { return }
         naming.insert(id)
         let items = n.isWritten ? [] : n.list.items.map(\.name)
         let text = items.isEmpty ? Format.plain(n.body) : items.joined(separator: ", ")
@@ -82,7 +82,8 @@ extension AppModel {
 
     /// A list that is given a heading, a table or bold words becomes a written note. Nil when it was only list talk.
     func formatList(_ id: String, _ said: String) -> String? {
-        guard let i = notes.firstIndex(where: { $0.id == id }), !notes[i].isWritten, Router.route(said, pointers: Pointers(notes[i].list.items)) == nil else { return nil }
+        guard let i = notes.firstIndex(where: { $0.id == id }), !notes[i].isWritten,
+              Format.aboutLooks(said) || Router.route(said, pointers: Pointers(notes[i].list.items)) == nil else { return nil }
         let was = notes[i].list
         let body = was.items.map { it -> String in "[\(it.checked ? "x" : " ")] \(it.name)" + (it.qty.map { " (\($0))" } ?? "") }.joined(separator: "\n")
         guard let c = Format.command(body, said, titles: notes.filter { $0.id != id }.map(\.title)), c.body != body else { return nil }

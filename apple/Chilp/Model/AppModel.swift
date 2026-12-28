@@ -48,7 +48,11 @@ struct Note: Codable, Identifiable, Equatable {
     var isWritten: Bool { kind == "text" || kind == "poem" }
     /// A text note's paragraphs.
     var paragraphs: [String] {
-        Format.plain(body).components(separatedBy: "\n").map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        Format.plain(body).components(separatedBy: "\n").map { l -> String in
+            let t = l.trimmingCharacters(in: .whitespaces)
+            // On a small page a tick is drawn as a tick.
+            return t.hasPrefix("[x] ") ? "✓ " + t.dropFirst(4) : t.hasPrefix("[ ] ") ? "○ " + t.dropFirst(4) : t
+        }.filter { !$0.isEmpty }
     }
     /// A poem's lines; an empty string marks the gap between verses.
     var poemLines: [String] {
@@ -834,7 +838,7 @@ final class AppModel {
     func typed(_ line: String, in noteId: String) {
         let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, let i = notes.firstIndex(where: { $0.id == noteId }) else { return }
-        if notes[i].isWritten { lastNote = say(noteId, t); nameSoon(noteId, 3); tick += 1; return }
+        if notes[i].isWritten { lastNote = say(noteId, t); tick += 1; return }
         let ops = Router.route(t, pointers: Pointers(notes[i].list.items)) ?? Router.route("add " + t) ?? [.add([NewItem(name: t)])]
         let hist = history[noteId] ?? []
         let r = Ops.apply(ops, to: notes[i].list, history: hist)
@@ -843,7 +847,6 @@ final class AppModel {
         change = r.applied.compactMap { Self.told($0) }.last ?? ""
         history[noteId] = r.history
         save()
-        nameSoon(noteId, 3)
         tick += 1
     }
 

@@ -54,6 +54,7 @@ def clip(n): adb('push',f'clip-{n}.wav' if n else 'clip.wav','/sdcard/Android/da
 rec=None
 def film(name):
     global rec
+    if 'device' not in subprocess.run(['adb','get-state'],capture_output=True,text=True).stdout: say('FAILED: the cloud phone itself stopped'); sys.exit(3)
     sh('rm -f /sdcard/f.mp4'); rec=(subprocess.Popen(['adb','shell','screenrecord --bit-rate 10000000 --time-limit 178 /sdcard/f.mp4']),name); time.sleep(1.2); say('FILM',name,round(time.time(),2))
 def cut():
     global rec

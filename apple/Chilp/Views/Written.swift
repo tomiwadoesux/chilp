@@ -86,8 +86,7 @@ struct Written: View {
                     .font(.system(size: 20 * scale, weight: .light)).foregroundStyle(Ink.ink)
                     .contentTransition(.symbolEffect(.replace))
                     .symbolEffect(.bounce, value: on)
-                words(b.spans, dim: on)
-                Spacer(minLength: 0)
+                words(b.spans, dim: on).frame(maxWidth: .infinity, alignment: .leading)
             }
             .padding(.vertical, 3 * scale).padding(.leading, CGFloat(deep) * 26)
             .contentShape(Rectangle())
@@ -117,7 +116,13 @@ extension Face {
 /// Things side by side, each with its share of the width, all as tall as the tallest.
 private struct Shares: Layout {
     let of: [CGFloat]
-    func widths(_ w: CGFloat) -> [CGFloat] { let all = max(0.01, of.reduce(0, +)); return of.map { w * $0 / all } }
+    /// What each one needs at the very least. What is left over is shared out.
+    let least: [CGFloat]
+    func widths(_ w: CGFloat) -> [CGFloat] {
+        let all = max(0.01, of.reduce(0, +)), need = max(0.01, least.reduce(0, +))
+        if need >= w { return least.map { w * $0 / need } }
+        return zip(of, least).map { $1 + (w - need) * $0 / all }
+    }
     func sizeThatFits(proposal: ProposedViewSize, subviews: Subviews, cache: inout ()) -> CGSize {
         let w = proposal.width ?? 320, each = widths(w)
         var h: CGFloat = 0
@@ -149,12 +154,25 @@ struct TableGrid: View {
         let n = max(head.count, rows.map(\.count).max() ?? 0)
         return (0..<max(1, n)).map { i in
             let longest = ([head] + rows).map { i < $0.count ? $0[i].count : 0 }.max() ?? 4
-            return pow(CGFloat(min(40, max(4, longest))), 0.72)
+            return pow(CGFloat(min(40, max(4, longest))), 1.2)
+        }
+    }
+    /// Every column is at least as wide as its longest word, so no word is ever cut.
+    var least: [CGFloat] {
+        let size = UIFontMetrics.default.scaledValue(for: 16 * scale)
+        let bold = UIFont(name: "Newsreader-SemiBold", size: size) ?? .boldSystemFont(ofSize: size), plain = UIFont(name: "Newsreader-Regular", size: size) ?? .systemFont(ofSize: size)
+        return shares.indices.map { i in
+            var most: CGFloat = 0
+            for (k, r) in ([head] + rows).enumerated() where i < r.count {
+                let font = k == 0 ? bold : plain
+                for w in r[i].split(separator: " ") { most = max(most, (String(w) as NSString).size(withAttributes: [.font: font]).width) }
+            }
+            return min(150, ceil(most)) + 20
         }
     }
 
     var body: some View {
-        let s = shares, headed = head.contains { !$0.isEmpty }
+        let s = Shares(of: shares, least: least), headed = head.contains { !$0.isEmpty }
         VStack(spacing: 0) {
             if headed { row(head, s, bold: true) }
             ForEach(Array(rows.enumerated()), id: \.offset) { i, r in
@@ -170,9 +188,9 @@ struct TableGrid: View {
         .onChange(of: rows.count) { old, new in fresh = new > old ? new - 1 : -1 }
     }
 
-    func row(_ cells: [String], _ s: [CGFloat], bold: Bool) -> some View {
-        Shares(of: s) {
-            ForEach(0..<s.count, id: \.self) { c in
+    private func row(_ cells: [String], _ s: Shares, bold: Bool) -> some View {
+        s {
+            ForEach(0..<s.of.count, id: \.self) { c in
                 Text(c < cells.count ? cells[c] : "").font(Face.serif(16 * scale, bold: bold)).foregroundStyle(Ink.text)
                     .multilineTextAlignment(.leading)
                     .padding(.horizontal, 9).padding(.top, 8).padding(.bottom, 9)
@@ -315,7 +333,7 @@ struct GoesTo: View {
 
     func card(_ n: Note, _ text: String) -> some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("Goes to").font(Face.ui(13)).foregroundStyle(Ink.soft)
+            Text("Goes to").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.bottom, 2)
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(n.title).font(Face.serif(28, bold: true)).foregroundStyle(Ink.text).lineLimit(1)
                 Spacer(minLength: 0)

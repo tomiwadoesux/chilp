@@ -41,7 +41,11 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(more.note, "Added hey now")
         XCTAssertEqual(more.body.components(separatedBy: "\n").last, "| hey now | 1:11 | He whispers, then the beat drops |")
         XCTAssertEqual(talk(t, "turn that table back into text"), "Things he does.\n\ntv off, 2:10, The beat flips\nreincarnated, 0:42, Voice goes rough, like an old record")
-        XCTAssertEqual(Format.refine(more.body, columns: [], rows: [["hey now", "1:11", "he whispers"]], replace: 1)?.components(separatedBy: "\n").last, "| hey now | 1:11 | He whispers |")
+        XCTAssertNil(more.ask)
+        XCTAssertEqual(Format.refine(more.body, columns: [], rows: [["", "1:11", "Hey now"]], replace: 1), more.body)
+        let gap = Format.goOn(t, "Hey now at one minute eleven he whispers.")
+        XCTAssertEqual(gap.ask?.rows, 1)
+        XCTAssertEqual(Format.refine(gap.body, columns: [], rows: [["hey now", "1:11", "he whispers"]], replace: 1)?.components(separatedBy: "\n").last, "| hey now | 1:11 | He whispers |")
         XCTAssertNil(Format.refine(more.body, columns: [], rows: [["hey now", "1:11"]], replace: 1))
     }
     func testFold() {
@@ -90,6 +94,10 @@ final class FormatTests: XCTestCase {
     func testOneThingMayComeAsItem() {
         XCTAssertEqual(Prompt.parse(json: #"{"ops":[{"op":"remove","item":"Milk"}]}"#), [.remove(["Milk"])])
         XCTAssertEqual(Prompt.parse(json: #"{"ops":[{"op":"remove"}]}"#), [])
+    }
+    func testAboutLooks() {
+        for t in ["New heading, food", "Smaller heading, drinks", "Heading: food", "Okay, put these in a table", "Make them points", "Number these"] { XCTAssertTrue(Format.aboutLooks(t), t) }
+        for t in ["Milk, eggs and bread", "Heading home, call mum", "Add a table", "Tick the milk", "Make that two", "Number 9 screws"] { XCTAssertFalse(Format.aboutLooks(t), t) }
     }
     func testShelves() {
         XCTAssertEqual(AppCommands.parse("new shelf church"), .newShelf("Church"))

@@ -454,6 +454,8 @@ public enum Format {
             while from > 0, ls[from - 1].k == .row { from -= 1 }
             let head = cells(ls[from].text), c = cellsFrom(t, head.count)
             let name = short(c[0])
+            // Something for every column: it was said clearly, and nobody else needs to look at it.
+            if c.allSatisfy({ !$0.isEmpty }) { return Change(body + "\n" + row(c).text, "Added \(name)") }
             return Change(body + "\n" + row(c).text, "Added \(name.isEmpty ? "a row" : name)", Ask(columns: head, lines: [Router.replace("^add[,:]?\\s+", in: t, with: "")], rows: 1))
         }
         if last.isList {
@@ -465,7 +467,15 @@ public enum Format {
         return Change(body + " " + s, "Added")
     }
 
-    /// The rows at the end, or the whole table, written again from what the model made of the same words.
+    /// True when words for a list can only be about how it looks: "new heading, food", "put these in a table". Said to a list, a comma alone would make two things of it.
+    public static func aboutLooks(_ said: String) -> Bool {
+        var low = said.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
+        low = Router.replace("^(?:ok(?:ay)?|now|and|then|so|please|can you|could you)[, ]+", in: low, with: "")
+        low = Router.replace("[.!?,]+$", in: low, with: "")
+        return Router.test("^(?:(?:new|add a|add) )?(?:smaller |small |sub ?-?)?heading[,:.] ?\\S|^(?:new|add a) (?:smaller |small |sub ?-?)?heading\\b|^(?:make|turn|put|number) (?:these|those|this|that|them|it)\\b.*\\b(?:table|check ?list|numbers?|numbered(?: list)?|points|bullets?|dash(?:es|ed list)|heading)\\b|^number (?:these|those|them)$", low)
+    }
+
+    /// The rows at the end, or the whole table, written again from what the model made of the same words. A row that already has something in every column stays as it is.
     public static func refine(_ body: String, columns: [String], rows: [[String]], replace: Int) -> String? {
         var ls = lines(body)
         guard let end = ls.lastIndex(where: { $0.k == .row }) else { return nil }
@@ -480,7 +490,10 @@ public enum Format {
             while c.count < head.count { c.append("") }
             return Array(c.prefix(head.count))
         }
-        let new = rows.map { r in r.enumerated().map { i, c in let t = c.trimmingCharacters(in: .whitespaces); return i > 0 ? cap(t) : t } }
+        let new = rows.enumerated().map { k, r -> [String] in
+            let mine = cells(ls[to - replace + k].text)
+            if mine.count == head.count, mine.allSatisfy({ !$0.isEmpty }) { return mine }
+            return r.enumerated().map { i, c in let t = c.trimmingCharacters(in: .whitespaces); return i > 0 ? cap(t) : t } }
         ls.replaceSubrange(from..<to, with: ([head] + old + new).map { row($0) })
         return write(ls)
     }

@@ -2,7 +2,7 @@ import { create } from 'zustand';
 import * as FS from 'expo-file-system/legacy';
 import { applyOps, emptyList, newId } from './core/ops';
 import { pointersFor, route } from './core/router';
-import { bare, formatCommand, goOn, parseAddTo, plainBody, refineTable, touch, wordsOf, type Change } from './core/format';
+import { aboutLooks, bare, formatCommand, goOn, parseAddTo, plainBody, refineTable, touch, wordsOf, type Change } from './core/format';
 import { cleanTitle, quickTitle } from './core/title';
 import { cloudTable, cloudTitle } from './engine/cloud';
 import { titleOnPhone } from './engine/llm';
@@ -226,7 +226,7 @@ export const useStore = create<Store>((set, get) => {
       // A note from before titles were made: only one that still has no name of its own.
       if (!n.named && !/^New (?:list|note|poem)$/.test(n.title)) return;
       const lines = linesOf(n), sized = lines.join(' ').split(/\s+/).filter(Boolean).length;
-      if (!sized || (n.named === 'auto' && sized < (n.sized ?? 0) * 2 + 12)) return;
+      if (!sized || (n.named === 'auto' && sized < (n.sized ?? 0) * 2 + ((n.sized ?? 0) < 6 ? 2 : 12))) return;
       set({ naming: [...get().naming, id] });
       const items = isWritten(n) ? [] : n.list.items.map((i) => i.name);
       let title = '';
@@ -244,7 +244,7 @@ export const useStore = create<Store>((set, get) => {
     nameSoon: (id) => later(id, 1500),
     formatList: (noteId, said) => {
       const n = get().notes.find((x) => x.id === noteId);
-      if (!n || isWritten(n) || route(said, pointersFor(n.list.items))) return null;
+      if (!n || isWritten(n) || (!aboutLooks(said) && route(said, pointersFor(n.list.items)))) return null;
       const body = n.list.items.map((i) => `[${i.checked ? 'x' : ' '}] ${i.name}${i.qty ? ` (${i.qty})` : ''}`).join('\n');
       const c = formatCommand(body, said, get().notes.filter((x) => x.id !== noteId).map((x) => x.title));
       if (!c || c.body === body) return null;
@@ -451,12 +451,11 @@ export const useStore = create<Store>((set, get) => {
       const t = line.trim();
       const n = get().notes.find((x) => x.id === noteId);
       if (!t || !n) return;
-      if (isWritten(n)) { get().say(noteId, t); set({ tick: get().tick + 1 }); later(noteId, 3000); return; }
+      if (isWritten(n)) { get().say(noteId, t); set({ tick: get().tick + 1 }); return; }
       const ops = route(t, pointersFor(n.list.items)) ?? route('add ' + t) ?? [{ op: 'add' as const, items: [{ name: t }] }];
       const r = applyOps(n.list, ops, get().histories[noteId] ?? []);
       set({ histories: { ...get().histories, [noteId]: r.history.slice(-50) }, tick: get().tick + 1, change: told(r.applied) });
       patchNote(noteId, (x) => ({ ...x, list: r.state, updatedAt: Date.now() }));
-      later(noteId, 3000);
     },
 
     /** Done talking into the New note button: the words become a note, or Home comes back when there were none. */
@@ -719,7 +718,8 @@ const cap1 = (t: string) => (t ? t[0].toUpperCase() + t.slice(1) : t);
 export const isWritten = (n: Note) => n.kind === 'text' || n.kind === 'poem';
 export const doneCount = (n: Note) => n.list.items.filter((i) => i.checked).length;
 /** A text note's paragraphs, or a poem's lines (an empty string marks the gap between verses). */
-export const paragraphs = (n: Note) => plainBody(n.body ?? '').split('\n').map((p) => p.trim()).filter(Boolean);
+/** On a small page a tick is drawn as a tick. */
+export const paragraphs = (n: Note) => plainBody(n.body ?? '').split('\n').map((p) => p.trim().replace(/^\[x\] /, '✓ ').replace(/^\[ \] /, '○ ')).filter(Boolean);
 export const poemLines = (n: Note) => (n.body ?? '').replace(/\n{3,}/g, '\n\n').split('\n').map((l) => l.trim());
 /** The lines to show for any kind of note: on a stack's front page, in previews, in search. */
 export const linesOf = (n: Note): string[] => n.kind === 'poem' ? poemLines(n).filter(Boolean).map(bare) : n.kind === 'text' ? wordsOf(n.body ?? '').flatMap((p) => p.split(/(?<=[.!?])\s+/)) : n.list.items.map((i) => i.name);

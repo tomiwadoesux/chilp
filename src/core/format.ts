@@ -354,7 +354,9 @@ export function goOn(body: string, said: string): Change {
   if (last.k === 'row') {
     let from = ls.length - 1; while (from > 0 && ls[from - 1].k === 'row') from -= 1;
     const head = cellsOf(ls[from].text), cells = cellsFrom(t, head.length);
-    return { body: `${body}\n${rowOf(cells)}`, note: `Added ${short(cells[0]) || 'a row'}`, ask: { columns: head, lines: [t.replace(/^add[,:]?\s+/i, '')], rows: 1 } };
+    const row: Change = { body: `${body}\n${rowOf(cells)}`, note: `Added ${short(cells[0]) || 'a row'}` };
+    // Something for every column: it was said clearly, and nobody else needs to look at it.
+    return cells.every(Boolean) ? row : { ...row, ask: { columns: head, lines: [t.replace(/^add[,:]?\s+/i, '')], rows: 1 } };
   }
   if (LISTS.includes(last.k)) {
     const parts = split(t.replace(/^(?:add|and)[,:]?\s+/i, '')).map(cap);
@@ -364,7 +366,13 @@ export function goOn(body: string, said: string): Change {
   return { body: `${body} ${s}`, note: 'Added' };
 }
 
-/** The rows at the end, or the whole table, written again from what the model made of the same words. */
+/** True when words for a list can only be about how it looks: "new heading, food", "put these in a table". Said to a list, a comma alone would make two things of it. */
+export const aboutLooks = (said: string): boolean => {
+  const low = said.trim().toLowerCase().replace(/^(?:ok(?:ay)?|now|and|then|so|please|can you|could you)[, ]+/, '').replace(/[.!?,]+$/, '');
+  return /^(?:(?:new|add a|add) )?(?:smaller |small |sub ?-?)?heading[,:.] ?\S|^(?:new|add a) (?:smaller |small |sub ?-?)?heading\b|^(?:make|turn|put|number) (?:these|those|this|that|them|it)\b.*\b(?:table|check ?list|numbers?|numbered(?: list)?|points|bullets?|dash(?:es|ed list)|heading)\b|^number (?:these|those|them)$/.test(low);
+};
+
+/** The rows at the end, or the whole table, written again from what the model made of the same words. A row that already has something in every column stays as it is. */
 export function refineTable(body: string, columns: string[], rows: string[][], replace: number): string | null {
   const ls = body.split('\n').map(lineOf);
   let to = ls.length; while (to > 0 && ls[to - 1].k !== 'row') to -= 1;
@@ -373,7 +381,10 @@ export function refineTable(body: string, columns: string[], rows: string[][], r
   const was = cellsOf(ls[from].text), head = was.some(Boolean) ? was : columns.map(cap);
   if (!head.length || rows.some((r) => r.length !== head.length)) return null;
   const old = ls.slice(from + 1, to - replace).map((l) => { const c = cellsOf(l.text); while (c.length < head.length) c.push(''); return c.slice(0, head.length); });
-  const all = [head, ...old, ...rows.map((r) => r.map((c, i) => (i ? cap(c.trim()) : c.trim())))];
+  const all = [head, ...old, ...rows.map((r, k) => {
+    const mine = cellsOf(ls[to - replace + k].text);
+    return mine.length === head.length && mine.every(Boolean) ? mine : r.map((c, i) => (i ? cap(c.trim()) : c.trim()));
+  })];
   ls.splice(from, to - from, ...all.map((c) => ({ k: 'row' as Kind, text: rowOf(c), deep: 0, on: false, folded: false })));
   return ls.map(write).join('\n');
 }

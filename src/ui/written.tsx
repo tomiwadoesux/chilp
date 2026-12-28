@@ -74,7 +74,9 @@ export function Table({ table: t, scale = 1, faded }: { table: Extract<Block, { 
   const n = Math.max(t.head.length, ...t.rows.map((r) => r.length));
   const longest = Array.from({ length: n }, (_, i) => Math.max(4, ...[t.head, ...t.rows].map((r) => (r[i] ?? '').length)));
   // A column of times stays narrow; a column of sentences takes what is left.
-  const share = longest.map((k) => Math.pow(Math.min(k, 40), 0.72));
+  const share = longest.map((k) => Math.pow(Math.min(k, 40), 1.2));
+  // Every column is at least as wide as its longest word, so no word is ever cut.
+  const least = Array.from({ length: n }, (_, i) => 19 + 9 * scale * Math.min(14, Math.max(...[t.head, ...t.rows].flatMap((r) => (r[i] ?? '').split(/\s+/).map((w) => w.length)))));
   const seen = useRef(t.rows.length);
   const fresh = t.rows.length > seen.current ? t.rows.length - 1 : -1;
   useEffect(() => { seen.current = t.rows.length; }, [t.rows.length]);
@@ -82,7 +84,7 @@ export function Table({ table: t, scale = 1, faded }: { table: Extract<Block, { 
     <View key={i} style={{ flexDirection: 'row', borderTopWidth: i > 0 ? 1 : 0, borderColor: EDGE, opacity: faded === i ? 0.4 : 1 }}>
       {i === fresh + 1 && fresh >= 0 && <Glow />}
       {share.map((f, c) => (
-        <View key={c} style={{ flex: f, paddingHorizontal: 9, paddingTop: 8, paddingBottom: 9, borderLeftWidth: c ? 1 : 0, borderColor: EDGE }}>
+        <View key={c} style={{ flexGrow: f, flexShrink: 1, flexBasis: least[c], paddingHorizontal: 9, paddingTop: 8, paddingBottom: 9, borderLeftWidth: c ? 1 : 0, borderColor: EDGE }}>
           <Text style={{ fontFamily: i === 0 ? fonts.serifBold : fonts.serif, fontSize: 16 * scale, lineHeight: 21 * scale, color: colors.text }}>{cells[c] ?? ''}</Text>
         </View>
       ))}

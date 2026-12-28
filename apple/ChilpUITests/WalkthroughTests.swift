@@ -92,8 +92,9 @@ final class WalkthroughTests: XCTestCase {
         }
         let hide = app.buttons["Hide the keyboard"]
         if hide.exists { tap(hide, "Hide the keyboard", gone: app.keyboards.firstMatch) }
-        if any("Bread").exists {
-            mark("Tick Bread"); any("Bread").tap()
+        let bread = app.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Bread")).firstMatch
+        if bread.exists {
+            mark("Tick Bread"); bread.tap()
             check(any("1 done").waitForExistence(timeout: 4), "Bread is ticked")
             check(any("Ticked Bread").waitForExistence(timeout: 3), "The pill says what changed")
             pause()
@@ -155,8 +156,8 @@ final class WalkthroughTests: XCTestCase {
         tap(any("Text size"), "Text size opens", expect: toList)
         let slider = any("Note size")
         if slider.waitForExistence(timeout: 3) {
-            let y = 1 - 40 / slider.frame.height
-            func at(_ x: CGFloat) -> XCUICoordinate { slider.coordinate(withNormalizedOffset: CGVector(dx: x, dy: y - 0.03)) }
+            // The words above it grow, so where the line is has to be asked each time.
+            func at(_ x: CGFloat) -> XCUICoordinate { slider.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.97 - 40 / slider.frame.height)) }
             mark("Slide the size"); at(0.32).press(forDuration: 0.1, thenDragTo: at(0.9), withVelocity: 220, thenHoldForDuration: 0.3)
             check((slider.value as? String) == "Largest", "Sliding makes the note larger: \(slider.value ?? "")"); pause()
             at(0.88).press(forDuration: 0.1, thenDragTo: at(0.31), withVelocity: 260, thenHoldForDuration: 0.2)
@@ -271,7 +272,7 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["Keep talking"], "Give it a heading", expect: stop)
         pause(2.4)
         tap(stop, "Stop", gone: stop)
-        check(any("Drinks").waitForExistence(timeout: 5), "The heading is there"); pause(1.4)
+        check(any("Drinks").waitForExistence(timeout: 5) && !any("Smaller heading").exists, "The heading is there"); pause(1.4)
         tap(app.buttons["Undo"], "Undo makes it a list again", gone: any("Drinks"))
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))

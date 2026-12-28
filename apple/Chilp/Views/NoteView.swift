@@ -154,6 +154,8 @@ struct NoteView: View {
                 if !keyboard && draft.isEmpty { withAnimation(.house) { typing = false } }
             }
         }
+        // The title waits until the typing is done, so it never changes under someone's hands.
+        .onChange(of: typing) { _, on in if !on { model.nameSoon(noteId) } }
         .onDisappear { model.dropIfUntouched(noteId) }
         .sheet(isPresented: $showSay) { JustSay() }
         .sheet(isPresented: $showLog) { LogSheet(text: model.logText()) }
