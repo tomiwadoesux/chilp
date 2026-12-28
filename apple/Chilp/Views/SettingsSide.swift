@@ -539,6 +539,9 @@ struct SizePage: View {
                     // Ahead of the drag that closes Settings.
                     .highPriorityGesture(DragGesture(minimumDistance: 0)
                         .onChanged { v in
+                            #if DEBUG
+                            if !Self.holding { NSLog("SPEECH slider begins at %.0f", v.location.x) }
+                            #endif
                             Self.holding = true
                             let t = min(4, max(0, (v.location.x - 22) / run * 4))
                             held = t

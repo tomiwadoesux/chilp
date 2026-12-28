@@ -303,6 +303,41 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
+    /// Looks into taps that go missing after a swipe.
+    func testProbe() {
+        open("home", ["-logTouches", "YES"])
+        let edit = app.buttons["Edit"], done = app.buttons["Done"], settings = app.buttons["Settings"], back = app.buttons["Back"]
+        check(settings.waitForExistence(timeout: 15), "Home is up")
+        func tryEdit(_ what: String) {
+            if !edit.exists, back.exists { print("NOTE \(what): a page had opened"); back.tap(); pause(1) }
+            edit.tap(); let ok = done.waitForExistence(timeout: 3)
+            print("NOTE \(what): Edit \(ok ? "heard" : "LOST"), a page is open: \(back.exists)")
+            if ok { done.tap() } else if back.exists { back.tap() }
+            pause(1)
+        }
+        func from(_ a: CGFloat, _ b: CGFloat, _ v: XCUIGestureVelocity) { app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: a)).press(forDuration: 0.02, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: b)), withVelocity: v, thenHoldForDuration: 0); pause() }
+        tryEdit("At rest")
+        mark("a"); app.swipeUp(velocity: .slow); pause(); tryEdit("After the kit's slow swipe up")
+        mark("b"); app.swipeDown(velocity: .slow); pause(); tryEdit("After the kit's slow swipe down")
+        mark("c"); app.swipeUp(velocity: .fast); pause(); tryEdit("After the kit's fast swipe up")
+        mark("d"); app.swipeDown(velocity: .fast); pause(); tryEdit("After the kit's fast swipe down")
+        mark("e"); from(0.7, 0.3, 500); tryEdit("After a drag up")
+        mark("f"); from(0.3, 0.7, 500); tryEdit("After a drag down")
+        mark("g"); from(0.7, 0.3, 3000); tryEdit("After a flick up")
+        mark("h"); from(0.3, 0.7, 3000); tryEdit("After a flick down")
+        // The size slider, twice each way.
+        settings.tap(); pause(); any("Text size").tap(); pause()
+        let slider = any("Note size")
+        if slider.waitForExistence(timeout: 4) {
+            func at(_ x: CGFloat) -> XCUICoordinate { slider.coordinate(withNormalizedOffset: CGVector(dx: x, dy: 0.97 - 40 / slider.frame.height)) }
+            for (n, a, b) in [("right", 0.32, 0.9), ("left", 0.88, 0.31), ("right", 0.32, 0.9), ("left", 0.88, 0.31)] as [(String, CGFloat, CGFloat)] {
+                mark("slide \(n)"); at(a).press(forDuration: 0.1, thenDragTo: at(b), withVelocity: 240, thenHoldForDuration: 0.3); pause()
+                print("NOTE slide \(n): \(slider.exists ? "\(slider.value ?? "")" : "the page has gone") at \(slider.exists ? slider.frame : .zero)")
+                if !slider.exists { break }
+            }
+        }
+    }
+
     /// Pulls a sheet down by its top edge, as a finger does. (The test kit's own swipe on a word in it leaves the next tap unheard; seen on 28 December.)
     func pullDown(_ y: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: 1200, thenHoldForDuration: 0)
