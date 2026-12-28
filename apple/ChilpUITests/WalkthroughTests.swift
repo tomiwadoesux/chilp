@@ -71,6 +71,7 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["Edit"], "A top button answers straight after closing", expect: app.buttons["Done"])
         tap(app.buttons["Done"], "Done on Home, first time", expect: app.buttons["Edit"])
         tap(new, "New note again", expect: pen)
+        print("NOTE pen at \(pen.frame) hittable \(pen.isHittable), mic at \(app.buttons["Say a new note"].frame)")
         let field = app.textFields.firstMatch
         tap(pen, "Pen opens a new note with a field", expect: field)
         check(app.keyboards.firstMatch.waitForExistence(timeout: 5), "The keyboard is up without a second tap")
@@ -80,15 +81,20 @@ final class WalkthroughTests: XCTestCase {
             field.typeText(item)
             pause(0.4)
             field.typeText("\n")
-            check(app.staticTexts[item].waitForExistence(timeout: 6), "\(item) landed in the list")
+            check(any(item).waitForExistence(timeout: 6), "\(item) landed in the list")
             pause(0.6)
         }
         let hide = app.buttons["Hide the keyboard"]
         if hide.exists { tap(hide, "Hide the keyboard", gone: app.keyboards.firstMatch) }
-        if app.staticTexts["Bread"].exists {
-            mark("Tick Bread"); app.staticTexts["Bread"].tap()
+        if any("Bread").exists {
+            mark("Tick Bread"); any("Bread").tap()
             check(any("1 done").waitForExistence(timeout: 4), "Bread is ticked")
+            check(any("Ticked Bread").waitForExistence(timeout: 3), "The pill says what changed")
             pause()
+            tap(app.buttons["Undo"], "Undo puts it back", expect: any("0 done"))
+            mark("Tap the empty page to type"); app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.6)).tap()
+            check(app.keyboards.firstMatch.waitForExistence(timeout: 5), "Tapping the page brings the keyboard")
+            if hide.exists { tap(hide, "Hide the keyboard again", gone: app.keyboards.firstMatch) }
         }
         tap(back, "Back from the note", expect: settings)
         check(page("New list").waitForExistence(timeout: 3) && page("New list").frame.minX < 40, "The new note is the first page")
@@ -106,10 +112,10 @@ final class WalkthroughTests: XCTestCase {
         let lists = app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Lists, ")).firstMatch
         tap(lists, "Open the Lists folder", expect: any("last changed"))
         pause(1)
-        tap(app.buttons["List view"], "Switch to list")
-        check(app.buttons["List view"].isSelected, "List view is on")
-        tap(app.buttons["Box view"], "Switch to boxes")
-        check(app.buttons["Box view"].isSelected, "Box view is on")
+        let boxes = app.buttons["Boxes. Tap for lines"], lines = app.buttons["Lines. Tap for boxes"]
+        if boxes.exists { tap(boxes, "The view button goes to lines", expect: lines); tap(lines, "And back to boxes", expect: boxes) }
+        else { tap(lines, "The view button goes to boxes", expect: boxes) }
+        mark("scroll"); app.swipeUp(velocity: .slow); pause(1.2); app.swipeDown(velocity: .fast); pause()
         tap(back, "Back from the folder", expect: app.staticTexts["Stacks"], gone: any("last changed"))
 
         // New folder.
@@ -124,15 +130,42 @@ final class WalkthroughTests: XCTestCase {
         tap(back, "Back from All folders", expect: settings)
 
         // Settings, search, recent.
-        tap(settings, "Settings opens", expect: app.buttons["Close"])
+        let close = app.buttons["Close settings"]
+        tap(settings, "Settings opens from the left", expect: close)
         pause(1)
-        tap(app.buttons["Close"], "Settings closes", gone: app.buttons["Close"])
+        mark("scroll"); app.swipeUp(velocity: .slow); pause(1.4); app.swipeDown(velocity: .slow); pause()
+        tap(any("Text size"), "Text size opens", expect: app.buttons["Back to settings"])
+        tap(app.buttons["Larger"], "Larger is chosen")
+        tap(app.buttons["Default"], "Back to the default size")
+        tap(app.buttons["Back to settings"], "Back to the list of settings", expect: close)
+        tap(close, "Settings closes", gone: close)
+        mark("Drag Settings in from the edge")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.005, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.8, dy: 0.5)), withVelocity: 260, thenHoldForDuration: 0.1)
+        check(close.waitForExistence(timeout: 4) && close.frame.minX > 5, "Settings follows a drag from the edge")
+        pause()
+        mark("Drag Settings out")
+        app.coordinate(withNormalizedOffset: CGVector(dx: 0.9, dy: 0.7)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.1, dy: 0.7)), withVelocity: 300, thenHoldForDuration: 0.1)
+        check(close.waitForNonExistence(timeout: 4), "A drag to the left closes it")
+        pause()
         mark("scroll"); app.swipeDown(velocity: .slow); pause()
         tap(app.buttons["Edit"], "Edit on Home", expect: app.buttons["Done"])
         tap(app.buttons["Done"], "Done on Home", expect: app.buttons["Edit"])
         tap(seeAll.firstMatch, "See all recent", expect: app.staticTexts["Every note, newest first"])
+        tap(app.buttons["Edit"], "Edit on Recent notes", expect: app.buttons["Select all"])
+        tap(any("Dinner for six"), "Select a note", expect: any("1 note selected"))
+        tap(app.buttons["Done"], "Done on Recent notes", expect: app.buttons["Edit"])
         tap(back, "Back from Recent", expect: settings)
         tap(any("Search anything"), "Search opens", expect: back)
+        let type = app.buttons["Type instead"]
+        if type.waitForExistence(timeout: 2) { tap(type, "Type instead", expect: app.keyboards.firstMatch) }
+        let find = app.textFields.firstMatch
+        if find.waitForExistence(timeout: 4) {
+            mark("Type a search"); find.typeText("deposit")
+            check(any("Call notes").waitForExistence(timeout: 4), "The note with the word comes up")
+            pause(1.4)
+            tap(any("Call notes"), "Open what was found", expect: app.buttons["Note menu"])
+            tap(back, "Back to the search", expect: any("Clear search"))
+        }
         tap(back, "Back from Search", expect: settings)
 
         // The system gesture: swipe from the left edge.
@@ -165,8 +198,8 @@ final class WalkthroughTests: XCTestCase {
         for w in ["milk", "eggs", "beans"] { check(any(w).waitForExistence(timeout: 20), "\(w) shows on the white while talking") }
         pause(0.8)
         tap(app.buttons["Stop"], "Tap to stop settles into a note", expect: app.buttons["Back"])
-        check(app.staticTexts["Oat milk"].waitForExistence(timeout: 4), "Oat milk is a line in the new note")
-        check(app.staticTexts["Eggs"].exists, "Eggs is a line in the new note")
+        check(any("Oat milk").waitForExistence(timeout: 4), "Oat milk is a line in the new note")
+        check(any("Eggs").exists, "Eggs is a line in the new note")
         print("NOTE on screen: " + app.staticTexts.allElementsBoundByIndex.prefix(30).map { $0.label }.joined(separator: " | "))
         pause(1.2)
         tap(app.buttons["Back"], "Back from the spoken note", expect: settings)
@@ -176,7 +209,7 @@ final class WalkthroughTests: XCTestCase {
         // Hold from Home, let go to finish.
         mark("Hold to talk"); new.press(forDuration: hold)
         check(app.buttons["Back"].waitForExistence(timeout: 8), "Letting go settles into a note")
-        check(app.staticTexts["Oat milk"].waitForExistence(timeout: 4), "The held words are in the note")
+        check(any("Oat milk").waitForExistence(timeout: 4), "The held words are in the note")
         pause(1.2)
         tap(app.buttons["Back"], "Back again", expect: settings)
         // Listening, then a change of mind.
@@ -186,8 +219,15 @@ final class WalkthroughTests: XCTestCase {
         check(new.waitForExistence(timeout: 5), "A tap outside cancels listening")
         check(!app.buttons["Back"].exists, "Cancelling makes no note")
         pause(1)
-        tap(settings, "Settings answers after cancelling", expect: app.buttons["Close"])
-        tap(app.buttons["Close"], "Settings closes", gone: app.buttons["Close"])
+        tap(settings, "Settings answers after cancelling", expect: app.buttons["Close settings"])
+        tap(app.buttons["Close settings"], "Settings closes", gone: app.buttons["Close settings"])
+        // Ask Search out loud.
+        tap(any("Search anything"), "Search listens", expect: app.buttons["Stop"])
+        pause(Double(min(hold, 7)))
+        if app.buttons["Stop"].exists { tap(app.buttons["Stop"], "Stop asking", expect: app.buttons["Ask again"]) }
+        print("NOTE search: " + app.staticTexts.allElementsBoundByIndex.prefix(12).map { $0.label }.joined(separator: " | "))
+        pause(1.5)
+        tap(app.buttons["Back"], "Back from the spoken search", expect: settings)
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }

@@ -59,7 +59,7 @@ struct ComposeButton: View {
     let found: (CGPoint) -> Void
 
     var body: some View {
-        ZStack(alignment: .bottom) {
+        VStack(spacing: 12) {
             Button { model.composePen() } label: {
                 Image(systemName: "pencil").font(.system(size: 21, weight: .medium)).foregroundStyle(Ink.ink)
                     .frame(width: 56, height: 56)
@@ -73,10 +73,12 @@ struct ComposeButton: View {
             .scaleEffect(state == .open || calm ? 1 : 0.6)
             .opacity(state == .open ? 1 : 0)
             .animation(.easeOut(duration: 0.2), value: state == .open)
-            .offset(y: state == .open || calm ? -68 : 0)
+            // Open, it lies exactly where it is laid out, so a finger finds it where the eye does. Closed, it waits behind the button.
+            .offset(y: state == .open || calm ? 0 : 68)
             .animation(calm ? .easeOut(duration: 0.2) : .spring(duration: 0.42, bounce: 0.3), value: state == .open)
             .allowsHitTesting(state == .open)
             .accessibilityHidden(state != .open)
+            .zIndex(0)
 
             MicKey(face: state == .idle ? .new : state == .hear ? .stop : .mic,
                    label: state == .hear ? "Stop" : state == .open ? "Say a new note" : "New note",
@@ -93,9 +95,9 @@ struct ComposeButton: View {
                    // On the open mic a tap means listen, which it is already doing. On New note a tap means open.
                    slip: { if model.heldFromRest { model.composeCancel(); model.composeOpen() } })
                 .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { found(CGPoint(x: $0.midX, y: $0.midY)) }
+                .zIndex(1)
         }
-        // Tall enough to hold the pen too: a tap on something drawn outside its frame falls through to the page.
-        .frame(width: 56, height: 124, alignment: .bottom)
+        .frame(width: 56)
     }
 }
 
@@ -165,6 +167,8 @@ struct MicKey: View {
         strayed = false
         guard face != .stop else { return }
         model.warmMic()
+        // "Tap only" in Settings: a long press is just a slow tap.
+        guard Prefs.mode != 2 else { return }
         wait = Task {
             try? await Task.sleep(for: .milliseconds(260))
             guard !Task.isCancelled else { return }
@@ -178,7 +182,8 @@ struct MicKey: View {
         let time = down
         down = 1; landed = nil
         if held { held = false; if time < 0.24 { slip() } else { letGo() }; return }
-        if !strayed { tap() }
+        // "Hold only" in Settings: the mic does not start on a tap.
+        if !strayed, !(Prefs.mode == 1 && face == .mic) { tap() }
     }
 }
 

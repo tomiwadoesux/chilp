@@ -104,6 +104,8 @@ final class AppModel {
     /// The step the app was on if it closed unexpectedly last time. Shown in Settings.
     var lastCrash = ""
     var lastTiming: Timing?
+    /// What just changed in the open note, in a few words, for the pill beside the mic. Empty when there is nothing to undo.
+    var change = ""
     var lastNote = ""
     var tick = 0
     var warn = 0
@@ -112,6 +114,13 @@ final class AppModel {
     /// Where the app is. Voice commands move this as well as taps.
     var path: [Route] = []
     var searchQuery = ""
+    /// Talking to Search: the words go to it, and never into a note.
+    var asking = false
+    /// Finished phrases said to Search.
+    var asked: [String] = []
+    /// A picture of the page Search was opened from, and the field it grew out of.
+    var searchBack: UIImage?
+    var searchFrom: CGRect?
 
     private var history: [String: [ListState]] = [:]
     private var bodyHistory: [String: [String]] = [:]
@@ -316,10 +325,29 @@ final class AppModel {
         }
     }
 
+    func pinSelected(_ on: Bool) {
+        for i in notes.indices where selected.contains(notes[i].id) && notes[i].pinned != on {
+            // Home holds three pins.
+            if on && notes.filter({ $0.pinned }).count >= 3 { warn += 1; break }
+            notes[i].pinned = on
+        }
+        selected = []; editing = false
+        save()
+    }
+
+    func moveSelected(to folder: String) {
+        for i in notes.indices where selected.contains(notes[i].id) { notes[i].folder = folder }
+        selected = []; editing = false
+        save()
+    }
+
+    /// Every note as plain text, one after another.
+    var exportText: String { notes.sorted { $0.updatedAt > $1.updatedAt }.map { "# " + $0.plainText }.joined(separator: "\n\n") }
+
     @discardableResult
     func addNote(in folder: String, title: String? = nil, kind: String = "list") -> Note {
         let title = title ?? (kind == "poem" ? "New poem" : kind == "text" ? "New note" : "New list")
-        let note = Note(title: title, folder: folder, list: ListState(title: title), kind: kind)
+        let note = Note(title: title, folder: folder, list: ListState(title: title, grouped: kind == "list" && Prefs.sorted), kind: kind)
         notes.append(note)
         save()
         return note
@@ -330,6 +358,14 @@ final class AppModel {
         if !notes[i].pinned && notes.filter({ $0.pinned }).count >= 3 { warn += 1; return }
         notes[i].pinned.toggle()
         save()
+    }
+
+    func move(_ id: String, to folder: String) {
+        guard let i = notes.firstIndex(where: { $0.id == id }), notes[i].folder != folder else { return }
+        notes[i].folder = folder
+        lastNote = "Moved to \(folder)"; change = ""
+        save()
+        tick += 1
     }
 
     func delete(_ id: String) {
@@ -359,11 +395,13 @@ final class AppModel {
         history[noteId] = h
         notes[i].list.items[j].checked.toggle()
         notes[i].updatedAt = .now
+        change = (notes[i].list.items[j].checked ? "Ticked " : "Unticked ") + notes[i].list.items[j].name
         save()
         tick += 1
     }
 
     func undoLast(_ id: String) {
+        change = ""; transcript = ""; lastNote = ""
         if let i = notes.firstIndex(where: { $0.id == id }), notes[i].isWritten {
             guard var b = bodyHistory[id], let prev = b.popLast() else { warn += 1; return }
             notes[i].body = prev
@@ -409,7 +447,7 @@ final class AppModel {
         if let data = try? JSONEncoder().encode(notes) { try? data.write(to: file, options: .atomic) }
     }
 
-    func open(_ note: Note) { openNoteId = note.id }
+    func open(_ note: Note) { openNoteId = note.id; change = "" }
 
     // MARK: the loop
 
@@ -427,6 +465,9 @@ final class AppModel {
         default: break
         }
     }
+
+    /// Set by a cancel, until listening starts again.
+    private var discard = false
 
     /// The mic was tapped before speech was ready; start as soon as it is.
     var listenWhenReady = false
@@ -453,6 +494,7 @@ final class AppModel {
 
     func startListening() {
         guard phase == .idle else { return }
+        discard = false
         transcript = ""; liveTranscript = ""; lastNote = ""
         phase = .listening
         crumb("listen-start")
@@ -464,7 +506,7 @@ final class AppModel {
                     onSegment: { [weak self] said in self?.heard(said) },
                     onFail: { [weak self] why in self?.speechFailed(why) })
                 // The microphone is running: this is the moment to feel it.
-                if phase == .listening { startTap.impactOccurred() }
+                if phase == .listening && Prefs.buzzes { startTap.impactOccurred() }
                 crumb("listening:\(speech.engineName)")
             } catch {
                 crumb("")
@@ -510,7 +552,9 @@ final class AppModel {
     /// A finished phrase, spoken or typed. Phrases are handled one at a time, in order.
     func heard(_ said: String) {
         let t = said.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !t.isEmpty else { return }
+        // The recogniser hands over its last words a moment after it is told to stop. After a cancel they are not wanted.
+        guard !t.isEmpty, !discard else { return }
+        if asking { asked.append(t); return }
         // Said into the New note button: keep the words on the white until the talking is done.
         if compose == .hear { spoken.append(t); return }
         queue.append(t)
@@ -570,7 +614,7 @@ final class AppModel {
             path = [.folder(AppCommands.resolve(name, in: folders.map { $0.name }) ?? name)]
             return (true, "Made the stack \(name)")
         case .newList(let title, let folder):
-            var target = currentFolder ?? "Inbox"
+            var target = currentFolder ?? Prefs.home
             if let folder {
                 if let f = AppCommands.resolve(folder, in: folders.map { $0.name }) { target = f }
                 else { addFolder(folder); target = folder }
@@ -579,7 +623,7 @@ final class AppModel {
             path.append(.note(n.id))
             return (true, "New list in \(target)")
         case .newNote(let kind, let title, let folder):
-            var target = currentFolder ?? "Inbox"
+            var target = currentFolder ?? Prefs.home
             if let folder {
                 if let f = AppCommands.resolve(folder, in: folders.map { $0.name }) { target = f }
                 else { addFolder(folder); target = folder }
@@ -611,6 +655,7 @@ final class AppModel {
             return (true, "Renamed to \(title)")
         case .search(let q):
             searchQuery = q
+            searchFrom = nil; searchBack = nil
             if path.last != .search { path.append(.search) }
             return (true, "Searching for “\(q)”")
         }
@@ -629,7 +674,7 @@ final class AppModel {
         let noteId: String
         if let id = currentNoteId { noteId = id }
         else {
-            let fresh = addNote(in: currentFolder ?? "Inbox")
+            let fresh = addNote(in: currentFolder ?? Prefs.home)
             noteId = fresh.id
             path.append(.note(fresh.id))
         }
@@ -637,6 +682,7 @@ final class AppModel {
         let note = notes[idx]
         if note.isWritten {
             lastNote = say(note.id, said)
+            change = lastNote
             lastTiming = Timing(sttMs: 0, totalMs: 0, source: .code)
             turns += 1
             tick += 1
@@ -654,6 +700,7 @@ final class AppModel {
         history[note.id] = result.result.history
         lastTiming = result.timing
         lastNote = result.note
+        change = result.result.applied.compactMap { Self.told($0) }.last ?? ""
         turns += 1
         save()
         log(before: before, result: result, said: said)
@@ -661,16 +708,40 @@ final class AppModel {
         crumb("listening")
     }
 
+    /// One change to a list, said back in a few words.
+    static func told(_ op: Op) -> String? {
+        func few(_ n: [String]) -> String {
+            switch n.count {
+            case 0: return ""
+            case 1: return n[0]
+            case 2: return n[0] + " and " + n[1]
+            default: return n[0] + ", " + n[1] + " and \(n.count - 2) more"
+            }
+        }
+        switch op {
+        case .add(let items): return "Added " + few(items.map { $0.name })
+        case .check(let n): return "Ticked " + few(n)
+        case .uncheck(let n): return "Unticked " + few(n)
+        case .remove(let n): return "Removed " + few(n)
+        case .rename(let a, let b): return "Changed \(a) to \(b)"
+        case .move(let item, let to): return "Moved \(item) to the \(to.rawValue)"
+        case .regroup(let by): return by == .section ? "Sorted the list" : "Back in spoken order"
+        case .clear: return "Cleared the list"
+        case .undo, .noop: return nil
+        }
+    }
+
     /// A typed line goes into the note as it is. Only clear list commands ("tick milk") are carried out.
     func typed(_ line: String, in noteId: String) {
         let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !t.isEmpty, let i = notes.firstIndex(where: { $0.id == noteId }) else { return }
-        if notes[i].isWritten { lastNote = say(noteId, t); tick += 1; return }
+        if notes[i].isWritten { lastNote = say(noteId, t); change = lastNote; tick += 1; return }
         let ops = Router.route(t, pointers: Pointers(notes[i].list.items)) ?? Router.route("add " + t) ?? [.add([NewItem(name: t)])]
         let hist = history[noteId] ?? []
         let r = Ops.apply(ops, to: notes[i].list, history: hist)
         notes[i].list = r.state
         notes[i].updatedAt = .now
+        change = r.applied.compactMap { Self.told($0) }.last ?? ""
         history[noteId] = r.history
         save()
         tick += 1
@@ -702,6 +773,44 @@ final class AppModel {
             Task { let r = await speech.stop(); if !done { done = true; c.resume(returning: r) } }
             Task { try? await Task.sleep(for: .seconds(3)); if !done { done = true; c.resume(returning: live) } }
         }
+    }
+
+    // MARK: Search
+
+    /// Search opens where it was tapped: the page is photographed, and the white grows out of the field over that picture.
+    func openSearch(from field: CGRect) {
+        searchQuery = ""; asked = []
+        searchFrom = field
+        if let w = UIApplication.shared.connectedScenes.compactMap({ ($0 as? UIWindowScene)?.keyWindow }).first {
+            let f = UIGraphicsImageRendererFormat(); f.scale = 2; f.opaque = true
+            searchBack = UIGraphicsImageRenderer(size: w.bounds.size, format: f).image { _ in w.drawHierarchy(in: w.bounds, afterScreenUpdates: false) }
+        }
+        var t = Transaction(); t.disablesAnimations = true
+        withTransaction(t) { path.append(.search) }
+    }
+
+    func askStart() {
+        asked = []; liveTranscript = ""
+        asking = true
+        if phase != .listening { micTap() }
+    }
+
+    /// Stop asking. What was heard, or nothing.
+    func askStop() async -> String {
+        listenWhenReady = false
+        if phase == .listening { stopListening() }
+        while phase == .transcribing || phase == .thinking { try? await Task.sleep(for: .milliseconds(30)) }
+        asking = false
+        let all = asked.joined(separator: " ")
+        asked = []; liveTranscript = ""
+        return all
+    }
+
+    func askCancel() {
+        listenWhenReady = false
+        guard asking else { return }
+        discard = true
+        Task { _ = await askStop() }
     }
 
     // MARK: the New note button
@@ -768,6 +877,7 @@ final class AppModel {
         compose = .idle
         spoken = []
         guard was == .listening else { return }
+        discard = true
         phase = .transcribing
         Task {
             await startTask?.value
@@ -787,7 +897,7 @@ final class AppModel {
     /// The pen: the same new note, with the keyboard up.
     func composePen() {
         guard compose == .open else { return }
-        let n = addNote(in: currentFolder ?? "Inbox")
+        let n = addNote(in: currentFolder ?? Prefs.home)
         freshId = n.id
         wantsKeyboard = true
         handOver(n.id)
@@ -802,7 +912,7 @@ final class AppModel {
         // "Open lists", "new poem": the button also takes orders.
         if let cmd = AppCommands.parse(whole) {
             let out = perform(cmd)
-            transcript = whole; lastNote = out.note; lastTiming = nil
+            transcript = whole; lastNote = out.note; lastTiming = nil; change = ""
             if out.ok { tick += 1 } else { warn += 1 }
             compose = .idle
             return
@@ -815,7 +925,8 @@ final class AppModel {
             let r = Ops.apply(ops, to: list, history: hist)
             list = r.state; hist = r.history
         }
-        let n = addNote(in: currentFolder ?? "Inbox", kind: isList && !list.items.isEmpty ? "list" : "text")
+        let n = addNote(in: currentFolder ?? Prefs.home, kind: isList && !list.items.isEmpty ? "list" : "text")
+        list.grouped = n.list.grouped
         if n.kind == "list", let i = notes.firstIndex(where: { $0.id == n.id }) { notes[i].list = list; history[n.id] = hist; save() }
         else { for p in said { _ = say(n.id, p) } }
         freshId = n.id

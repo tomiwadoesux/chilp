@@ -1,10 +1,11 @@
 import SwiftUI
 import ChilpCore
 
-/// One note. The list sits straight on the paper, in the order it was spoken.
+/// One note, laid out plainly: one left edge, a bold title, text at 19 on a 26 line, and a blank line between parts.
 struct NoteView: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
+    @AppStorage(Prefs.size) private var scale = 1.0
     let noteId: String
     /// Just made from what was said: its lines rise into place once.
     @State private var fresh: Bool
@@ -17,6 +18,12 @@ struct NoteView: View {
     @FocusState private var keyboard: Bool
 
     var note: Note? { model.notes.first { $0.id == noteId } }
+    var listening: Bool { model.phase == .listening }
+
+    /// What to add between lines so that each one is 26 high at the normal size.
+    func air(_ name: String, _ size: CGFloat, _ line: CGFloat) -> CGFloat {
+        max(0, line * scale - (UIFont(name: name, size: size * scale)?.lineHeight ?? line * scale))
+    }
 
     var body: some View {
         ZStack(alignment: .bottom) {
@@ -25,33 +32,45 @@ struct NoteView: View {
             ScrollView {
                 if let note {
                     VStack(alignment: .leading, spacing: 0) {
-                        Text(note.title).font(Face.serif(32, bold: true)).foregroundStyle(Ink.text)
+                        Text(note.title).font(Face.serif(28, bold: true)).foregroundStyle(Ink.text)
                         HStack(alignment: .center) {
                             Text(subtitle(note)).font(Face.ui(13)).foregroundStyle(Ink.soft)
                             Spacer()
                             if !note.list.items.isEmpty && !note.isWritten { sortButton(note) }
                         }
-                        .padding(.top, 2).padding(.bottom, 12)
+                        .padding(.top, 2).padding(.bottom, note.isWritten ? 14 : 10)
 
-                        // Plain text: paragraphs in Newsreader. A poem: its own lines, in italic, with a gap between verses.
-                        if note.kind == "text" {
-                            ForEach(Array(note.paragraphs.enumerated()), id: \.offset) { _, p in
-                                Text(p).font(Face.serif(19)).lineSpacing(6).foregroundStyle(Ink.text).padding(.bottom, 18)
-                                    .transition(.blurReplace)
+                        // Plain text: paragraphs in Newsreader. A poem: its own lines, in italic. A blank line between parts.
+                        if note.isWritten {
+                            VStack(alignment: .leading, spacing: 0) {
+                                if note.kind == "text" {
+                                    ForEach(Array(note.paragraphs.enumerated()), id: \.offset) { i, p in
+                                        Text(p).font(Face.serif(19 * scale)).lineSpacing(air("Newsreader-Regular", 19, 26)).foregroundStyle(Ink.text)
+                                            .padding(.top, i == 0 ? 0 : 26 * scale)
+                                            .transition(.blurReplace)
+                                    }
+                                } else {
+                                    ForEach(Array(note.poemLines.enumerated()), id: \.offset) { _, l in
+                                        if l.isEmpty { Color.clear.frame(height: 26 * scale) }
+                                        else {
+                                            Text(l).font(Face.italic(19 * scale)).lineSpacing(air("Newsreader-Italic", 19, 28)).foregroundStyle(Ink.text)
+                                                .frame(minHeight: 28 * scale, alignment: .leading).transition(.blurReplace)
+                                        }
+                                    }
+                                }
                             }
-                        } else if note.kind == "poem" {
-                            ForEach(Array(note.poemLines.enumerated()), id: \.offset) { _, l in
-                                if l.isEmpty { Color.clear.frame(height: 22) }
-                                else { Text(l).font(Face.italic(19)).foregroundStyle(Ink.text).frame(minHeight: 31, alignment: .leading).transition(.blurReplace) }
-                            }
+                            .frame(maxWidth: .infinity, alignment: .leading)
+                            .contentShape(Rectangle())
+                            .onTapGesture { startTyping() }
+                            .accessibilityHint("Double tap to type")
                         }
 
-                        if note.list.items.isEmpty && note.body.isEmpty && model.phase != .listening && !typing {
+                        if note.list.items.isEmpty && note.body.isEmpty && !listening && !typing {
                             VStack(alignment: .leading, spacing: 4) {
                                 Text("Tap the mic and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
-                                Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
+                                Text("Or tap here to type.").font(Face.ui(15)).foregroundStyle(Ink.soft)
                             }
-                            .padding(.top, 40)
+                            .padding(.top, 14)
                         }
 
                         ForEach(note.isWritten ? [] : groups(note.list), id: \.title) { g in
@@ -61,80 +80,64 @@ struct NoteView: View {
                             ForEach(Array(g.items.enumerated()), id: \.element.id) { i, item in
                                 HStack(spacing: 12) {
                                     Image(systemName: item.checked ? "checkmark.circle.fill" : "circle")
-                                        .font(.system(size: 21, weight: .light)).foregroundStyle(item.checked ? Ink.soft : Ink.ink)
+                                        .font(.system(size: 20 * scale, weight: .light)).foregroundStyle(Ink.ink)
                                         .contentTransition(.symbolEffect(.replace))
                                         .symbolEffect(.bounce, value: item.checked)
                                     Text(item.name)
-                                        .font(Face.serif(19))
+                                        .font(Face.serif(19 * scale))
                                         .strikethrough(item.checked)
                                         .foregroundStyle(item.checked ? Ink.soft : Ink.text)
                                     Spacer()
                                     if let q = item.qty, !q.isEmpty { Text(q).font(Face.ui(13)).foregroundStyle(Ink.soft).monospacedDigit() }
                                 }
-                                .frame(minHeight: 46)
+                                .frame(minHeight: 36 * scale)
                                 .contentShape(Rectangle())
                                 .onTapGesture { model.toggleItem(noteId, item.id) }
+                                .accessibilityAddTraits(item.checked ? [.isButton, .isSelected] : .isButton)
                                 .modifier(SettleIn(order: i, on: fresh))
                                 .transition(.blurReplace.combined(with: .offset(y: 6)))
-                                if i < g.items.count - 1 { Rectangle().fill(Ink.rule).frame(height: 1) }
                             }
-                        }
-                        if model.phase == .listening {
-                            HStack(alignment: .firstTextBaseline, spacing: 10) {
-                                Circle().fill(Ink.live).frame(width: 7, height: 7)
-                                Text(model.liveTranscript.isEmpty ? "Listening" : model.liveTranscript)
-                                    .font(note.kind == "poem" ? Face.italic(19) : Face.serif(19)).foregroundStyle(Ink.soft)
-                                    .contentTransition(.interpolate)
-                            }
-                            .frame(minHeight: 46, alignment: .leading)
-                            .padding(.top, 4)
-                            .animation(.house, value: model.liveTranscript)
-                        }
-                        if typing {
-                            TextField(note.isWritten ? "Type, then return" : "Type an item, then return", text: $draft)
-                                .font(Face.ui(17)).foregroundStyle(Ink.text)
-                                .padding(.horizontal, 16).frame(height: 50)
-                                .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                                .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
-                                .focused($keyboard)
-                                .submitLabel(.next)
-                                .onSubmit { let t = draft; draft = ""; model.typed(t, in: noteId); keyboard = true }
-                                .padding(.top, 14)
-                                .transition(.opacity)
                         }
                     }
-                    .padding(.horizontal, 20)
-                    .padding(.top, 58)
-                    .padding(.bottom, typing ? 90 : 170)
+                    .padding(.horizontal, 24)
+                    .padding(.top, 18)
+                    .padding(.bottom, typing ? 80 : listening ? 270 : 150)
+                    // The empty page under the words: tap it to type.
+                    .frame(maxWidth: .infinity, minHeight: 560, alignment: .top)
+                    .background { Color.clear.contentShape(Rectangle()).onTapGesture { startTyping() }.accessibilityElement().accessibilityAddTraits(.isButton).accessibilityLabel("Type here") }
                     .animation(.house, value: note.list)
                     .animation(.house, value: note.body)
+                    .animation(.house, value: typing)
                     Color.clear.frame(height: 1).id("end")
                 }
             }
             .scrollIndicators(.hidden)
             .scrollDismissesKeyboard(.interactively)
+            .softTop {
+                TopBar {
+                    BackChip()
+                } trailing: {
+                    Menu {
+                        Button(note?.pinned == true ? "Unpin note" : "Pin note", systemImage: "pin") { model.togglePin(noteId) }
+                        Menu("Move to stack", systemImage: "square.stack") {
+                            ForEach(model.folders, id: \.name) { f in Button(f.name) { model.move(noteId, to: f.name) } }
+                        }
+                        if let note { ShareLink(item: note.plainText) { Label("Share", systemImage: "square.and.arrow.up") } }
+                        Button("Copy as text", systemImage: "doc.on.doc") { if let note { UIPasteboard.general.string = note.plainText } }
+                        Button("Session log", systemImage: "list.bullet.rectangle") { showLog = true }
+                        Button("Delete note", systemImage: "trash", role: .destructive) { confirmDelete = true }
+                    } label: { ChipIcon(systemName: "ellipsis") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Note menu")
+                }
+            }
             // New words stay in sight as they land.
             .onChange(of: note?.list.items.count) { old, new in if (new ?? 0) > (old ?? 0) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } } }
             .onChange(of: note?.body) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } }
-            .onChange(of: model.phase == .listening) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } }
+            .onChange(of: listening) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } }
             }
 
-            BottomFade().frame(height: typing ? 110 : 158).ignoresSafeArea(edges: .bottom)
+            BottomFade()
+            NoteHeard(on: listening)
             bottomBar
-        }
-        .overlay(alignment: .top) {
-            HStack {
-                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Back")
-                Spacer()
-                Menu {
-                    Button(note?.pinned == true ? "Unpin note" : "Pin note", systemImage: "pin") { model.togglePin(noteId) }
-                    if let note { ShareLink(item: plainText(note)) { Label("Share", systemImage: "square.and.arrow.up") } }
-                    Button("Copy as text", systemImage: "doc.on.doc") { if let note { UIPasteboard.general.string = plainText(note) } }
-                    Button("Session log", systemImage: "list.bullet.rectangle") { showLog = true }
-                    Button("Delete note", systemImage: "trash", role: .destructive) { confirmDelete = true }
-                } label: { ChipIcon(systemName: "ellipsis") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Note menu")
-            }
-            .padding(.horizontal, 16).padding(.top, 4)
         }
         .toolbar(.hidden, for: .navigationBar)
         .task {
@@ -194,29 +197,43 @@ struct NoteView: View {
         .sensoryFeedback(.selection, trigger: sorted)
     }
 
-    var bottomBar: some View {
-        VStack(spacing: 10) {
-            TranscriptStrip(noteId: noteId)
-                .animation(.house, value: model.phase)
-                .animation(.house, value: model.transcript)
-            HStack {
-                Button { if typing { stopTyping() } else { startTyping() } } label: {
-                    Image(systemName: typing ? "keyboard.chevron.compact.down" : "pencil").font(.system(size: 17, weight: .medium)).foregroundStyle(Ink.ink)
+    /// The small round mic, and beside it what just changed, with Undo. While typing it is the field and its arrow.
+    @ViewBuilder var bottomBar: some View {
+        if typing {
+            HStack(spacing: 10) {
+                TextField(note?.isWritten == true ? "Type, then return" : "Type an item, then return", text: $draft)
+                    .font(Face.ui(16)).foregroundStyle(Ink.text)
+                    .padding(.horizontal, 16).frame(height: 44)
+                    .background(Ink.card, in: Capsule())
+                    .overlay(Capsule().strokeBorder(Ink.ink, lineWidth: 1.5))
+                    .focused($keyboard)
+                    .submitLabel(.next)
+                    .onSubmit(send)
+                Button { if draft.isEmpty { stopTyping() } else { send() } } label: {
+                    Image(systemName: draft.isEmpty ? "keyboard.chevron.compact.down" : "arrow.up").font(.system(size: 17, weight: .semibold)).foregroundStyle(Ink.paper)
                         .contentTransition(.symbolEffect(.replace))
-                        .frame(width: 44, height: 44).glassEffect(.regular, in: .circle)
-                        .contentShape(Circle())
+                        .frame(width: 44, height: 44).background(Ink.ink, in: Circle())
                 }
                 .buttonStyle(Press(scale: 0.9))
-                .accessibilityLabel(typing ? "Hide the keyboard" : "Type instead")
-                Spacer()
-                TalkButton { if typing { stopTyping() } }
+                .accessibilityLabel(draft.isEmpty ? "Hide the keyboard" : "Add this line")
             }
+            .padding(.horizontal, 16).padding(.bottom, 10)
+            .transition(.opacity)
+        } else {
+            HStack(spacing: 16) {
+                ChangePill(noteId: noteId)
+                Spacer(minLength: 0)
+                TalkButton()
+            }
+            .padding(.horizontal, 16).padding(.bottom, 10)
+            .transition(.opacity)
         }
-        .padding(.horizontal, 16)
-        .padding(.bottom, 10)
     }
 
+    func send() { let t = draft; draft = ""; model.typed(t, in: noteId); keyboard = true }
+
     func startTyping() {
+        guard !typing, !listening else { return }
         withAnimation(.house) { typing = true }
         Task { try? await Task.sleep(for: .milliseconds(60)); keyboard = true }
     }
@@ -230,8 +247,6 @@ struct NoteView: View {
         return when + " · \(n.list.items.count) item\(n.list.items.count == 1 ? "" : "s"), \(n.done) done"
     }
 
-    func plainText(_ n: Note) -> String { n.plainText }
-
     struct Bucket { let title: String; let items: [Item] }
 
     /// Spoken order unless sorted. Anything the sorter cannot place goes under "Others".
@@ -243,7 +258,91 @@ struct NoteView: View {
     }
 }
 
-/// What was heard, plus Undo. While listening it turns red with a small landing dot.
+/// What just changed, in a glass pill, with Undo. It also says when something was not understood, and then goes away.
+struct ChangePill: View {
+    @Environment(AppModel.self) private var model
+    let noteId: String
+
+    var problem: String? { if case .error(let e) = model.phase { return e }; return nil }
+    var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
+    var text: String {
+        if let problem { return problem }
+        if model.phase == .listening { return "" }
+        if busy { return "Writing" }
+        if !model.change.isEmpty { return model.change }
+        if !model.lastNote.isEmpty { return model.lastNote }
+        return model.transcript.isEmpty ? "" : "“\(model.transcript)”"
+    }
+    var canUndo: Bool { problem == nil && !busy && !model.change.isEmpty }
+
+    var body: some View {
+        ZStack {
+            if !text.isEmpty {
+                HStack(spacing: 8) {
+                    Text(text).font(Face.ui(14)).foregroundStyle(Ink.soft).lineLimit(1).contentTransition(.opacity)
+                    Spacer(minLength: 0)
+                    if canUndo {
+                        Button { withAnimation(.house) { model.undoLast(noteId) } } label: {
+                            Text("Undo").font(Face.ui(14, .semibold)).foregroundStyle(Ink.ink)
+                                .padding(.horizontal, 14).frame(height: 32)
+                                .overlay(Capsule().strokeBorder(Ink.ink.opacity(0.18), lineWidth: 1))
+                                .contentShape(Rectangle().inset(by: -6))
+                        }
+                        .buttonStyle(Press())
+                    }
+                }
+                .padding(.leading, 16).padding(.trailing, canUndo ? 6 : 16)
+                .frame(height: 44)
+                .glassEffect(.regular, in: .capsule)
+                .transition(.opacity.combined(with: .offset(y: 8)))
+            }
+        }
+        .animation(.house, value: text)
+        // A change stays while it can be undone. Anything else is seen, then out of the way.
+        .task(id: "\(model.transcript)\(model.phase)\(model.change)") {
+            guard model.phase == .idle, model.change.isEmpty else { return }
+            try? await Task.sleep(for: .seconds(5))
+            if !Task.isCancelled, model.phase == .idle, model.change.isEmpty { withAnimation(.house) { model.transcript = ""; model.lastNote = "" } }
+        }
+    }
+}
+
+/// Talking inside a note: white comes up from the bottom, with the words large on it.
+struct NoteHeard: View {
+    @Environment(AppModel.self) private var model
+    let on: Bool
+    var body: some View {
+        let words = on ? model.liveTranscript.split(separator: " ").map(String.init) : []
+        let from = max(0, words.count - 30)
+        VStack(alignment: .leading, spacing: 8) {
+            HStack(spacing: 8) {
+                Circle().fill(Ink.live).frame(width: 8, height: 8)
+                Text("Listening").font(Face.ui(13)).foregroundStyle(Ink.soft)
+            }
+            WordFlow(gap: 7, line: 33) {
+                ForEach(from..<words.count, id: \.self) { i in
+                    Text(words[i]).font(Face.serif(27)).foregroundStyle(Ink.text).tracking(-0.2).transition(.blurReplace)
+                }
+            }
+            .frame(minHeight: 33, alignment: .topLeading)
+            .animation(.easeOut(duration: 0.26), value: words.count)
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 24).padding(.top, 70).padding(.bottom, 106)
+        .background {
+            LinearGradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white.opacity(0.95), location: 0.32), .init(color: .white, location: 1)], startPoint: .top, endPoint: .bottom)
+                .ignoresSafeArea()
+        }
+        .opacity(on ? 1 : 0)
+        .offset(y: on ? 0 : 24)
+        .animation(.easeOut(duration: 0.28), value: on)
+        .allowsHitTesting(false)
+        .accessibilityElement(children: .combine)
+        .accessibilityHidden(!on)
+    }
+}
+
+/// On the list screens: what was heard and what came of it, for a few seconds.
 struct TranscriptStrip: View {
     @Environment(AppModel.self) private var model
     let noteId: String
