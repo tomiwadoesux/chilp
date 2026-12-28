@@ -95,6 +95,8 @@ final class AppModel {
     var phase: Phase = .booting
     var transcript = ""
     var liveTranscript = ""
+    /// The New note button is open into mic and pen.
+    var newOpen = false
     /// The step the app was on if it closed unexpectedly last time. Shown in Settings.
     var lastCrash = ""
     var lastTiming: Timing?
@@ -389,13 +391,8 @@ final class AppModel {
         if let c = UserDefaults.standard.string(forKey: "crumb"), !c.isEmpty { lastCrash = c; crumb("") }
         // The language model is checked even when speech setup fails, so one
         // problem never hides the other.
-        modelStatus = await intent.prepare()
-        do {
-            try await speech.prepare()
-            phase = .idle
-        } catch {
-            phase = .error("Speech: \(error.localizedDescription)")
-        }
+        Task { modelStatus = await intent.prepare() }
+        await readySpeech()
     }
 
     func load() {
@@ -416,7 +413,27 @@ final class AppModel {
         switch phase {
         case .idle: startListening()
         case .listening: stopListening()
+        case .booting: listenWhenReady = true
+        case .error:
+            // Setup failed earlier (no permission yet, no network): a tap tries again.
+            phase = .booting
+            listenWhenReady = true
+            Task { await readySpeech() }
         default: break
+        }
+    }
+
+    /// The mic was tapped before speech was ready; start as soon as it is.
+    var listenWhenReady = false
+
+    func readySpeech() async {
+        do {
+            try await speech.prepare()
+            phase = .idle
+            if listenWhenReady { listenWhenReady = false; startListening() }
+        } catch {
+            listenWhenReady = false
+            phase = .error(error.localizedDescription)
         }
     }
 
@@ -438,7 +455,8 @@ final class AppModel {
             do {
                 try await speech.start(
                     onLive: { [weak self] live in self?.liveTranscript = live },
-                    onSegment: { [weak self] said in self?.heard(said) })
+                    onSegment: { [weak self] said in self?.heard(said) },
+                    onFail: { [weak self] why in self?.speechFailed(why) })
                 crumb("listening:\(speech.engineName)")
             } catch {
                 crumb("")
@@ -446,6 +464,19 @@ final class AppModel {
                 try? await Task.sleep(for: .seconds(3))
                 if case .error = phase { phase = .idle }
             }
+        }
+    }
+
+    /// The recogniser gave up while the mic was on. Say so, then let the button be tried again.
+    func speechFailed(_ why: String) {
+        guard phase == .listening else { return }
+        Task {
+            _ = await speech.stop()
+            liveTranscript = ""
+            crumb("")
+            phase = .error("Speech stopped: \(why)")
+            try? await Task.sleep(for: .seconds(4))
+            if case .error = phase { phase = .idle }
         }
     }
 
@@ -617,12 +648,37 @@ final class AppModel {
         crumb("listening")
     }
 
+    /// A typed line goes into the note as it is. Only clear list commands ("tick milk") are carried out.
+    func typed(_ line: String, in noteId: String) {
+        let t = line.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !t.isEmpty, let i = notes.firstIndex(where: { $0.id == noteId }) else { return }
+        if notes[i].isWritten { lastNote = say(noteId, t); tick += 1; return }
+        let ops = Router.route(t, pointers: Pointers(notes[i].list.items)) ?? Router.route("add " + t) ?? [.add([NewItem(name: t)])]
+        let hist = history[noteId] ?? []
+        let r = Ops.apply(ops, to: notes[i].list, history: hist)
+        notes[i].list = r.state
+        notes[i].updatedAt = .now
+        history[noteId] = r.history
+        save()
+        tick += 1
+    }
+
+    /// Leaving a note that was just made and never written in leaves nothing behind.
+    func dropIfUntouched(_ id: String) {
+        listenWhenReady = false
+        guard freshId == id, phase != .listening, phase != .transcribing else { return }
+        freshId = nil
+        if let n = notes.first(where: { $0.id == id }), n.list.items.isEmpty, n.body.isEmpty { notes.removeAll { $0.id == id }; save() }
+    }
+    var freshId: String?
+
     /// New note from Home: by voice (starts listening in it) or by typing.
     var wantsKeyboard = false
     func newNote(typing: Bool) {
         let fresh = addNote(in: currentFolder ?? "Inbox")
+        freshId = fresh.id
         path.append(.note(fresh.id))
-        if typing { wantsKeyboard = true } else { startListening() }
+        if typing { wantsKeyboard = true } else { micTap() }
     }
 
     func log(before: ListState, result: Pipeline.Outcome, said: String) {

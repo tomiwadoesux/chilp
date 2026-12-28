@@ -14,7 +14,7 @@ jobs:
       matrix:
         runner: [macos-15, macos-15-intel]
     runs-on: ${{ matrix.runner }}
-    timeout-minutes: 60
+    timeout-minutes: 75
     steps:
       - uses: actions/checkout@v4
       - name: Pick the newest Xcode 26
@@ -32,7 +32,7 @@ jobs:
             -configuration Debug -derivedDataPath build/dd CODE_SIGN_IDENTITY=- > build.log 2>&1 || { grep -E "error:" build.log | sort -u | head -40; tail -15 build.log; exit 1; }
           wait; echo BUILD SUCCEEDED
       - name: Walk through it on film
-        timeout-minutes: 25
+        timeout-minutes: 40
         run: |
           mkdir -p out
           APP=$(find build/dd/Build/Products -name "Chilp.app" -maxdepth 2 | head -1)
@@ -41,13 +41,22 @@ jobs:
           xcrun simctl spawn "$DEV" defaults write com.apple.keyboard.preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl spawn "$DEV" defaults write com.apple.Preferences DidShowContinuousPathIntroduction -bool true || true
           xcrun simctl status_bar "$DEV" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 || true
-          xcrun simctl io "$DEV" recordVideo --codec h264 --force out/walk.mov & REC=$!
-          sleep 3; python3 -c "import time;print(time.time())" > out/start.txt
-          set +e
-          xcodebuild test-without-building -project apple/Chilp.xcodeproj -scheme Walkthrough -destination "id=$DEV" -derivedDataPath build/dd > test.log 2>&1
-          RC=$?
-          sleep 2; kill -INT $REC; wait $REC
-          grep -E "^(MARK|CHECK|NOTE)|error:|Test Case|crash" test.log | tee out/checks.txt
+          # Dictation is off on a fresh simulator, and a voice for it is made here.
+          for k in "Dictation Enabled" "Assistant Enabled"; do xcrun simctl spawn "$DEV" defaults write com.apple.assistant.support "$k" -bool true || true; done
+          say -r 165 -o /tmp/clip.aiff "Add milk, eggs and bread. [[slnc 2200]] And two onions. [[slnc 2200]] Tick milk. [[slnc 500]]"
+          afconvert -f WAVE -d LEI16@16000 -c 1 /tmp/clip.aiff /tmp/xchilp-clip.wav; cp /tmp/xchilp-clip.wav out/clip.wav; afinfo /tmp/xchilp-clip.wav | grep dur
+          xcrun simctl spawn "$DEV" log stream --style compact --predicate 'process == "Chilp" AND eventMessage CONTAINS "SPEECH"' > out/app.log 2>&1 & LOG=$!
+          set +e; RC=0
+          for T in Walkthrough:walk Speech:speech SimulatedSpeech:simulated; do
+            N=${T#*:}
+            xcrun simctl io "$DEV" recordVideo --codec h264 --force out/$N.mov & REC=$!
+            sleep 3; python3 -c "import time;print(time.time())" > out/$N.start.txt
+            xcodebuild test-without-building -project apple/Chilp.xcodeproj -scheme Walkthrough -destination "id=$DEV" -derivedDataPath build/dd \
+              -only-testing:ChilpUITests/WalkthroughTests/test${T%:*} > $N.log 2>&1 || RC=1
+            sleep 2; kill -INT $REC; wait $REC
+            grep -E "^(MARK|CHECK|NOTE)|error:|Test Case|crash" $N.log | tee out/$N.checks.txt
+          done
+          kill $LOG; cat out/app.log
           ls ~/Library/Logs/DiagnosticReports 2>/dev/null | grep -i chilp && cp ~/Library/Logs/DiagnosticReports/Chilp* out/
           ls -la out; exit $RC
       - name: Save the film

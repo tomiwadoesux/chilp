@@ -127,4 +127,31 @@ final class WalkthroughTests: XCTestCase {
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
+
+    /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.
+    func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"]) }
+
+    /// The same talk with no recogniser at all, for when the cloud phone has none. Must be labelled as simulated.
+    func testSimulatedSpeech() { speak(["-speechWords", "add milk eggs and bread|and two onions|tick milk"]) }
+
+    func speak(_ how: [String]) {
+        app.launchArguments = ["-onboarded", "YES", "-screen", "home"] + how
+        app.launch()
+        allowAlerts()
+        let settings = app.buttons["Settings"]
+        check(settings.waitForExistence(timeout: 20), "Home is up")
+        pause(1.5)
+        tap(app.buttons["New note"], "New note opens into mic and pen", expect: app.buttons["Say a new note"])
+        tap(app.buttons["Say a new note"], "Mic starts a new note", expect: app.buttons["Tap to stop"])
+        allowAlerts(2)
+        for w in ["Milk", "Eggs", "onions"] { check(any(w).waitForExistence(timeout: 25), "\(w) was written while talking") }
+        check(any("1 done").waitForExistence(timeout: 12), "Saying tick milk ticked it")
+        print("NOTE on screen: " + app.staticTexts.allElementsBoundByIndex.prefix(30).map { $0.label }.joined(separator: " | "))
+        pause(1)
+        tap(app.buttons["Tap to stop"], "Tap to stop", expect: app.buttons["Tap to talk"])
+        pause(1.5)
+        tap(app.buttons["Back"], "Back from the note", expect: settings)
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
 }

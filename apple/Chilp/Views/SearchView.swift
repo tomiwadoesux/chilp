@@ -57,6 +57,7 @@ struct SearchView: View {
                 .animation(.house, value: query)
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
 
             HStack(spacing: 10) {
                 Image(systemName: "magnifyingglass").font(.system(size: 15, weight: .medium)).foregroundStyle(Ink.soft)
@@ -72,7 +73,7 @@ struct SearchView: View {
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press()).accessibilityLabel("Back")
+                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Back")
                 Spacer()
             }
             .padding(.horizontal, 16).padding(.top, 4)

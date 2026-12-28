@@ -18,6 +18,7 @@ struct NoteView: View {
     var body: some View {
         ZStack(alignment: .bottom) {
             Ink.paper.ignoresSafeArea()
+            ScrollViewReader { reader in
             ScrollView {
                 if let note {
                     VStack(alignment: .leading, spacing: 0) {
@@ -42,9 +43,9 @@ struct NoteView: View {
                             }
                         }
 
-                        if note.list.items.isEmpty && note.body.isEmpty {
+                        if note.list.items.isEmpty && note.body.isEmpty && model.phase != .listening {
                             VStack(alignment: .leading, spacing: 4) {
-                                Text("Tap the button and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
+                                Text(typing ? "Type it, line by line." : "Tap the mic and say it.").font(Face.serif(22)).foregroundStyle(Ink.text)
                                 Text("A list, a line, a whole poem.").font(Face.ui(15)).foregroundStyle(Ink.soft)
                             }
                             .padding(.top, 40)
@@ -88,19 +89,26 @@ struct NoteView: View {
                     }
                     .padding(.horizontal, 22)
                     .padding(.top, 58)
-                    .padding(.bottom, 230)
+                    .padding(.bottom, 210)
                     .animation(.house, value: note.list)
                     .animation(.house, value: note.body)
+                    Color.clear.frame(height: 1).id("end")
                 }
             }
             .scrollIndicators(.hidden)
+            .scrollDismissesKeyboard(.interactively)
+            // New words stay in sight as they land.
+            .onChange(of: note?.list.items.count) { old, new in if (new ?? 0) > (old ?? 0) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } } }
+            .onChange(of: note?.body) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } }
+            .onChange(of: model.phase == .listening) { withAnimation(.house) { reader.scrollTo("end", anchor: .bottom) } }
+            }
 
             BottomFade().frame(height: 200).ignoresSafeArea(edges: .bottom)
             bottomBar
         }
         .overlay(alignment: .top) {
             HStack {
-                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press()).accessibilityLabel("Back")
+                Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Back")
                 Spacer()
                 Menu {
                     Button(note?.pinned == true ? "Unpin note" : "Pin note", systemImage: "pin") { model.togglePin(noteId) }
@@ -108,12 +116,28 @@ struct NoteView: View {
                     Button("Copy as text", systemImage: "doc.on.doc") { if let note { UIPasteboard.general.string = plainText(note) } }
                     Button("Session log", systemImage: "list.bullet.rectangle") { showLog = true }
                     Button("Delete note", systemImage: "trash", role: .destructive) { confirmDelete = true }
-                } label: { ChipIcon(systemName: "ellipsis") }
+                } label: { ChipIcon(systemName: "ellipsis") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Note menu")
             }
             .padding(.horizontal, 16).padding(.top, 4)
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear { if model.wantsKeyboard { model.wantsKeyboard = false; typing = true; keyboard = true } }
+        .task {
+            guard model.wantsKeyboard else { return }
+            model.wantsKeyboard = false
+            typing = true
+            // Focus asked for while the page is still sliding in is dropped, so wait for it to settle.
+            try? await Task.sleep(for: .milliseconds(380))
+            keyboard = true
+        }
+        .onChange(of: keyboard) { _, up in
+            guard !up else { return }
+            // Return lets go of the field for a moment before the next line, so only a keyboard that stays down counts.
+            Task {
+                try? await Task.sleep(for: .milliseconds(200))
+                if !keyboard && draft.isEmpty { withAnimation(.house) { typing = false } }
+            }
+        }
+        .onDisappear { model.dropIfUntouched(noteId) }
         .sheet(isPresented: $showLog) { LogSheet(text: model.logText()) }
         .alert("Delete this note?", isPresented: $confirmDelete) {
             Button("Delete", role: .destructive) { model.delete(noteId); dismiss() }
@@ -158,25 +182,32 @@ struct NoteView: View {
             TranscriptStrip(noteId: noteId)
                 .animation(.house, value: model.phase)
                 .animation(.house, value: model.transcript)
-            if typing {
-                TextField("Type a line, then return", text: $draft)
-                    .font(Face.serif(18)).foregroundStyle(Ink.text)
-                    .padding(.horizontal, 16).frame(height: 50)
-                    .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-                    .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
-                    .focused($keyboard)
-                    .submitLabel(.done)
-                    .onSubmit { let t = draft; draft = ""; model.heard(t); keyboard = true }
-            }
             HStack(spacing: 10) {
-                Button { typing.toggle(); keyboard = typing } label: {
+                Button {
+                    if typing { keyboard = false; draft = ""; typing = false }
+                    else { typing = true; Task { try? await Task.sleep(for: .milliseconds(30)); keyboard = true } }
+                } label: {
                     Image(systemName: typing ? "keyboard.chevron.compact.down" : "pencil").font(.system(size: 17, weight: .medium)).foregroundStyle(Ink.ink)
+                        .contentTransition(.symbolEffect(.replace))
                         .frame(width: 50, height: 50).frost(25)
+                        .contentShape(Circle())
                 }
-                .buttonStyle(Press())
+                .buttonStyle(Press(scale: 0.9))
                 .accessibilityLabel(typing ? "Hide the keyboard" : "Type instead")
-                TalkButton()
+                if typing {
+                    TextField(note?.isWritten == true ? "Type, then return" : "Add an item", text: $draft)
+                        .font(Face.serif(18)).foregroundStyle(Ink.text)
+                        .padding(.horizontal, 16).frame(height: 50)
+                        .background(Ink.card, in: RoundedRectangle(cornerRadius: 25, style: .continuous))
+                        .overlay(RoundedRectangle(cornerRadius: 25, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
+                        .focused($keyboard)
+                        .submitLabel(.next)
+                        .onSubmit { let t = draft; draft = ""; model.typed(t, in: noteId); keyboard = true }
+                        .transition(.opacity.combined(with: .scale(scale: 0.94)))
+                }
+                TalkButton(small: typing) { if typing { keyboard = false; draft = ""; typing = false } }
             }
+            .animation(.house, value: typing)
         }
         .padding(.horizontal, 16)
         .padding(.bottom, 10)
@@ -209,7 +240,8 @@ struct TranscriptStrip: View {
     let noteId: String
 
     var listening: Bool { model.phase == .listening }
-    var visible: Bool { listening || model.phase == .transcribing || model.phase == .thinking || !model.transcript.isEmpty || isError }
+    /// In a note the live words show in the note itself, so the strip only speaks up afterwards.
+    var visible: Bool { (listening && noteId.isEmpty) || model.phase == .transcribing || model.phase == .thinking || (!listening && !model.transcript.isEmpty) || isError }
     var isError: Bool { if case .error = model.phase { return true }; return false }
 
     var body: some View {
@@ -236,7 +268,13 @@ struct TranscriptStrip: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(listening ? Ink.live.opacity(0.09) : Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(listening ? Ink.live.opacity(0.25) : Color.white.opacity(0.7), lineWidth: 1))
-            .transition(.opacity.combined(with: .move(edge: .bottom)))
+            .transition(.opacity.combined(with: .offset(y: 8)))
+            // Seen, then out of the way.
+            .task(id: "\(model.transcript)\(model.phase)") {
+                guard model.phase == .idle else { return }
+                try? await Task.sleep(for: .seconds(6))
+                if !Task.isCancelled, model.phase == .idle { withAnimation(.house) { model.transcript = ""; model.lastNote = "" } }
+            }
         }
     }
 
@@ -253,38 +291,37 @@ struct TranscriptStrip: View {
     var meta: String {
         if isError { return model.modelStatus }
         if !model.lastNote.isEmpty { return model.lastNote }
-        guard model.phase == .idle, let t = model.lastTiming else { return "" }
-        var parts = ["\(t.totalMs) ms", t.source.rawValue]
-        if let s = t.sttMs { parts.append("stt \(s)") }
-        if let m = t.modelMs { parts.append("model \(m)") }
-        return parts.joined(separator: " · ")
+        return ""
     }
 }
 
+/// Tap to talk, tap to stop. A round button beside the field while typing.
 struct TalkButton: View {
     @Environment(AppModel.self) private var model
-    @State private var pressing = false
+    var small = false
+    var before: () -> Void = {}
 
     var listening: Bool { model.phase == .listening }
-    var enabled: Bool { model.phase == .idle || listening }
+    var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
 
     var body: some View {
-        HStack(spacing: 10) {
-            if listening { LevelBars() } else { Image(systemName: "mic.fill").font(.system(size: 18, weight: .medium)) }
-            Text(label).font(Face.ui(16, .semibold))
+        Button { before(); model.micTap() } label: {
+            HStack(spacing: 10) {
+                if listening { LevelBars() } else { Image(systemName: "mic.fill").font(.system(size: 18, weight: .medium)) }
+                if !small { Text(label).font(Face.ui(16, .semibold)).lineLimit(1).contentTransition(.interpolate) }
+            }
+            .foregroundStyle(Ink.paper)
+            .frame(width: small ? 50 : nil, height: small ? 50 : 60)
+            .frame(maxWidth: small ? 50 : .infinity)
+            .background(listening ? Ink.live : Ink.ink, in: Capsule())
+            .contentShape(Capsule())
+            .shadow(color: (listening ? Ink.live : Ink.ink).opacity(listening ? 0.3 : 0.14), radius: listening ? 16 : 8, y: 5)
         }
-        .foregroundStyle(Ink.paper)
-        .frame(maxWidth: .infinity).frame(height: 60)
-        .background(listening ? Ink.live : Ink.ink, in: Capsule())
-        .scaleEffect(pressing ? 1.03 : 1)
-        .shadow(color: (listening ? Ink.live : Ink.ink).opacity(pressing ? 0.32 : 0.14), radius: pressing ? 18 : 8, y: 5)
-        .contentTransition(.interpolate)
-        .animation(.spring(duration: 0.3, bounce: 0.3), value: pressing)
-        .animation(.spring(duration: 0.3), value: listening)
-        .sensoryFeedback(.impact(weight: .medium), trigger: pressing)
-        .opacity(enabled ? 1 : 0.55)
-        .contentShape(Capsule())
-        .onTapGesture { pressing.toggle(); model.micTap() }
+        .buttonStyle(Press(scale: 0.97))
+        .animation(.spring(duration: 0.3, bounce: 0.2), value: listening)
+        .sensoryFeedback(.impact(weight: .medium), trigger: listening)
+        .opacity(busy ? 0.55 : 1)
+        .disabled(busy)
         .accessibilityLabel(label)
     }
 
@@ -292,8 +329,8 @@ struct TalkButton: View {
         switch model.phase {
         case .idle: return "Tap to talk"
         case .listening: return "Tap to stop"
-        case .booting: return "Getting ready"
-        case .error: return "Speech is not ready"
+        case .booting: return model.listenWhenReady ? "Getting ready" : "Tap to talk"
+        case .error: return "Try the mic again"
         default: return "One moment"
         }
     }

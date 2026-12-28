@@ -105,6 +105,7 @@ struct ChipIcon: View {
             .foregroundStyle(Ink.ink)
             .frame(width: 36, height: 36)
             .glassEffect(.regular, in: .circle)
+            .contentShape(Rectangle().inset(by: -4))   // a 36pt circle, a 44pt target
     }
 }
 
@@ -121,6 +122,7 @@ struct ChipText: View {
         .padding(.horizontal, 14)
         .frame(height: 36)
         .glassEffect(filled ? .regular.tint(Ink.ink) : .regular, in: .capsule)
+        .contentShape(Rectangle().inset(by: -4))
     }
 }
 
@@ -334,14 +336,25 @@ struct BottomFade: View {
 // MARK: interaction
 
 /// Every tappable thing answers the finger at once: a small, fast, interruptible scale.
+/// Down is near instant; up springs back a little slower, so even a quick tap is seen.
 struct Press: ButtonStyle {
+    @Environment(\.accessibilityReduceMotion) private var calm
     var scale: CGFloat = 0.96
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
-            .scaleEffect(configuration.isPressed ? scale : 1)
-            .opacity(configuration.isPressed ? 0.86 : 1)
-            .animation(.spring(duration: 0.22, bounce: 0.25), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !calm ? scale : 1)
+            .opacity(configuration.isPressed ? 0.8 : 1)
+            .animation(configuration.isPressed ? .easeOut(duration: 0.08) : .spring(duration: 0.34, bounce: 0.32), value: configuration.isPressed)
     }
+}
+
+/// The screens draw their own top corners, so the system bar is hidden. Without this, hiding it also kills the swipe back from the left edge.
+extension UINavigationController: @retroactive UIGestureRecognizerDelegate {
+    open override func viewDidLoad() {
+        super.viewDidLoad()
+        interactivePopGestureRecognizer?.delegate = self
+    }
+    public func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool { viewControllers.count > 1 }
 }
 
 /// Rows do not shrink; they tint under the finger, like a system list.

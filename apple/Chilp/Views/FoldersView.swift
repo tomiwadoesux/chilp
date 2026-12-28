@@ -55,20 +55,27 @@ struct HomeView: View {
                 .scrollIndicators(.hidden)
 
                 BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
+                if model.newOpen {
+                    // Tapping anywhere else puts the New note button back.
+                    Ink.paper.opacity(0.55).ignoresSafeArea().contentShape(Rectangle())
+                        .onTapGesture { model.newOpen = false }
+                        .accessibilityLabel("Close").transition(.opacity)
+                }
                 BottomBar()
             }
             .overlay(alignment: .top) {
                 TopBar {
                     Button { showSettings = true } label: { ChipIcon(systemName: "gearshape") }
-                        .buttonStyle(Press())
+                        .buttonStyle(Press(scale: 0.9))
                         .accessibilityLabel("Settings")
                 } trailing: {
                     EditChip()
                     Button { model.showNewFolder = true } label: { ChipIcon(systemName: "folder.badge.plus") }
-                        .buttonStyle(Press())
+                        .buttonStyle(Press(scale: 0.9))
                         .accessibilityLabel("New folder")
                 }
             }
+            .animation(.easeOut(duration: 0.2), value: model.newOpen)
             .toolbar(.hidden, for: .navigationBar)
             .navigationDestination(for: Route.self) { r in
                 switch r {
@@ -213,7 +220,7 @@ struct BackChip: View {
     @Environment(\.dismiss) private var dismiss
     var body: some View {
         Button { dismiss() } label: { ChipIcon(systemName: "chevron.left") }
-            .buttonStyle(Press())
+            .buttonStyle(Press(scale: 0.9))
             .accessibilityLabel("Back")
     }
 }
@@ -246,11 +253,11 @@ struct EditChip: View {
 struct ViewSwitch: View {
     @Binding var grid: Bool
     var body: some View {
-        VStack(spacing: 2) {
+        VStack(spacing: 0) {
             seg("list.bullet", on: !grid, label: "List view") { grid = false }
             seg("square.grid.2x2", on: grid, label: "Box view") { grid = true }
         }
-        .padding(.vertical, 4)
+        .padding(.vertical, 2)
         .frame(width: 36)
         .glassEffect(.regular, in: .capsule)
         .sensoryFeedback(.selection, trigger: grid)
@@ -262,8 +269,10 @@ struct ViewSwitch: View {
                 .foregroundStyle(on ? Ink.paper : Ink.ink)
                 .frame(width: 28, height: 28)
                 .background(on ? Ink.ink : Color.clear, in: Circle())
+                .frame(width: 44, height: 34)
+                .contentShape(Rectangle())
         }
-        .buttonStyle(.plain)
+        .buttonStyle(Press(scale: 0.9))
         .accessibilityLabel(label)
         .accessibilityAddTraits(on ? .isSelected : [])
     }
@@ -402,6 +411,12 @@ struct ListScreen<Content: View, T: View>: View {
             }
             .scrollIndicators(.hidden)
             BottomFade().frame(height: 158).background(alignment: .bottom) { Ink.paper.frame(height: 80).offset(y: 80) }.allowsHitTesting(false)
+            if model.newOpen {
+                // Tapping anywhere else puts the New note button back.
+                Ink.paper.opacity(0.55).ignoresSafeArea().contentShape(Rectangle())
+                    .onTapGesture { model.newOpen = false }
+                    .accessibilityLabel("Close").transition(.opacity)
+            }
             BottomBar(folders: folders)
         }
         .overlay(alignment: .top) {
@@ -409,6 +424,7 @@ struct ListScreen<Content: View, T: View>: View {
                 if folders && model.editing { SelectAllChip() } else { BackChip() }
             } trailing: { trailing }
         }
+        .animation(.easeOut(duration: 0.2), value: model.newOpen)
         .toolbar(.hidden, for: .navigationBar)
         .onDisappear { model.editing = false; model.selected = []; model.selectedFolders = [] }
     }
@@ -695,38 +711,41 @@ struct NoteRowCard: View {
 /// the pen above (type the note) and the mic in its place (say the note). While listening it is the stop button.
 struct NewNoteControl: View {
     @Environment(AppModel.self) private var model
-    @State private var open = false
     @Namespace private var glass
 
+    var open: Bool { model.newOpen }
     var listening: Bool { model.phase == .listening }
-    var busy: Bool { model.phase != .idle && !listening }
+    var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
 
     var body: some View {
-        GlassEffectContainer(spacing: 12) {
+        // The container's spacing decides when the two circles melt into one another on the way out.
+        GlassEffectContainer(spacing: 20) {
             VStack(spacing: 12) {
                 if open && !listening {
-                    Button { open = false; model.newNote(typing: true) } label: {
-                        Image(systemName: "pencil").font(.system(size: 19, weight: .medium)).foregroundStyle(Ink.ink)
+                    Button { model.newOpen = false; model.newNote(typing: true) } label: {
+                        Image(systemName: "pencil").font(.system(size: 20, weight: .medium)).foregroundStyle(Ink.ink)
                             .frame(width: 56, height: 56)
+                            .contentShape(Circle())
                             .glassEffect(.regular, in: .circle)
                             .glassEffectID("pen", in: glass)
+                            .glassEffectTransition(.matchedGeometry)
                     }
-                    .buttonStyle(Press())
+                    .buttonStyle(Press(scale: 0.92))
                     .accessibilityLabel("Type a new note")
-                    .transition(.scale(scale: 0.4, anchor: .bottom).combined(with: .opacity))
                 }
                 Button {
                     if listening { model.stopListening() }
-                    else if open { open = false; model.newNote(typing: false) }
-                    else { open = true }
+                    else if open { model.newOpen = false; model.newNote(typing: false) }
+                    else { model.newOpen = true }
                 } label: {
                     Image(systemName: listening ? "stop.fill" : open ? "mic.fill" : "square.and.pencil")
                         .font(.system(size: 21, weight: .medium))
                         .foregroundStyle(Ink.paper)
+                        .contentTransition(.symbolEffect(.replace.downUp))
                         .frame(width: 56, height: 56)
+                        .contentShape(Circle())
                         .glassEffect(.regular.tint(listening ? Ink.live : Ink.ink), in: .circle)
                         .glassEffectID("main", in: glass)
-                        .contentTransition(.symbolEffect(.replace))
                 }
                 .buttonStyle(Press(scale: 0.92))
                 .disabled(busy)
@@ -735,9 +754,9 @@ struct NewNoteControl: View {
             }
         }
         .frame(width: 56, height: 56, alignment: .bottom)
-        .animation(.spring(duration: 0.35, bounce: 0.3), value: open)
+        .animation(.spring(duration: 0.38, bounce: 0.26), value: open)
         .animation(.spring(duration: 0.3), value: listening)
         .sensoryFeedback(.impact(weight: .medium), trigger: open)
-        .onChange(of: model.path) { open = false }
+        .onChange(of: model.path) { model.newOpen = false }
     }
 }
