@@ -308,35 +308,6 @@ struct ChangePill: View {
     }
 }
 
-/// Talking inside a note: white comes up from the bottom, with the words large on it.
-struct NoteHeard: View {
-    @Environment(AppModel.self) private var model
-    let on: Bool
-    var body: some View {
-        let words = on ? model.liveTranscript.split(separator: " ").map(String.init) : []
-        let from = max(0, words.count - 30)
-        WordFlow(gap: 7, line: 33) {
-            ForEach(from..<words.count, id: \.self) { i in
-                Text(words[i]).font(Face.serif(27)).foregroundStyle(Ink.text).tracking(-0.2).transition(.blurReplace)
-            }
-            Cursor(on: on, size: 27, line: 33).id("cursor")
-        }
-        .animation(.easeOut(duration: 0.26), value: words.count)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .padding(.horizontal, 24).padding(.top, 70).padding(.bottom, 106)
-        .background {
-            LinearGradient(stops: [.init(color: .white.opacity(0), location: 0), .init(color: .white.opacity(0.95), location: 0.32), .init(color: .white, location: 1)], startPoint: .top, endPoint: .bottom)
-                .ignoresSafeArea()
-        }
-        .opacity(on ? 1 : 0)
-        .offset(y: on ? 0 : 24)
-        .animation(.easeOut(duration: 0.28), value: on)
-        .allowsHitTesting(false)
-        .accessibilityElement(children: .combine)
-        .accessibilityHidden(!on)
-    }
-}
-
 /// On the list screens: what was heard and what came of it, for a few seconds.
 struct TranscriptStrip: View {
     @Environment(AppModel.self) private var model

@@ -154,6 +154,7 @@ final class SpeechEngine {
         let target = analyzerFormat ?? micFormat
         let conv = AVAudioConverter(from: micFormat, to: target)
         input.installTap(onBus: 0, bufferSize: 4096, format: micFormat) { buffer, _ in
+            VoiceLevel.hear(buffer)
             guard let conv else { builder.yield(AnalyzerInput(buffer: buffer)); return }
             let ratio = target.sampleRate / micFormat.sampleRate
             let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
@@ -182,7 +183,7 @@ final class SpeechEngine {
         let input = engine.inputNode
         let micFormat = input.outputFormat(forBus: 0)
         guard micFormat.sampleRate > 0, micFormat.channelCount > 0 else { throw EngineError("The microphone gave no audio format") }
-        input.installTap(onBus: 0, bufferSize: 2048, format: micFormat) { [feed] buffer, _ in feed.append(buffer) }
+        input.installTap(onBus: 0, bufferSize: 2048, format: micFormat) { [feed] buffer, _ in VoiceLevel.hear(buffer); feed.append(buffer) }
         tapped = true
         engine.prepare()
         try engine.start()
@@ -278,6 +279,7 @@ final class SpeechEngine {
                     buf.frameLength = step
                     if let d = buf.floatChannelData { for c in 0..<Int(format.channelCount) { memset(d[c], 0, Int(step) * 4) } }
                 }
+                VoiceLevel.hear(buf)
                 if let conv, let target, let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: AVAudioFrameCount(target.sampleRate / 10) + 64) {
                     var used = false
                     conv.convert(to: out, error: nil) { _, st in

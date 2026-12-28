@@ -11,6 +11,7 @@ import { handleUtterance } from './pipeline';
 import { parseAppCommand } from '../core/appcmd';
 import { Phrases } from '../core/phrases';
 import { thud } from '../ui/bloom';
+import { hearLevel } from '../ui/level';
 import { logTurn } from '../log';
 
 const RATE = 16000;
@@ -65,7 +66,9 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     encoding: 'int16',
     onBuffer: (b) => {
       if (useStore.getState().phase !== 'listening') return;
-      for (const p of phrases.current.push(new Int16Array(b.data))) hear(p);
+      const pcm = new Int16Array(b.data);
+      hearLevel(pcm);
+      for (const p of phrases.current.push(pcm)) hear(p);
     },
   });
 
@@ -137,6 +140,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (take.current !== mine || useStore.getState().phase !== 'listening') { clearInterval(timer); return; }
       const piece = new Int16Array(1600);
       piece.set(pcm.subarray(at, at + 1600)); at += 1600;
+      hearLevel(piece);
       for (const p of phrases.current.push(piece)) hear(p);
     }, 100);
     return true;

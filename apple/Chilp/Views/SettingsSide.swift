@@ -30,8 +30,8 @@ struct SettingsSide: ViewModifier {
             }
             .scaleEffect(calm ? 1 : 1 - 0.025 * p, anchor: .trailing)
 
-            if atHome && p == 0 {
-                // A narrow strip along the edge catches the drag. Nothing under it can be tapped anyway.
+            if atHome && (p == 0 || from != nil) {
+                // A narrow strip along the edge catches the drag, and stays for as long as the finger does. Nothing under it can be tapped anyway.
                 Color.clear.frame(width: 16).contentShape(Rectangle()).gesture(drag).accessibilityHidden(true)
             }
             if p > 0 || from != nil {
@@ -69,7 +69,7 @@ struct SettingsSide: ViewModifier {
             .onChanged { v in
                 // Up and down belongs to the list.
                 if from == nil {
-                    guard abs(v.translation.width) > abs(v.translation.height) * 1.3 else { return }
+                    guard !SizePage.holding, abs(v.translation.width) > abs(v.translation.height) * 1.3 else { return }
                     from = p
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
@@ -489,6 +489,8 @@ struct SettingsPage: View {
 
 /// A piece of a real note, and under it five steps to slide between. The note changes as the finger passes each one.
 struct SizePage: View {
+    /// A finger is on the slider, so the drag is not one that closes Settings.
+    @MainActor static var holding = false
     @Binding var size: Double
     /// Where the knob is while a finger holds it, from 0 to 4.
     @State private var held: CGFloat?
@@ -532,11 +534,15 @@ struct SizePage: View {
                     // Ahead of the drag that closes Settings.
                     .highPriorityGesture(DragGesture(minimumDistance: 0)
                         .onChanged { v in
+                            Self.holding = true
                             let t = min(4, max(0, (v.location.x - 22) / run * 4))
                             held = t
                             size = Prefs.sizes[Int(t.rounded())].1
                         }
-                        .onEnded { _ in withAnimation(.spring(duration: 0.28, bounce: 0.15)) { held = nil } })
+                        .onEnded { _ in
+                            Self.holding = false
+                            withAnimation(.spring(duration: 0.28, bounce: 0.15)) { held = nil }
+                        })
                 }
                 .frame(height: 44)
                 Text("A").font(.custom("Newsreader-Regular", fixedSize: 29)).frame(width: 22)

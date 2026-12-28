@@ -6,6 +6,7 @@ import { useStore } from '../store';
 import { useVoice } from '../engine/voice';
 import { Bloom } from './bloom';
 import { BOTTOM, calm, ChipIcon, Icon, Press, TOP } from './parts';
+import { level } from './level';
 
 /** True for the page on top. Pages under it keep still. */
 export const OnTop = createContext(true);
@@ -188,44 +189,80 @@ function Glyph({ name, on }: { name: Face; on: boolean }) {
   );
 }
 
-/** Where the next word will go: a short red line that beats while the phone is listening, and goes grey when it has stopped. */
-export function Cursor({ on, size = 32, line = 40 }: { on: boolean; size?: number; line?: number }) {
-  const v = useRef(new Animated.Value(1)).current;
-  useEffect(() => {
-    if (!on || calm) { v.setValue(1); return; }
-    const beat = Animated.loop(Animated.sequence([
-      Animated.timing(v, { toValue: 0.35, duration: 310, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-      Animated.timing(v, { toValue: 1, duration: 310, easing: Easing.inOut(Easing.quad), useNativeDriver: true }),
-    ]));
-    beat.start();
-    return () => beat.stop();
-  }, [on]);
+/** Where the next word will go: a short red line that moves with the voice. It goes grey when the phone has stopped listening. */
+function Cursor({ on, size, line }: { on: boolean; size: number; line: number }) {
   return (
     <View style={{ height: line, justifyContent: 'center' }}>
-      <Animated.View style={{ width: 3, height: size * 0.9, borderRadius: 1.5, backgroundColor: on ? colors.live : '#A8A398', opacity: v, transform: [{ scaleY: v.interpolate({ inputRange: [0.35, 1], outputRange: [0.8, 1] }) }] }} />
+      <Animated.View style={{ width: 3.5, height: size * 0.9, borderRadius: 1.75, backgroundColor: on ? colors.live : '#A8A398', transform: [{ scaleY: on && !calm ? level.interpolate({ inputRange: [0, 1], outputRange: [0.62, 1.17] }) : 0.9 }] }} />
     </View>
   );
 }
 
-/** The words, large and black over the white, as they are said. They start in the middle of the screen and go down; a long
- *  talk moves up, so its newest line always stays clear of the button. */
+/** By age: how large a line is, and how strong. The newest is full size and black. */
+const SCALE = [1, 0.8, 0.66, 0.56], INK = [1, 0.58, 0.36, 0];
+const rise = (age: number, line: number) => SCALE.slice(0, Math.min(age, 3)).reduce((y, k) => y + k * line, 0);
+
+/**
+ * The words in lines. Only the line being said is large and black. The ones before it step up above it, smaller and greyer,
+ * and after two of those they are gone. `top`: the first line keeps its place instead, and the newest goes down under it.
+ */
+export function SpokenLines({ words, listening, size = 32, line = 40, hint, top }: { words: string[]; listening: boolean; size?: number; line?: number; hint?: string; top?: boolean }) {
+  /** The first word of each line, as the phone itself breaks them. */
+  const [first, setFirst] = useState<number[]>([0]);
+  const starts = words.length ? first.filter((k) => k < words.length) : [0];
+  const text = { fontFamily: fonts.serif, fontSize: size, lineHeight: line, letterSpacing: -0.3, includeFontPadding: false } as const;
+  const down = useRef(new Animated.Value(0)).current;
+  const n = starts.length;
+  useEffect(() => {
+    if (!words.length) { setFirst([0]); down.setValue(0); return; }
+    Animated.timing(down, { toValue: top ? rise(Math.min(n - 1, 2), line) : 0, duration: calm ? 0 : 500, easing: STAGE, useNativeDriver: true }).start();
+  }, [n, !words.length]);
+  return (
+    <View accessible accessibilityLiveRegion="polite" accessibilityLabel={words.join(' ') || hint || (listening ? 'Listening' : 'One moment')} style={{ height: line }}>
+      {/* Never seen: it only tells where the lines break, with room left for the red line. */}
+      <View importantForAccessibility="no-hide-descendants" pointerEvents="none" style={{ position: 'absolute', left: 0, right: 12, top: 0, opacity: 0 }}>
+        <Text allowFontScaling={false} onTextLayout={(e) => {
+          const out: number[] = [];
+          let k = 0;
+          for (const l of e.nativeEvent.lines) { const c = l.text.trim().split(/\s+/).filter(Boolean).length; if (c) out.push(k); k += c; }
+          if (out.length && out.join() !== first.join()) setFirst(out);
+        }} style={text}>{words.join(' ')}</Text>
+      </View>
+      <Animated.View style={{ position: 'absolute', left: 0, right: 0, top: 0, height: line, transform: [{ translateY: down }] }}>
+        {starts.map((a, i) => (
+          <Line key={i} age={n - 1 - i} line={line}>
+            {words.slice(a, starts[i + 1] ?? words.length).map((w, k) => <Word key={a + k} text={w} size={size} line={line} />)}
+            {i === n - 1 && <Cursor on={listening} size={size} line={line} />}
+            {!words.length && !!hint && <Text allowFontScaling={false} numberOfLines={1} style={[text, { color: '#A9A498' }]}>{hint}</Text>}
+          </Line>
+        ))}
+      </Animated.View>
+    </View>
+  );
+}
+
+function Line({ age, line, children }: { age: number; line: number; children: React.ReactNode }) {
+  const v = useRef(new Animated.Value(Math.min(age, 3))).current;
+  useEffect(() => { Animated.timing(v, { toValue: Math.min(age, 3), duration: calm ? 0 : 500, easing: STAGE, useNativeDriver: true }).start(); }, [age]);
+  const at = [0, 1, 2, 3];
+  return (
+    <Animated.View style={{ position: 'absolute', left: 0, bottom: 0, height: line, flexDirection: 'row', columnGap: 8, opacity: v.interpolate({ inputRange: at, outputRange: INK }), transformOrigin: ['0%', '100%', 0], transform: [{ translateY: v.interpolate({ inputRange: at, outputRange: at.map((a) => -rise(a, line)) }) }, { scale: v.interpolate({ inputRange: at, outputRange: SCALE }) }] }}>
+      {children}
+    </Animated.View>
+  );
+}
+
+/** Talking into the New note button. The line being said stays in the middle of the screen. */
 function Heard({ on, tall }: { on: boolean; tall: number }) {
   const phase = useStore((s) => s.phase);
   const spoken = useStore((s) => s.spoken);
   const live = useStore((s) => s.live);
   const v = useRef(new Animated.Value(0)).current;
-  const up = useRef(new Animated.Value(0)).current;
-  const from = tall * 0.44, room = tall - BOTTOM - 96 - from;
-  useEffect(() => { Animated.timing(v, { toValue: on ? 1 : 0, duration: on ? 280 : 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); if (on) up.setValue(0); }, [on]);
+  useEffect(() => { Animated.timing(v, { toValue: on ? 1 : 0, duration: on ? 280 : 200, easing: Easing.out(Easing.quad), useNativeDriver: true }).start(); }, [on]);
   const words = on ? [...spoken, live].join(' ').split(/\s+/).filter(Boolean) : [];
-  const first = Math.max(0, words.length - 60);
-  const fit = (h: number) => Animated.timing(up, { toValue: Math.min(0, room - h), duration: 260, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
   return (
-    <Animated.View pointerEvents="none" importantForAccessibility={on ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', left: 24, right: 24, top: from, opacity: v, transform: [{ translateY: up }] }}>
-      <View accessible accessibilityLiveRegion="polite" accessibilityLabel={words.join(' ') || (phase === 'listening' ? 'Listening' : 'One moment')} onLayout={(e) => fit(e.nativeEvent.layout.height)} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 }}>
-        {words.slice(first).map((w, i) => <Word key={first + i} text={w} order={i} />)}
-        {on && <Cursor on={phase === 'listening'} />}
-      </View>
+    <Animated.View pointerEvents="none" importantForAccessibility={on ? 'auto' : 'no-hide-descendants'} style={{ position: 'absolute', left: 24, right: 24, top: tall * 0.5 - 40, opacity: v }}>
+      <SpokenLines words={words} listening={phase === 'listening'} />
     </Animated.View>
   );
 }
@@ -242,11 +279,7 @@ function Asking({ on }: { on: boolean }) {
   return (
     <Animated.View pointerEvents={on ? 'box-none' : 'none'} importantForAccessibility={on ? 'auto' : 'no-hide-descendants'} style={[StyleSheet.absoluteFill, { opacity: v }]}>
       <View pointerEvents="none" style={{ position: 'absolute', left: 24, right: 24, top: TOP + 53 }}>
-        <View accessible accessibilityLiveRegion="polite" accessibilityLabel={words.join(' ') || 'What are you looking for?'} style={{ flexDirection: 'row', flexWrap: 'wrap', columnGap: 8 }}>
-          {words.map((w, i) => <Word key={i} text={w} size={31} line={38} />)}
-          {on && <Cursor on={phase === 'listening'} size={31} line={38} />}
-          {!words.length && <Text style={{ fontFamily: fonts.serif, fontSize: 31, lineHeight: 38, letterSpacing: -0.3, color: '#A9A498' }}>What are you looking for?</Text>}
-        </View>
+        <SpokenLines words={words} listening={phase === 'listening'} size={29} line={38} hint="What are you looking for?" top />
       </View>
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, top: TOP }}><ChipIcon name="chevL" label="Back" onPress={askCancel} /></View>
       <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 82, bottom: BOTTOM + 6 }}>
@@ -262,12 +295,12 @@ function Asking({ on }: { on: boolean }) {
 
 /** A word coming up out of the white. Words that arrive together follow one another. */
 let lastWord = 0;
-export function Word({ text, size = 32, line = 40 }: { text: string; order?: number; size?: number; line?: number }) {
+function Word({ text, size = 32, line = 40 }: { text: string; size?: number; line?: number }) {
   const v = useRef(new Animated.Value(0)).current;
   useEffect(() => {
     const now = Date.now();
     lastWord = Math.max(now, lastWord + 60);
     Animated.timing(v, { toValue: 1, delay: Math.min(900, lastWord - now), duration: 260, easing: Easing.out(Easing.quad), useNativeDriver: true }).start();
   }, []);
-  return <Animated.Text style={{ fontFamily: fonts.serif, fontSize: size, lineHeight: line, letterSpacing: -0.2, color: colors.text, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 6, 0] }) }] }}>{text}</Animated.Text>;
+  return <Animated.Text allowFontScaling={false} style={{ includeFontPadding: false, fontFamily: fonts.serif, fontSize: size, lineHeight: line, letterSpacing: -0.3, color: colors.text, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 6, 0] }) }] }}>{text}</Animated.Text>;
 }
