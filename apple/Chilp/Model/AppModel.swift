@@ -147,13 +147,13 @@ final class AppModel {
     var recent: [Note] { notes.filter { !$0.pinned }.sorted { $0.updatedAt > $1.updatedAt } }
     func notesIn(_ folder: String) -> [Note] { notes.filter { $0.folder == folder }.sorted { $0.updatedAt > $1.updatedAt } }
 
-    func addFolder(_ name: String) {
+    func addFolder(_ name: String, band: Int? = nil) {
         let n = name.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !n.isEmpty, !folders.contains(where: { $0.name.lowercased() == n.lowercased() }) else { return }
         extraFolders.append(n)
         saveFolders()
         // The band on a folder's stack sits in one of five places, picked at random once and kept.
-        bands[n] = Int.random(in: 0..<Self.bandPositions.count)
+        bands[n] = band ?? Int.random(in: 0..<Self.bandPositions.count)
         UserDefaults.standard.set(bands, forKey: "bands")
         made[n] = Date.now.timeIntervalSince1970
         UserDefaults.standard.set(made, forKey: "made")

@@ -92,6 +92,8 @@ struct NewFolderSheet: View {
     @Environment(AppModel.self) private var model
     @Environment(\.dismiss) private var dismiss
     @State private var name = ""
+    /// Where the band stops, and stays on the folder that is made.
+    @State private var rest = Int.random(in: 0..<5)
     @FocusState private var focused: Bool
 
     var body: some View {
@@ -99,7 +101,8 @@ struct NewFolderSheet: View {
             Text("New folder").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
             Text("The name goes on the front page as you type.")
                 .font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 6)
-            StackView(title: shown, lines: [], empty: "No notes yet")
+            FolderSlide(rest: rest, name: shown)
+                .accessibilityHidden(true)
                 .frame(maxWidth: .infinity)
                 .padding(.top, 2).padding(.bottom, 4)
             Text("Name").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.leading, 4).padding(.bottom, 6)
@@ -152,7 +155,7 @@ struct NewFolderSheet: View {
 
     func create() {
         guard !trimmed.isEmpty else { return }
-        model.addFolder(trimmed)
+        model.addFolder(trimmed, band: rest)
         dismiss()
     }
 }

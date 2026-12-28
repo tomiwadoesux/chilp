@@ -100,6 +100,7 @@ final class WalkthroughTests: XCTestCase {
         // New folder.
         let name = app.textFields.firstMatch
         tap(app.buttons["New folder"], "New folder sheet", expect: app.buttons["Create"])
+        pause(2.6)   // the band slides three times and stops
         if name.exists {
             if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { name.tap(); pause(0.5) }
             mark("Type Garden"); name.typeText("Garden"); pause()

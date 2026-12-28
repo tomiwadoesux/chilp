@@ -38,8 +38,7 @@ struct ComposeHost<Stage: View>: View {
             if !model.editing {
                 HStack {
                     Spacer()
-                    ComposeButton(state: state)
-                        .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { button = CGPoint(x: $0.midX, y: $0.midY) }
+                    ComposeButton(state: state) { button = $0 }
                 }
                 .padding(.horizontal, 16).padding(.bottom, 10)
             }
@@ -55,9 +54,11 @@ struct ComposeButton: View {
     @Environment(AppModel.self) private var model
     @Environment(\.accessibilityReduceMotion) private var calm
     let state: Compose
+    /// Tells where the button really is, so the circle can start from it.
+    let found: (CGPoint) -> Void
 
     var body: some View {
-        ZStack {
+        ZStack(alignment: .bottom) {
             Button { model.composePen() } label: {
                 Image(systemName: "pencil").font(.system(size: 21, weight: .medium)).foregroundStyle(Ink.ink)
                     .frame(width: 56, height: 56)
@@ -88,8 +89,10 @@ struct ComposeButton: View {
                    },
                    hold: { model.composeListen() },
                    letGo: { model.composeLetGo() })
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { found(CGPoint(x: $0.midX, y: $0.midY)) }
         }
-        .frame(width: 56, height: 56)
+        // Tall enough to hold the pen too: a tap on something drawn outside its frame falls through to the page.
+        .frame(width: 56, height: 124, alignment: .bottom)
     }
 }
 
