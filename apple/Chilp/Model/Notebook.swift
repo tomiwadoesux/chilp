@@ -62,13 +62,18 @@ extension AppModel {
             save()
         }
         change = c.note
+        better(c, id)
+    }
+
+    /// A table that came from simple rules, set out by a model a moment later.
+    func better(_ c: Format.Change, _ id: String) {
         guard let ask = c.ask else { return }
         Task {
             guard let t = await intent.table(columns: ask.columns, lines: ask.lines) else { return }
             // Only if nothing has been said since.
             guard let j = notes.firstIndex(where: { $0.id == id }), notes[j].body == c.body,
-                  let better = Format.refine(c.body, columns: t.columns, rows: t.rows, replace: ask.rows), better != c.body else { return }
-            notes[j].body = better
+                  let body = Format.refine(c.body, columns: t.columns, rows: t.rows, replace: ask.rows), body != c.body else { return }
+            notes[j].body = body
             save()
         }
     }

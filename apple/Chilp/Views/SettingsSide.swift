@@ -400,14 +400,15 @@ struct SettingsPage: View {
             Text("More languages come later.").font(Face.ui(15)).foregroundStyle(Ink.soft).padding(.top, 14)
         case .speech:
             fact("mic", "Turning speech into text", model.phase == .booting ? "Getting ready." : "Ready on this phone.")
-            fact("text.badge.checkmark", "Understanding what you want", model.modelStatus)
+            fact("text.badge.checkmark", "Understanding what you want", "In Xchilp’s cloud. Without a connection, this phone does what it can.")
         case .say:
             ForEach(Self.sayings, id: \.0) { a, b in saying(a, b, last: a == Self.sayings.last?.0) }
         case .privacy:
             fact("stack", "Your notes", "They are saved on this phone.")
             fact("mic", "Your voice", "The sound is never saved. Only the words are.")
             fact("cloud", "When this phone can’t do it", "If it can’t read speech by itself, the sound is sent to Apple to be written down, and the words come back.")
-            fact("sparkles", "Titles, and what you ask for", model.intent.onPhone ? "This phone works them out by itself." : "This phone has no language model of its own, so what you said, and the list or note it is for, is sent to Xchilp’s cloud to be understood.")
+            fact("sparkles", "What you ask for", "What you say is sent to Xchilp’s cloud to be understood. The note you are in and the names of your notes and stacks go with it, so that it knows what you mean.")
+            fact("text.cursor", "Titles", model.intent.onPhone ? "This phone makes them by itself." : "The words of a note are sent to Xchilp’s cloud when it needs a title.")
         case .export:
             ShareLink(item: ExportText(text: model.exportText), preview: SharePreview("Xchilp notes")) { fact("doc.text", "One text file", "Every note, one after another.") }.buttonStyle(SettingPress())
             ShareLink(item: ExportZip(files: model.exportFiles), preview: SharePreview("Xchilp notes")) { fact("archivebox", "A file for each note", "In a zip, sorted by stack.") }.buttonStyle(SettingPress())

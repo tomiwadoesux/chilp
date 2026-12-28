@@ -336,6 +336,11 @@ export async function think(said: string, still: () => boolean, quiet = false): 
   let acts: Act[];
   try { acts = (await cloudBrain(describeScreen(seen()), said)).acts; } catch { return null; }
   if (!still()) return { ok: false, note: '', changed: false, moved: false, empty: true };
+  // Another page was opened while waiting: it is still about the note that was open when it was said.
+  if (here && openOne()?.id !== here.id) {
+    if (!useStore.getState().notes.some((n) => n.id === here.id)) return null;
+    acts = acts.map((a) => (a.note || ['open', 'go', 'find', 'new_note', 'new_stack', 'rename_stack', 'delete_stack', 'undo', 'ask', 'nothing'].includes(a.do) ? a : { ...a, note: here.title }));
+  }
   return settleOn(acts, said, quiet);
 }
 

@@ -119,6 +119,9 @@ public enum Brain {
         return true
     }
 
+    /// The person puts right what they were saying: "six eggs, actually make it a dozen".
+    public static func mended(_ t: String) -> Bool { Router.test("\\b(?:no|nope|sorry|actually|i mean|not|instead|rather|wait|except|without)\\b", t) }
+
     public enum Plain: Sendable { case home, back, undo }
     /// The things that are always said the same way. They are done at once, with no need to ask anybody.
     public static func plainOrder(_ said: String) -> Plain? {

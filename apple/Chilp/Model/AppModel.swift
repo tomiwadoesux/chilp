@@ -170,6 +170,12 @@ final class AppModel {
     /// What a list was before it was given a format, so that can be taken back.
     @ObservationIgnored var wasList: [String: (list: ListState, body: String)] = [:]
 
+    /// What each spoken request changed, so that it goes back in one step.
+    @ObservationIgnored var steps: [Step] = []
+    /// The last thing said, and the last thing added, ticked or written, so that "it" and "and eggs" mean something.
+    @ObservationIgnored var saidLast: (text: String, at: Date)?
+    @ObservationIgnored var touched: (what: Book.Touch, at: Date)?
+
     var history: [String: [ListState]] = [:]
     var bodyHistory: [String: [String]] = [:]
     let speech = SpeechEngine()
@@ -178,6 +184,7 @@ final class AppModel {
     var openNote: Note? { notes.first { $0.id == openNoteId } }
     /// Folders the person made that may still be empty.
     var extraFolders: [String] = UserDefaults.standard.stringArray(forKey: "folders") ?? []
+    func saveStacks() { saveFolders(); saveFolderFacts() }
     private func saveFolders() { UserDefaults.standard.set(extraFolders, forKey: "folders") }
 
     /// Every folder, newest first by its most recently changed note.
@@ -432,6 +439,7 @@ final class AppModel {
     }
 
     func deleteAll() {
+        steps = []; saidLast = nil; touched = nil
         notes = []
         history = [:]
         save()
@@ -459,6 +467,7 @@ final class AppModel {
 
     func undoLast(_ id: String) {
         change = ""; transcript = ""; lastNote = ""
+        if stepIsLast(id.isEmpty ? nil : id) { stepBack(); tick += 1; return }
         if let i = notes.firstIndex(where: { $0.id == id }), let was = wasList[id], notes[i].body == was.body {
             wasList[id] = nil; bodyHistory[id] = nil
             notes[i].kind = "list"; notes[i].body = ""; notes[i].list = was.list
@@ -747,17 +756,19 @@ final class AppModel {
     /// Carry out one phrase: an app command, or words for the note on screen (or a fresh note).
     func handle(_ said: String) async {
         transcript = said
-        // "In my TTG notes, add…": it goes there, and this page stays.
+        // What is always said the same way is done at once. Everything else is asked of the cloud, which sees what is on screen.
+        var out = atOnce(said)
+        if out == nil { out = await think(said) }
+        if let out {
+            lastNote = out.ask ?? out.note; lastTiming = nil
+            turns += 1
+            if out.ok { tick += 1 } else { warn += 1 }
+            return
+        }
+        // Long talk, or no connection: the app's own rules.
         if let there = addTo(said, except: currentNoteId) {
             change = ""; lastTiming = nil
             lastNote = "Added to \(notes.first { $0.id == there }?.title ?? "it")"
-            tick += 1
-            return
-        }
-        // How the open note looks: "new heading, food", "make Friday bold", "put these in a table".
-        if let shaped = shape(said) {
-            lastNote = shaped
-            lastTiming = Timing(sttMs: 0, totalMs: 0, source: .code)
             tick += 1
             return
         }
@@ -983,7 +994,7 @@ final class AppModel {
                 crumb("")
                 phase = .idle
             }
-            if compose == .hear { settle() }
+            if compose == .hear { await place() }
         }
     }
 
@@ -1022,7 +1033,7 @@ final class AppModel {
         handOver(.note(n.id))
     }
 
-    private func settle() {
+    func settle() {
         let said = spoken.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         spoken = []
         guard !said.isEmpty else { compose = .idle; return }
@@ -1073,7 +1084,7 @@ final class AppModel {
     }
 
     /// The white turns to paper, then the note is simply there on it, so nothing slides or flashes.
-    private func handOver(_ next: Route) {
+    func handOver(_ next: Route) {
         // It goes back into its own small page on the screen it was made from.
         if case .note(let id) = next { grewFrom[id] = pageName }
         compose = .solid
@@ -1112,8 +1123,12 @@ final class AppModel {
             rejected: result.result.rejected.map { $0.reason },
             after: result.result.state.items.map { ($0.checked ? "[x] " : "[ ] ") + $0.name },
             timing: result.timing)
-        guard var data = try? JSONEncoder().encode(turn) else { return }
-        data.append(0x0A)
+        guard let data = try? JSONEncoder().encode(turn) else { return }
+        writeLog(data)
+    }
+
+    func writeLog(_ line: Data) {
+        let data = line + Data([0x0A])
         if let h = try? FileHandle(forWritingTo: logFile) { h.seekToEndOfFile(); h.write(data); try? h.close() }
         else { try? data.write(to: logFile) }
     }

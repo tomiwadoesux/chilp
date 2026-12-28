@@ -324,6 +324,12 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       }
 
       // Long talk, no connection, or speech kept on this phone: the app's own rules.
+      const there = useStore.getState().addTo(stt.text, useStore.getState().currentNoteId());
+      if (there) {
+        st.set({ lastNote: `Added to ${useStore.getState().notes.find((n) => n.id === there)?.title}`, change: '', lastTiming: null, tick: useStore.getState().tick + 1 });
+        landed(Haptics.NotificationFeedbackType.Success);
+        return;
+      }
       const cmd = parseAppCommand(stt.text);
       if (cmd) {
         const out = useStore.getState().perform(cmd);
