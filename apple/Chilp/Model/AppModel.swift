@@ -146,14 +146,19 @@ final class AppModel {
 
     func growNote(_ id: String, from page: String) {
         grewFrom[id] = page
+        quiet()
         path.append(.note(id))
     }
 
     func openStack(_ name: String, from spot: CGPoint?, calm: Bool) {
         cameFrom[name] = calm ? nil : spot
         if let spot, !calm { flight = Flight(name: name, from: spot) }
+        quiet()
         path.append(.folder(name))
     }
+
+    /// What was said on the last page stays there.
+    private func quiet() { change = ""; lastNote = ""; transcript = "" }
 
     /// Back was tapped on a stack's page: its picture goes home the way it came.
     func closeStack(_ name: String) {

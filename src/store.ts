@@ -428,7 +428,8 @@ export const useStore = create<Store>((set, get) => {
       set(p);
       if ('mode' in p || 'onboarded' in p || 'folderView' in p || 'recentView' in p) persist();
     },
-    push: (r) => set({ path: [...get().path, r], editing: false, selected: [], change: '' }),
+    // What was said on the last page stays there.
+    push: (r) => set({ path: [...get().path, r], editing: false, selected: [], change: '', lastNote: '', transcript: '' }),
     pop: () => {
       const top = get().path[get().path.length - 1];
       set({ path: get().path.slice(0, -1), editing: false, selected: [] });

@@ -22,7 +22,7 @@ export function ChangePill({ noteId }: { noteId: string }) {
   if (text && text !== shown) setShown(text);
   const v = useRef(new Animated.Value(text ? 1 : 0)).current;
   useEffect(() => {
-    Animated.timing(v, { toValue: text ? 1 : 0, duration: text ? 240 : 160, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
+    Animated.timing(v, { toValue: text ? 1 : 0, duration: text ? 240 : 160, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start(({ finished }) => { if (finished && !text) setShown(''); });
   }, [!!text]);
   // A change stays while it can be undone. Anything else is seen, then out of the way.
   useEffect(() => {
