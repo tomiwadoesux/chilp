@@ -376,6 +376,9 @@ struct BackChip: View {
     @State private var depth = 0
     var body: some View {
         Button {
+            #if DEBUG
+            NSLog("SPEECH back: %d pages, this one is %d", model.path.count, depth)
+            #endif
             before()
             if model.path.isEmpty { dismiss() } else if model.path.count == depth { model.path.removeLast() }
         } label: { ChipIcon(systemName: "chevron.left") }

@@ -294,6 +294,17 @@ final class WalkthroughTests: XCTestCase {
         mark("Close the sheet"); any("On Church").swipeDown(velocity: .fast); pause()
         check(any("2 stacks").waitForExistence(timeout: 4), "Two stacks stand on the shelf"); pause()
         tap(back, "Back from the shelf", expect: settings)
+        if !settings.exists {
+            print("NOTE backs: " + app.buttons.matching(identifier: "Back").allElementsBoundByIndex.map { "\($0.frame) hittable \($0.isHittable)" }.joined(separator: " | "))
+            tap(app.buttons["Take down the shelf"], "Does the bin answer", expect: app.alerts.firstMatch)
+            if app.alerts.firstMatch.exists { app.alerts.buttons["Cancel"].tap(); pause() }
+            app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: 34, dy: 78)).tap(); pause(1.2)
+            print("NOTE after a plain tap on Back, Home: \(settings.exists)")
+            if !settings.exists {
+                app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5))); pause(1.2)
+                print("NOTE after a swipe from the edge, Home: \(settings.exists)")
+            }
+        }
         check(app.buttons["Church, 2 stacks"].waitForExistence(timeout: 4), "The shelf is on Home"); pause(1.5)
         open("shelves")
         mark("scroll"); app.swipeUp(velocity: .slow); pause(1.5)

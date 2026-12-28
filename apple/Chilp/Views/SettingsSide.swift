@@ -69,7 +69,7 @@ struct SettingsSide: ViewModifier {
             .onChanged { v in
                 // Up and down belongs to the list.
                 if from == nil {
-                    guard !SizePage.holding, abs(v.translation.width) > abs(v.translation.height) * 1.3 else { return }
+                    guard !SizePage.holding, !SizePage.zone.contains(v.startLocation), abs(v.translation.width) > abs(v.translation.height) * 1.3 else { return }
                     from = p
                     UIApplication.shared.sendAction(#selector(UIResponder.resignFirstResponder), to: nil, from: nil, for: nil)
                 }
@@ -493,6 +493,8 @@ struct SettingsPage: View {
 struct SizePage: View {
     /// A finger is on the slider, so the drag is not one that closes Settings.
     @MainActor static var holding = false
+    /// Where the slider is on the screen. A drag that starts on it never closes Settings.
+    @MainActor static var zone = CGRect.zero
     @Binding var size: Double
     /// Where the knob is while a finger holds it, from 0 to 4.
     @State private var held: CGFloat?
@@ -533,6 +535,8 @@ struct SizePage: View {
                     .animation(held == nil ? .spring(duration: 0.28, bounce: 0.15) : nil, value: at)
                     .animation(.spring(duration: 0.2), value: held == nil)
                     .contentShape(Rectangle())
+                    .onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { Self.zone = $0 }
+                    .onDisappear { Self.zone = .zero }
                     // Ahead of the drag that closes Settings.
                     .highPriorityGesture(DragGesture(minimumDistance: 0)
                         .onChanged { v in

@@ -494,6 +494,9 @@ final class AppModel {
     private var file: URL { URL.documentsDirectory.appending(path: "notes.json") }
     private var logFile: URL { URL.documentsDirectory.appending(path: "sessions.jsonl") }
 
+    /// The notes are there from the very first frame.
+    init() { load() }
+
     func boot() async {
         watchForInterruptions()
         load()
