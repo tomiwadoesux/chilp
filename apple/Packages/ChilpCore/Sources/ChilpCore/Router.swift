@@ -181,7 +181,8 @@ public enum Router {
 
     /// Ops for the whole utterance, or nil if any clause is unclear.
     public static func route(_ text: String, pointers ctx: Pointers = Pointers()) -> [Op]? {
-        let clauses = splitClauses(text)
+        // Cut off in the middle: "oat milk, eggs, tomatoes, and."
+        let clauses = splitClauses(replace(",?\\s+(?:and|or|um+|uh+)[\\s.,…]*$", in: text, with: ""))
         if clauses.isEmpty { return nil }
         var ops: [Op] = []
         for c in clauses {

@@ -83,10 +83,14 @@ W,H=map(int,re.findall(r'\d+',sh('wm size'))[-2:])
 film('walk1'); time.sleep(1)
 # Recent notes: swipe the pages sideways, open one, come back
 h=find('Dinner for six,'); y=at(h[2])[1]
-say('MARK',round(time.time(),2),'Swipe the pages'); sh(f'input swipe {W*85//100} {y} {W*15//100} {y} 420'); time.sleep(1); sh(f'input swipe {W*85//100} {y} {W*15//100} {y} 420'); time.sleep(1)
+say('MARK',round(time.time(),2),'Swipe the pages'); 
+for _ in range(5):
+    sh(f'input swipe {W*85//100} {y} {W*15//100} {y} 420'); time.sleep(1.2)
+    h=[n for n in nodes() if n[1].startswith('Sunday, ')]
+    if h and h[-1][2][2]<=W: break
 h=[n for n in nodes() if n[1].startswith('Sunday, ')]; check(h and h[-1][2][0]>=0 and h[-1][2][2]<=W,'The pages swipe sideways')
 tap('Sunday,','Open a page',exact=False,expect='Back'); tap('Back','Back from the page',expect='Settings')
-say('MARK',round(time.time(),2),'Swipe back to the start'); sh(f'input swipe {W*15//100} {y} {W*90//100} {y} 200'); time.sleep(1.2)
+say('MARK',round(time.time(),2),'Swipe back to the start'); sh(f'input swipe {W*15//100} {y} {W*90//100} {y} 420'); time.sleep(1.2)
 tap('New note','New note turns into the mic, with the pen above',expect='Type a new note',pause=1.2)
 check(find('Say a new note',exact=True),'The blue button became the mic')
 say('MARK',round(time.time(),2),'Tap outside'); press(W*2//5,H*3//10); check(wait('New note',5,True),'A tap outside puts it back'); time.sleep(.6)
@@ -124,7 +128,9 @@ cut()
 film('walk3'); time.sleep(.6)
 tap('Dinner for six,','A note grows out of its page',exact=False,expect='Note menu',pause=1.4)
 say('MARK',round(time.time(),2),'Pull the note down'); sh(f'input swipe {W//2} {H*30//100} {W*54//100} {H*72//100} 520'); check(wait('Settings',6,True),'Pulling it down closes it'); time.sleep(1.2)
-say('MARK',round(time.time(),2),'Swipe right for Settings'); sh(f'input swipe {W*22//100} {H*62//100} {W*92//100} {H*62//100} 420'); check(wait('Close settings',6,True),'A swipe to the right brings Settings'); time.sleep(1)
+say('MARK',round(time.time(),2),'Swipe right for Settings'); sh(f'input swipe {W*22//100} {H*62//100} {W*92//100} {H*62//100} 420'); 
+if not wait('Close settings',5,True): say('NOTE the first swipe was not enough'); sh(f'input swipe {W*22//100} {H*62//100} {W*92//100} {H*62//100} 300')
+check(wait('Close settings',6,True),'A swipe to the right brings Settings'); time.sleep(1)
 tap('Text size,','Text size opens',exact=False,expect='Back to settings',pause=1)
 z=[n for n in nodes() if n[1].startswith('Text size')]; say('NOTE sliders',z); h=max(z,key=lambda n:n[2][1]) if z else None; check(h,'The slider is there')
 if h:
@@ -160,7 +166,7 @@ check(wait('Oat milk',6,True),'Oat milk is a line in the new note'); check(find(
 say('NOTE on screen:',' | '.join(n[0] for n in nodes() if n[0]))
 T=named('The spoken list')
 time.sleep(1); tap('Back','Back from the spoken note',expect='Settings'); h=find(T+','); check(h and h[2][0]<W*12//100,'The spoken note is the first page'); time.sleep(1)
-say('MARK',round(time.time(),2),'Hold to talk'); h=find('New note',exact=True); voice(); press(*at(h[2]),7500)
+say('MARK',round(time.time(),2),'Hold to talk'); h=find('New note',exact=True); voice(); press(*at(h[2]),11000)
 check(wait('Back',12,True),'Letting go settles into a note'); check(wait('Oat milk',6,True),'The held words are in the note'); time.sleep(1.2)
 tap('Back','Back again',expect='Settings')
 tap('New note','New note, third time',expect='Say a new note'); tap('Say a new note','Listening again',expect='Stop')

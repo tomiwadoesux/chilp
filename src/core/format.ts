@@ -401,8 +401,11 @@ export function touch(body: string, at: number): { body: string; note: string } 
 export function parseAddTo(said: string): { name: string; text: string }[] {
   const t = said.trim().replace(/\s+/g, ' ');
   const out: { name: string; text: string }[] = [];
-  let m = t.match(/^(?:in|on|to|under|inside) (?:my |the |our )?(.+?)[,:]? (?:add|put|write|note)(?: down| that)?[,:]? (.+)$/i);
+  let m = t.match(/^(?:in|on|to|under|inside) (?:my |the |our )?(.+?)[,.:]? (?:add|put|write|note)(?: down| that)?[,.:]? (.+)$/i);
   if (m) out.push({ name: m[1], text: m[2] });
+  // "Add" is easily heard as "at" or "and", or not at all. The pause after the name says the same thing, and the name still has to be a note's.
+  else m = t.match(/^(?:in|on|to|under|inside) (?:my |the |our )(.+?)[,.:] (?:(?:at|and|had|ad)[,.:]? )?(.+)$/i);
+  if (m && !out.length) out.push({ name: m[1], text: m[2] });
   m = t.replace(/[.!?]+$/, '').match(/^(?:add|put|write|note)(?: down)?[,:]? (.+) (?:to|in|into|on|under) (?:my |the |our )(.+)$/i);
   if (m) out.push({ name: m[2], text: m[1] });
   return out;

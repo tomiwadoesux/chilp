@@ -1,5 +1,6 @@
 import { aboutLooks, blocksOf, clock, formatCommand, goOn, parseAddTo, plainBody, refineTable, spansOf, touch } from '../format';
 import { parseAppCommand } from '../appcmd';
+import { route } from '../router';
 
 /** Says one thing after another, and gives back the note. */
 const talk = (start: string, ...said: string[]) => said.reduce((b, s) => (formatCommand(b, s, ['Rain on the roof', 'Call notes']) ?? goOn(b, s)).body, start);
@@ -78,6 +79,12 @@ test('adding to a note by name', () => {
   expect(parseAddTo('In my TTG notes, add hey now, one minute eleven.')).toEqual([{ name: 'TTG notes', text: 'hey now, one minute eleven.' }]);
   expect(parseAddTo('add two bags of ice to my party list')).toEqual([{ name: 'party list', text: 'two bags of ice' }]);
   expect(parseAddTo('milk and eggs')).toEqual([]);
+  // As it was once heard: "at" for "add", and a full stop for the pause.
+  expect(parseAddTo('In my TTG notes. At hey now, minute eleven.')).toEqual([{ name: 'TTG notes', text: 'hey now, minute eleven.' }]);
+  expect(parseAddTo('In my TTG notes, hey now, one minute eleven.')).toEqual([{ name: 'TTG notes', text: 'hey now, one minute eleven.' }]);
+});
+test('a list cut off in the middle is still a list', () => {
+  expect(route('Oat milk, eggs, tomatoes, and.')).toEqual(route('Oat milk, eggs, tomatoes'));
 });
 test('shelves', () => {
   expect(parseAppCommand('new shelf church')).toEqual({ cmd: 'newShelf', name: 'Church' });

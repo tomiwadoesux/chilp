@@ -155,7 +155,8 @@ export function splitClauses(text: string): string[] {
 
 /** Returns ops for the whole utterance, or null if any clause is unclear. */
 export function route(text: string, ctx: Pointers = {}): Op[] | null {
-  const clauses = splitClauses(text);
+  // Cut off in the middle: "oat milk, eggs, tomatoes, and."
+  const clauses = splitClauses(text.replace(/,?\s+(?:and|or|um+|uh+)[\s.,…]*$/i, ''));
   if (clauses.length === 0) return null;
   const ops: Op[] = [];
   for (const c of clauses) {

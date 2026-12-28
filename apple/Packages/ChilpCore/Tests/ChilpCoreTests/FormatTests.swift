@@ -76,6 +76,10 @@ final class FormatTests: XCTestCase {
         XCTAssertEqual(Format.addTo("In my TTG notes, add hey now, one minute eleven.").map { [$0.name, $0.text] }, [["TTG notes", "hey now, one minute eleven."]])
         XCTAssertEqual(Format.addTo("add two bags of ice to my party list").map { [$0.name, $0.text] }, [["party list", "two bags of ice"]])
         XCTAssertTrue(Format.addTo("milk and eggs").isEmpty)
+        // As it was once heard: "at" for "add", and a full stop for the pause.
+        XCTAssertEqual(Format.addTo("In my TTG notes. At hey now, minute eleven.").map { [$0.name, $0.text] }, [["TTG notes", "hey now, minute eleven."]])
+        XCTAssertEqual(Format.addTo("In my TTG notes, hey now, one minute eleven.").map { [$0.name, $0.text] }, [["TTG notes", "hey now, one minute eleven."]])
+        XCTAssertEqual(Router.route("Oat milk, eggs, tomatoes, and."), Router.route("Oat milk, eggs, tomatoes"))
         XCTAssertEqual(Format.title("TTG", in: ["Call notes", "TTG notes"]), "TTG notes")
         XCTAssertNil(Format.title("list", in: ["Grocery list"]))
     }

@@ -511,7 +511,9 @@ public enum Format {
     public static func addTo(_ said: String) -> [(name: String, text: String)] {
         let t = Router.replace("\\s+", in: said.trimmingCharacters(in: .whitespacesAndNewlines), with: " ")
         var out: [(name: String, text: String)] = []
-        if let m = Router.match("^(?:in|on|to|under|inside) (?:my |the |our )?(.+?)[,:]? (?:add|put|write|note)(?: down| that)?[,:]? (.+)$", t) { out.append((m[1], m[2])) }
+        if let m = Router.match("^(?:in|on|to|under|inside) (?:my |the |our )?(.+?)[,.:]? (?:add|put|write|note)(?: down| that)?[,.:]? (.+)$", t) { out.append((m[1], m[2])) }
+        // "Add" is easily heard as "at" or "and", or not at all. The pause after the name says the same thing, and the name still has to be a note's.
+        else if let m = Router.match("^(?:in|on|to|under|inside) (?:my |the |our )(.+?)[,.:] (?:(?:at|and|had|ad)[,.:]? )?(.+)$", t) { out.append((m[1], m[2])) }
         if let m = Router.match("^(?:add|put|write|note)(?: down)?[,:]? (.+) (?:to|in|into|on|under) (?:my |the |our )(.+)$", Router.replace("[.!?]+$", in: t, with: "")) { out.append((m[2], m[1])) }
         return out
     }
