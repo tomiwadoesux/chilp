@@ -92,6 +92,22 @@ final class IntentEngine {
         }
     }
 
+    // MARK: the cloud brain
+
+    static let brainURL = URL(string: "https://chilp-server.vercel.app/api/brain")!
+
+    /// What was said, understood by the cloud from what is on screen: a short list of actions. Nil when it did not answer.
+    func brain(screen: String, said: String) async -> [Act]? {
+        var req = URLRequest(url: Self.brainURL)
+        req.httpMethod = "POST"
+        req.timeoutInterval = 7
+        req.setValue("application/json", forHTTPHeaderField: "content-type")
+        req.httpBody = try? JSONSerialization.data(withJSONObject: ["screen": screen, "said": said])
+        guard let (data, response) = try? await URLSession.shared.data(for: req), (response as? HTTPURLResponse)?.statusCode == 200 else { return nil }
+        let acts = Brain.parse(data)
+        return acts.isEmpty ? nil : acts
+    }
+
     // MARK: titles and tables
 
     /// True when the phone has its own language model. Then nothing said for a title goes anywhere.

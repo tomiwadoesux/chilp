@@ -1,6 +1,7 @@
 import { Buffer } from 'buffer';
 import { listForPrompt } from '../core/ops';
 import { parseModelOps } from '../core/schema';
+import { parseActs, type Act } from '../core/brain';
 import type { ListState, Op } from '../core/types';
 
 /** The Xchilp server. It holds the gateway sign-in, so no key ever ships in the app. */
@@ -64,4 +65,11 @@ export async function cloudIntent(state: ListState, said: string): Promise<{ ops
   const out = await post('/api/intent', { said, list: listForPrompt(state) }, 12000);
   const raw = JSON.stringify({ ops: out?.ops ?? [] });
   return { ops: parseModelOps(raw), raw, ms: Date.now() - t0 };
+}
+
+/** What was said, understood by the cloud from what is on screen: a short list of actions. */
+export async function cloudBrain(screen: string, said: string): Promise<{ acts: Act[]; ms: number }> {
+  const t0 = Date.now();
+  const out = await post('/api/brain', { screen, said }, 7000);
+  return { acts: parseActs(out), ms: Date.now() - t0 };
 }

@@ -201,6 +201,29 @@ tap('Journal','Put Journal on it',pause=.6); tap('Poems','Put Poems on it',pause
 tap('Back','Back from the shelf',expect='Settings'); check(wait('Church, 2 stacks',6,True),'The shelf is on Home'); time.sleep(1.2)
 demo('shelves'); up(); up(); tap('Work, 2 stacks','Open a shelf',expect='Hungkee',expect_exact=False,pause=1.6); tap('Back','Back from it',expect='Settings')
 cut()
+# 4. The brain: what is said is understood from what is on screen, by the real cloud, and goes back in one step. The words are given, not heard.
+def tell(t):
+    d='/data/data/com.xchilp.app/files'; open('said.txt','w').write(t); adb('push','said.txt','/data/local/tmp/said.txt')
+    sh(f'cp /data/local/tmp/said.txt {d}/said.txt; chown $(stat -c %u:%g /data/data/com.xchilp.app) {d}/said.txt; restorecon {d}/said.txt; chmod 600 {d}/said.txt'); clip('head')
+def here(t,expect,what,gone=False):
+    tell(t); tap('Keep talking',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,18,gone=gone),what); time.sleep(1.2)
+def there(t,expect,what,exact=False):
+    tell(t); tap('New note','New note',expect='Say a new note',pause=.4); tap('Say a new note',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,16,exact),what); time.sleep(1.6)
+def top(): [(sh(f'input swipe {W//2} {H*30//100} {W//2} {H*85//100} 250'),time.sleep(.5)) for _ in range(4)]; time.sleep(.6)
+film('brain'); demo('home'); top(); tap('Grocery list,','Open the list',exact=False,expect='Keep talking')
+here('we are out of butter, and get two tins of tomatoes','Tomatoes','Two things are understood from ordinary talk'); check(wait('Butter',3,True),'Butter is on the list too')
+say('NOTE list:',' | '.join(n[0] for n in nodes() if n[0]))
+tap('Undo','Undo takes back both',pause=.6); check(wait('Butter',5,True,gone=True) and wait('Tomatoes',5,True,gone=True),'Both are gone again')
+here('remove the last two','Removed','Counting is done right'); say('NOTE list:',' | '.join(n[0] for n in nodes() if n[0])); tap('Undo','Undo',pause=.8)
+tap('Back','Back to Home',expect='Settings')
+there('delete the packing list','Deleted Packing list','A note is deleted from Home'); tap('Undo','Undo on Home',pause=1)
+there('what did I say about the deposit','Supplier wants','A question finds the note'); say('NOTE found:',' | '.join(n[0] for n in nodes() if n[0])[:200]); cut(); film('brain2'); demo('home'); top()
+there('new stack called gym and put a list in it called week one with squats, rows and press ups','Week one','A stack and a list in it, in one go'); say('NOTE stack:',' | '.join(n[1] or n[0] for n in nodes() if n[1] or n[0])[:240]); demo('home')
+there('delete the dealer call','?','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
+demo('home'); top(); tap('Call notes,','Open a written note',exact=False,expect='Keep talking')
+here('the instructions said open the box and remove the battery first','remove the battery first','Words that only sound like an order are written down')
+here('call this supplier deposit','Renamed to Supplier deposit','The note is given a name'); check(find('Supplier deposit',exact=True),'And carries it')
+cut(); sh('rm -f /data/data/com.xchilp.app/files/said.txt')
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]
 open(f'{OUT}/crashes.txt','w').write('\n'.join(c[-60:])); say('NOTE crash lines',len(c)); print('\n'.join(c[:30]))
 check(sh('pidof com.xchilp.app').strip(),'The app is still running')

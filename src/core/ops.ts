@@ -90,6 +90,7 @@ export function applyOps(state: ListState, ops: Op[], history: ListState[] = [])
         if (!r.item) { rejected.push({ op, reason: `"${op.from}" is not on the list` }); break; }
         snapshot();
         r.item.name = cleanName(op.to);
+        if (op.qty) r.item.qty = op.qty;
         if (cur.grouped) { r.item.section = sectionFor(r.item.name); cur.items = sortGrouped(cur.items); }
         applied.push(op);
         break;

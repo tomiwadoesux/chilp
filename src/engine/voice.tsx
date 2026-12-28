@@ -10,6 +10,7 @@ import { cloudTranscribe } from './cloud';
 import { handleUtterance } from './pipeline';
 import { parseAppCommand } from '../core/appcmd';
 import { formatCommand } from '../core/format';
+import { atOnce, think } from './think';
 import { Phrases } from '../core/phrases';
 import { thud } from '../ui/bloom';
 import { hearLevel } from '../ui/level';
@@ -165,9 +166,33 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     const st = useStore.getState();
     if (st.compose !== 'hear') return;
     if (finishing.current) return;
-    if (st.phase === 'listening') { finishing.current = true; await stop(); finishing.current = false; }
-    else take.current++;   // let go before the mic was even on
-    if (useStore.getState().compose === 'hear') useStore.getState().settle();
+    if (st.phase === 'listening') { finishing.current = true; await stop(); await place(); finishing.current = false; }
+    else { take.current++; if (useStore.getState().compose === 'hear') useStore.getState().settle(); }   // let go before the mic was even on
+  }
+
+  /** What was said into the New note button finds its place: a new note, another note, or an order to the app. */
+  async function place() {
+    const st = useStore.getState(), mine = take.current;
+    if (st.compose !== 'hear') return;
+    const whole = st.spoken.map((x) => x.trim()).filter(Boolean).join(' ');
+    // Headings and tables are set out phrase by phrase, and long talk is a note as it is.
+    if (!whole || st.spoken.some((p) => formatCommand('', p))) { st.settle(); return; }
+    st.set({ phase: 'thinking' });
+    const out = atOnce(whole, true) ?? (await think(whole, () => take.current === mine && useStore.getState().compose === 'hear', true));
+    if (take.current !== mine) return;
+    st.set({ phase: 'idle' });
+    if (useStore.getState().compose !== 'hear') return;
+    if (!out) { useStore.getState().settle(); return; }
+    st.set({ spoken: [], live: '', lastTiming: null, tick: useStore.getState().tick + 1 });
+    if (out.target && !out.moved) {
+      const change = useStore.getState().change;
+      st.set({ transcript: '', lastNote: '' });
+      st.showNote(out.target);
+      // Only a note that is new goes away again when it is left empty.
+      if (!out.made) st.set({ freshId: '' });
+      setTimeout(() => useStore.getState().set({ change }), 320);
+    } else st.set({ compose: 'idle', transcript: whole, lastNote: out.ask ?? out.note });
+    landed(out.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
   }
 
   function listen() {
@@ -245,8 +270,13 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   }
 
   /** Speech: on the phone once its model is loaded, otherwise through the cloud. */
-  function read(pcm: ArrayBuffer) {
+  async function read(pcm: ArrayBuffer) {
     const st = useStore.getState();
+    // Filming only: the words are given, so that the film shows what is done with them and not how well a made voice is heard.
+    if (FILM) {
+      const file = `${FS.documentDirectory}said.txt`;
+      if ((await FS.getInfoAsync(file).catch(() => ({ exists: false }))).exists) return { text: (await FS.readAsStringAsync(file)).trim(), ms: 0 };
+    }
     return st.mode === 'device' && st.sttLoaded ? transcribe(pcm) : cloudTranscribe(pcm);
   }
 
@@ -289,24 +319,22 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (useStore.getState().compose === 'hear') { st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return; }
       st.set({ transcript: stt.text, error: '' });
 
-      // "In my TTG notes, add…": it goes there, and this page stays.
-      const here = useStore.getState();
-      const there = here.addTo(stt.text, here.currentNoteId());
+      // What is always said the same way is done at once. Everything else is asked of the cloud, which sees what is on screen.
+      const out = atOnce(stt.text) ?? (await think(stt.text, () => take.current === mine));
+      if (take.current !== mine) return;
+      if (out) {
+        st.set({ lastNote: out.ask ?? out.note, lastTiming: null, tick: useStore.getState().tick + 1 });
+        landed(out.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+        return;
+      }
+
+      // Long talk, no connection, or speech kept on this phone: the app's own rules.
+      const there = useStore.getState().addTo(stt.text, useStore.getState().currentNoteId());
       if (there) {
         st.set({ lastNote: `Added to ${useStore.getState().notes.find((n) => n.id === there)?.title}`, change: '', lastTiming: null, tick: useStore.getState().tick + 1 });
         landed(Haptics.NotificationFeedbackType.Success);
         return;
       }
-      // How the open note looks: "new heading, food", "make Friday bold", "put these in a table".
-      const open = here.notes.find((n) => n.id === here.currentNoteId());
-      const shaped = !open || open.kind === 'poem' ? null : open.kind === 'text' ? (formatCommand(open.body ?? '', stt.text, here.notes.map((n) => n.title)) ? here.say(open.id, stt.text) : null) : here.formatList(open.id, stt.text);
-      if (shaped) {
-        st.set({ lastNote: shaped, lastTiming: { totalMs: stt.ms, source: 'code', sttMs: stt.ms } as any, tick: useStore.getState().tick + 1 });
-        landed(Haptics.NotificationFeedbackType.Success);
-        return;
-      }
-
-      // Then app commands: "open lists", "pin this", "move this to work".
       const cmd = parseAppCommand(stt.text);
       if (cmd) {
         const out = useStore.getState().perform(cmd);

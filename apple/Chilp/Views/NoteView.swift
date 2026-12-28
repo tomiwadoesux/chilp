@@ -281,7 +281,7 @@ struct ChangePill: View {
         ZStack {
             if !text.isEmpty {
                 HStack(spacing: 8) {
-                    Text(text).font(Face.ui(14)).foregroundStyle(Ink.soft).lineLimit(1).contentTransition(.opacity)
+                    Text(text).font(Face.ui(14)).foregroundStyle(Ink.soft).lineLimit(canUndo ? 1 : 3).fixedSize(horizontal: false, vertical: true).contentTransition(.opacity)
                     Spacer(minLength: 0)
                     if canUndo {
                         Button { withAnimation(.house) { model.undoLast(noteId) } } label: {
@@ -293,9 +293,9 @@ struct ChangePill: View {
                         .buttonStyle(Press())
                     }
                 }
-                .padding(.leading, 16).padding(.trailing, canUndo ? 6 : 16)
-                .frame(height: 44)
-                .glassEffect(.regular, in: .capsule)
+                .padding(.leading, 16).padding(.trailing, canUndo ? 6 : 16).padding(.vertical, 6)
+                .frame(minHeight: 44)
+                .glassEffect(.regular, in: .rect(cornerRadius: 22))
                 .transition(.opacity.combined(with: .offset(y: 8)))
             }
         }
@@ -303,7 +303,8 @@ struct ChangePill: View {
         // A change stays while it can be undone. Anything else is seen, then out of the way.
         .task(id: "\(model.transcript)\(model.phase)\(model.change)") {
             guard model.phase == .idle, model.change.isEmpty else { return }
-            try? await Task.sleep(for: .seconds(5))
+            // A question is given time to be read.
+            try? await Task.sleep(for: .seconds(model.lastNote.hasSuffix("?") ? 9 : 5))
             if !Task.isCancelled, model.phase == .idle, model.change.isEmpty { withAnimation(.house) { model.transcript = ""; model.lastNote = "" } }
         }
     }
@@ -325,11 +326,11 @@ struct TranscriptStrip: View {
                 if listening { Circle().fill(Ink.live).frame(width: 7, height: 7).padding(.top, 6) }
                 VStack(alignment: .leading, spacing: 3) {
                     Text(line).font(Face.serif(16)).foregroundStyle(Ink.text).lineLimit(3)
-                    if !meta.isEmpty { Text(meta).font(Face.ui(11.5)).foregroundStyle(Ink.soft).monospacedDigit().lineLimit(2) }
+                    if !meta.isEmpty { Text(meta).font(Face.ui(asks ? 15 : 13)).foregroundStyle(asks ? Ink.text : Ink.soft).monospacedDigit().lineLimit(3) }
                 }
                 Spacer(minLength: 0)
-                if model.phase == .idle, !model.transcript.isEmpty, !noteId.isEmpty, model.lastTiming != nil {
-                    Button { model.undoLast(noteId) } label: {
+                if model.phase == .idle, !model.transcript.isEmpty, noteId.isEmpty ? !model.change.isEmpty : model.lastTiming != nil {
+                    Button { withAnimation(.house) { model.undoLast(noteId) } } label: {
                         HStack(spacing: 4) {
                             Image(systemName: "arrow.uturn.backward").font(.system(size: 11, weight: .semibold))
                             Text("Undo").font(Face.ui(13, .semibold))
@@ -341,14 +342,15 @@ struct TranscriptStrip: View {
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(listening ? Ink.live.opacity(0.09) : Color.white.opacity(0.6), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .background(listening ? Ink.live.opacity(0.09) : Color(red: 253 / 255, green: 252 / 255, blue: 249 / 255).opacity(0.96), in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 18, style: .continuous).stroke(listening ? Ink.live.opacity(0.25) : Color.white.opacity(0.7), lineWidth: 1))
             .transition(.opacity.combined(with: .offset(y: 8)))
             // Seen, then out of the way.
             .task(id: "\(model.transcript)\(model.phase)") {
                 guard model.phase == .idle else { return }
-                try? await Task.sleep(for: .seconds(6))
-                if !Task.isCancelled, model.phase == .idle { withAnimation(.house) { model.transcript = ""; model.lastNote = "" } }
+                // A question, or something that can be taken back, stays a little longer.
+                try? await Task.sleep(for: .seconds(asks || !model.change.isEmpty ? 10 : 6))
+                if !Task.isCancelled, model.phase == .idle { withAnimation(.house) { model.transcript = ""; model.lastNote = ""; if noteId.isEmpty { model.change = "" } } }
             }
         }
     }
@@ -363,6 +365,7 @@ struct TranscriptStrip: View {
         }
     }
 
+    var asks: Bool { !isError && model.lastNote.hasSuffix("?") }
     var meta: String {
         if isError { return model.modelStatus }
         if !model.lastNote.isEmpty { return model.lastNote }
