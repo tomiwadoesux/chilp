@@ -29,7 +29,7 @@ The short version for anyone writing code here. The full record, with who decide
 
 ## Home
 
-- Pinned (at most 3, plain lines), Recent notes (pages 128 by 152 that swipe sideways, at most 6), Stacks (three to a row, at most 5), Shelves (three to a row, at most 6).
+- Pinned (at most 3, plain lines), Recent notes (pages 128 by 152 that swipe sideways, at most 6), Stacks (three to a row, at most 5), Cases (three to a row, at most 6).
 - A stack is a 148 box with a 104 by 22 band. A shelf is his index-tab folder from board 22 on the same 148 box: the names of its three newest stacks on the tabs, the newest note on the front card, name and number of stacks under it (boards 31, 31b, 31c). Not the glassy pocket folder.
 
 ## Opening things
@@ -51,7 +51,7 @@ One string, one line for each part, with a small mark in front of a line that is
 
 ## What is said
 
-- Done on the phone at once: go home, back, undo, "in my … notes, add …", how a note looks, shelves, and counting ("remove the last two").
+- Done on the phone at once: go home, back, undo, "in my … notes, add …", how a note looks, cases, and counting ("remove the last two").
 - Everything else goes to the cloud brain (`server/api/brain.js`) with the words, the open note and the names of the notes and stacks. It answers with actions. `src/core/brain.ts` and `src/engine/think.ts` carry them out on Android, `Brain.swift` and `Book.swift` on iPhone. Change both together, with their tests. `answers.json` holds real answers and what must come of each.
 - One request is one step, and Undo takes all of it back. On Home, Undo is in the strip that says what was heard.
 - Words said into a written note never disappear. When there is nothing to do with them, they are written down.
@@ -61,7 +61,7 @@ One string, one line for each part, with a small mark in front of a line that is
 
 ## Words
 
-Stacks (not folders), Recent notes, Shelves, Haptics (not vibration), Xchilp (never Chilp). Never say that nothing leaves the phone.
+Stacks (not folders), Recent notes, Cases, Haptics (not vibration), Xchilp (never Chilp). Never say that nothing leaves the phone.
 
 ## Example notes
 
