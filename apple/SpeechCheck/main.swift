@@ -43,6 +43,20 @@ func talk(_ n: Int, _ t: SpeechTranscriber, _ url: URL) async throws {
     line("talk \(n): heard “\(await results.value)”")
 }
 
+/// Without the speech files nothing is heard, but the engine's own checks on how it is used still run.
+func bare(_ n: Int, _ t: SpeechTranscriber) async {
+    line("bare \(n): making")
+    let a = SpeechAnalyzer(modules: [t])
+    let (sequence, builder) = AsyncStream<AnalyzerInput>.makeStream()
+    let results = Task { () -> String in
+        do { for try await r in t.results { _ = r } ; return "ended" } catch { return "threw \(error)" }
+    }
+    do { try await a.start(inputSequence: sequence); line("bare \(n): started") } catch { line("bare \(n): start threw \(error)") }
+    builder.finish()
+    do { try await a.finalizeAndFinishThroughEndOfInput(); line("bare \(n): finished") } catch { line("bare \(n): finish threw \(error)") }
+    line("bare \(n): results \(await results.value)")
+}
+
 let url = URL(fileURLWithPath: CommandLine.arguments[1])
 let mode = CommandLine.arguments[2]
 line("mode \(mode), available \(SpeechTranscriber.isAvailable), locales \(await SpeechTranscriber.supportedLocales.count)")
@@ -53,3 +67,7 @@ do {
     for n in 1...3 { try await talk(n, mode == "reuse" ? first : (n == 1 ? first : make()), url) }
     line("all three talks done")
 } catch { line("threw: \(error)") }
+if mode == "bare-reuse" { let t = make(); for n in 1...3 { await bare(n, t) } }
+if mode == "bare-fresh" { for n in 1...3 { await bare(n, make()) } }
+if mode == "bare-two" { let t = make(); let a = SpeechAnalyzer(modules: [t]); let b = SpeechAnalyzer(modules: [t]); line("two analyzers on one module: \(a) \(b)"); try? await Task.sleep(for: .seconds(2)) }
+line("end")

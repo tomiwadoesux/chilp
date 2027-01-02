@@ -16,6 +16,6 @@ jobs:
           mkdir -p /tmp/s; say -o /tmp/s/a.aiff "We are out of butter, and get two tins of tomatoes."
           swiftc -parse-as-library -version || true
           swiftc -O -target "$(uname -m)-apple-macos26.0" apple/SpeechCheck/main.swift -o /tmp/s/check
-          for m in reuse fresh; do echo "=== $m"; /tmp/s/check /tmp/s/a.aiff $m; echo "exit $?"; done
+          for m in reuse fresh bare-fresh bare-two bare-reuse; do echo "=== $m"; /tmp/s/check /tmp/s/a.aiff $m; echo "exit $?"; done
           sleep 5; ls ~/Library/Logs/DiagnosticReports 2>/dev/null; for f in ~/Library/Logs/DiagnosticReports/check*.ips; do [ -f "$f" ] && head -c 9000 "$f"; done || true
         shell: bash {0}
