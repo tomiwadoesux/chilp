@@ -23,7 +23,8 @@ public struct Book: Sendable {
     public var path: [Place]
     public var lists: [String: [ListState]] = [:], bodies: [String: [String]] = [:]
     /// Where new notes go, and whether new lists are sorted.
-    public var home = "Inbox", sorted = false
+    /// Where a new note goes when no stack is in view. Empty: on its own.
+    public var home = "", sorted = false
     /// What was done to stacks, in order.
     public enum StackChange: Equatable, Sendable { case made(String), gone(String), renamed(String, String) }
     public var stackChanges: [StackChange] = []

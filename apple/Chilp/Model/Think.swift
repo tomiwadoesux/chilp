@@ -225,7 +225,7 @@ extension AppModel {
             var ours = false
             switch cmd {
             case .shelves, .newShelf, .shelve: ours = true
-            case .open(let name): ours = name.hasSuffix(" shelf")
+            case .open(let name): ours = name.hasSuffix(" shelf") || name.hasSuffix(" case")
             default: break
             }
             if ours {

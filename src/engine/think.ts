@@ -317,7 +317,7 @@ export function atOnce(said: string, quiet = false): Outcome | null {
     if (o) return o;
   }
   const cmd = parseAppCommand(said);
-  if (cmd && (cmd.cmd === 'shelves' || cmd.cmd === 'newShelf' || cmd.cmd === 'shelve' || (cmd.cmd === 'open' && / shelf$/.test(cmd.name)))) {
+  if (cmd && (cmd.cmd === 'shelves' || cmd.cmd === 'newShelf' || cmd.cmd === 'shelve' || (cmd.cmd === 'open' && / (?:shelf|case)$/.test(cmd.name)))) {
     const was = st().shelves, r = st().oneStep(() => st().perform(cmd));
     st().set({ change: '' });
     return done(r.note, { ok: r.ok, moved: true, changed: st().shelves !== was });

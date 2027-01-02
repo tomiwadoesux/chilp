@@ -200,9 +200,9 @@ tap('New note','New note',expect='Say a new note'); tap('Say a new note','Say it
 tap('Stop','Stop',expect='Note menu',pause=1); check(wait('hey now',8),'It went to that note'); time.sleep(1.5); say('NOTE table:',' | '.join(n[0] for n in nodes() if n[0]))
 tap('Back','Back to Home again',expect='Settings')
 up=lambda: (sh(f'input swipe {W//2} {H*75//100} {W//2} {H*25//100} 600'),time.sleep(1))
-up(); up(); tap('New shelf','Make a shelf',expect='Make it',pause=1)
+up(); up(); tap('New case','New case',expect='Make it',pause=1)
 for ch in 'Church': sh(f"input text '{ch}'")
-time.sleep(.6); tap('Make it','Make it',expect='Nothing on it yet',pause=1); tap('Choose stacks','Choose stacks',expect='On Church',pause=1)
+time.sleep(.6); tap('Make it','Make it',expect='Nothing on it yet',pause=1); tap('Choose stacks','Choose stacks',expect='In Church',pause=1)
 tap('Journal','Put Journal on it',pause=.6); tap('Poems','Put Poems on it',pause=.8); sh('input keyevent 4'); check(wait('2 stacks',6,True),'Two stacks stand on the shelf'); time.sleep(1.4)
 tap('Back','Back from the shelf',expect='Settings'); check(wait('Church, 2 stacks',6,True),'The shelf is on Home'); time.sleep(1.2)
 demo('shelves'); up(); up(); tap('Work, 2 stacks','Open a shelf',expect='Hungkee',expect_exact=False,pause=1.6); tap('Back','Back from it',expect='Settings')
@@ -236,12 +236,12 @@ film('months'); demo('months',4); check(wait('TTG notes',8,True),'The pinned not
 for _ in range(4):
     h=find('Music, 4 stacks'); up5()
     if h and h[2][3]<H*80//100: break
-check(find('Music, 4 stacks'),'The shelves stand on Home as folders'); time.sleep(1.5)
+check(find('Music, 4 stacks'),'The cases stand on Home'); time.sleep(1.5)
 tap('Music, 4 stacks','Open Music',expect='Listening',expect_exact=False,pause=2); tap('Back','Back from Music',expect='Settings')
-ns=[n for n in nodes() if n[1]=='See all']; press(*at(ns[-1][2])); check(wait('6 shelves',7,True),'All shelves'); time.sleep(1.8); tap('Back','Back from shelves',expect='Settings')
+ns=[n for n in nodes() if n[1]=='See all']; press(*at(ns[-1][2])); check(wait('6 cases',7,True),'All cases'); time.sleep(1.8); tap('Back','Back from cases',expect='Settings')
 [(sh(f'input swipe {W//2} {H*30//100} {W//2} {H*85//100} 250'),time.sleep(.5)) for _ in range(4)]; time.sleep(.6)
-tap('Settings','Settings',expect='Close settings'); up5(); tap('Help','Help',exact=False,expect='Take the example notes away',expect_exact=False)
-tap('Take the example notes away','Take them away',exact=False,expect='Fill with example notes',expect_exact=False); tap('Fill with example notes','Put them back',exact=False,expect='Take the example notes away',expect_exact=False)
+tap('Settings','Settings',expect='Close settings'); tap('Example notes','Example notes',exact=False,expect='Show example notes',expect_exact=False)
+tap('Show example notes','Turn them off',exact=False,pause=1.2); tap('Show example notes','Turn them on',exact=False,pause=1.2)
 cut()
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]
 open(f'{OUT}/crashes.txt','w').write('\n'.join(c[-60:])); say('NOTE crash lines',len(c)); print('\n'.join(c[:30]))

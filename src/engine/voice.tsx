@@ -75,6 +75,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   });
 
   useEffect(() => {
+    useStore.setState({ tell: (text) => { if (useStore.getState().phase === 'idle') { useStore.getState().set({ phase: 'thinking' }); void write(null, take.current, text).finally(() => { if (useStore.getState().phase === 'thinking') useStore.getState().set({ phase: 'idle' }); }); } } });
     getRecordingPermissionsAsync().then((p) => setPermitted(p.granted)).catch(() => {});
     setAudioModeAsync({ allowsRecording: true, playsInSilentMode: true }).catch(() => {});
     // Never keep listening from the background; what was said is kept.
@@ -307,10 +308,10 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     })();
   }
 
-  async function write(pcm: ArrayBuffer, mine: number) {
+  async function write(pcm: ArrayBuffer | null, mine: number, given?: string) {
     const st = useStore.getState();
     try {
-      const stt = await read(pcm);
+      const stt = pcm ? await read(pcm) : { text: given ?? '', ms: 0 };
       if (take.current !== mine) return;
       st.set({ live: '' });
       if (!stt.text) return;

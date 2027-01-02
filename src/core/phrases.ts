@@ -49,7 +49,10 @@ export class Phrases {
     if (loud) { this.voiced += 50; this.quiet = 0; } else this.quiet += 50;
     // A click or a cough is not a phrase. Until someone speaks, only the last moment is kept, so no first letter is lost.
     if (this.voiced < 150 && this.quiet >= 300) { this.kept = this.kept.slice(-6); this.total = this.kept.length * 50; this.voiced = 0; return null; }
-    if ((this.voiced >= 150 && this.quiet >= this.pauseMs) || this.total >= this.maxMs) return this.cut();
+    // The longer someone has been talking, the less silence it takes to call the phrase done: a list item is its own phrase
+    // after 420 ms, and a long sentence after 300 ms, so words land while the next thing is being said.
+    const need = this.voiced >= 2500 ? Math.min(this.pauseMs, 300) : this.voiced >= 900 ? Math.min(this.pauseMs, 420) : this.pauseMs;
+    if ((this.voiced >= 150 && this.quiet >= need) || this.total >= this.maxMs) return this.cut();
     return null;
   }
 

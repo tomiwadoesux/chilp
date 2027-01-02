@@ -29,14 +29,14 @@ L("Groceries", "This week", 0, "x Rice", "x Chicken thighs", "Plantain", "Butter
 L("Studio", "Before the launch", 1, "x Photograph the prototype", "x Write the first email", "Fix the sign-up page", "Ask Dayo about the film", "Book the room for the 21st", "Print twenty cards", "Send Mara the press list", pin=True)
 # the last two weeks, by hand
 T("Meetings", "Call with Mara", 0, "She likes the smaller one. Wants the strap shorter and the button on the left.\n\n## She asked for\n* A sample by the 12th\n* Two more colours, nothing bright\n* One page that explains it to her boss\n\nI said yes to the first two.", hour=-2.1)
-T("Journal", "New year", 1, "Woke up before everyone. The street was quiet except for one person sweeping.\n\nI don't want a list of promises this year. I want to finish the thing I already started, and to call home on Sundays.")
+T("", "New year", 1, "Woke up before everyone. The street was quiet except for one person sweeping.\n\nI don't want a list of promises this year. I want to finish the thing I already started, and to call home on Sundays.")
 P("Poems", "First of January", 1, "The kettle again,\nthe same cup,\na different number on the wall.\n\nNothing has changed\nand I am so glad of it.")
 L("Recipes", "Jollof for twelve", 2, "x Tatashe and tomatoes, blended", "x Onions, more than you think", "Stock from the chicken", "Thyme, curry, bay leaf", "Rice, washed until clear", "Foil under the lid", "Leave the bottom alone")
-T("Ideas", "A lamp that reads the room", 2, "It gets warmer when people lower their voices. No app, no switch. You would only notice it after a week.")
+T("", "A lamp that reads the room", 2, "It gets warmer when people lower their voices. No app, no switch. You would only notice it after a week.")
 L("Clients", "Harbour Coffee", 3, "x Send the three menus", "x Photos of the counter", "Change the grey", "Ask about the second shop", "Invoice after Friday")
 T("Sunday notes", "Patience", 6, "James 5, the farmer and the rain.\n\n## Three points\n1. Waiting is work\n1. You can't pull a plant up to help it\n1. Somebody planted what you are eating\n\n> Waiting is not the same as doing nothing\n\nLook up the word for patience that means long breath.")
 L("Austin", "Weekend in Austin", 4, "x Book the bus", "x Ask Femi for the sofa", "Breakfast tacos, the blue trailer", "The record shop on the corner", "Walk the lake before nine", "Leave by four on Sunday")
-T("Inbox", "Dad's number for the plumber", 4, "Ask for Mr Bello, say it is about the kitchen. Mornings only.")
+T("", "Dad's number for the plumber", 4, "Ask for Mr Bello, say it is about the kitchen. Mornings only.")
 L("Gym", "Week 27", 3, "x Squats, five by five", "x Rows", "x Press ups, three sets", "Long run, slow", "Stretch the left hip")
 T("Books", "What I read this year", 5, table("", ("Book", "Month", "One line"), ("The old house", "June", "Slow, and then not"), ("Small boats", "August", "I missed my stop twice"),
   ("How cities sleep", "October", "Made me look at windows"), ("A hundred kitchens", "November", "Cooked from it, still stained")))
@@ -101,13 +101,14 @@ for n, (t, i) in enumerate([("Weekend bag", ["x Charger", "x Two shirts", "x Too
 for n, d in enumerate(spread(10, SPAN, 15)): L("Gym", f"Week {26 - n * 2}", d, *R.sample(["x Squats, five by five", "x Rows", "x Press ups, three sets", "x Long run, slow", "x Swim, twenty lengths", "x Nothing, on purpose", "x Skipping rope", "x Deadlifts, light", "Stretch the left hip"], 4))
 for n, (t, b) in enumerate([("Line from page ninety", "It was about a door, and it was not about a door."), ("Lend these out", "* Small boats, to Femi\n* The cookbook, to Mum, she will keep it"), ("To read", "[ ] The one Ines talked about\n[ ] Anything about bridges\n[x] The short one\n[ ] Poems, not mine"), ("Gave up on", "Three hundred pages and nobody had eaten anything.")]): T("Books", t, 33 + n * 40, b)
 L("Gifts", "Mum's birthday", 88, "x Scarf, the long one", "x Call before eight", "x Cake from the other place"); L("Gifts", "People who like socks", 131, "Dad", "Dad", "Also Dad"); L("Gifts", "Tobi, turning twenty", 160, "x Microphone", "x Card everyone signs")
-for n, (t, b) in enumerate([("Wifi at the studio", "It is on the back of the door. Stop asking Dayo."), ("Film Ines mentioned", "Black and white, a bicycle, somebody's father."), ("Parcel", "With the lady downstairs. Bring her something."), ("Word I liked", "Lull."), ("Ask the chemist", "If the blue one and the white one can be taken together."), ("Shirt size", "Medium in the shop with the stairs. Large everywhere else."), ("Number on the wall", "It said closing down in 2019. Still open."), ("Remember this song", "Tuesday, the barber's, about ten past two."), ("Return", "Femi's drill. Also Femi's other drill."), ("Left at the lights", "Then the green gate. If you see the church you have gone too far.")]): T("Inbox", t, 11 + n * 17, b)
+LOOSE=("Wifi at the studio","Parcel","Word I liked","Shirt size","Remember this song","Left at the lights")
+for n, (t, b) in enumerate([("Wifi at the studio", "It is on the back of the door. Stop asking Dayo."), ("Film Ines mentioned", "Black and white, a bicycle, somebody's father."), ("Parcel", "With the lady downstairs. Bring her something."), ("Word I liked", "Lull."), ("Ask the chemist", "If the blue one and the white one can be taken together."), ("Shirt size", "Medium in the shop with the stairs. Large everywhere else."), ("Number on the wall", "It said closing down in 2019. Still open."), ("Remember this song", "Tuesday, the barber's, about ten past two."), ("Return", "Femi's drill. Also Femi's other drill."), ("Left at the lights", "Then the green gate. If you see the church you have gone too far.")]): T("" if t in LOOSE else "Inbox", t, 11 + n * 17, b)
 
 N = [n for n in N if n["d"] <= SPAN]
 for n in N: n["p"] = bool(n.get("p"))
 assert sum(n["p"] for n in N) == 3
 names = [s[0] for s in STACKS]
-for n in N: assert n["s"] in names, n
+for n in N: assert n["s"] == "" or n["s"] in names, n
 for i, n in enumerate(N):
     n["h"] = n["h"] if n.get("h") is not None else R.choice([7.2, 8.5, 9.7, 12.1, 13.4, 16.2, 18.3, 20.6, 21.9, 22.8]) + R.random() / 2
     if n["k"] == "text": n.setdefault("b", "")

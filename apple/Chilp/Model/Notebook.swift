@@ -174,6 +174,22 @@ extension AppModel {
         return (order, order.first.flatMap { newest[$0] })
     }
 
+    /// Three things that would work on the screen in view, for the reply pill after a while of quiet. Always real names.
+    func hints() -> [String] {
+        let newest = notes.sorted { $0.updatedAt > $1.updatedAt }
+        switch path.last {
+        case .note(let id)?:
+            guard let n = notes.first(where: { $0.id == id }) else { return [] }
+            if n.isWritten { return ["new paragraph", "delete the last line", "call this " + (n.title.split(separator: " ").first.map(String.init) ?? "rent").lowercased()] }
+            let open = n.list.items.first { !$0.checked }?.name.lowercased() ?? "the first one"
+            return ["tick " + open, "add two more things", "put these in a table"]
+        case .folder(let f)?: return ["new list", "open " + (notesIn(f).first?.title.lowercased() ?? "a note"), "move this to " + (folders.first { $0.name != f }?.name.lowercased() ?? "inbox")]
+        case .search?: return ["what did I say about " + (newest.first?.title.split(separator: " ").last.map(String.init)?.lowercased() ?? "the deposit")]
+        default:
+            return ["add rice and beans", "what did I say about " + (newest.first?.title.split(separator: " ").last.map(String.init)?.lowercased() ?? "the deposit"), "open " + (folders.first?.name.lowercased() ?? "journal")]
+        }
+    }
+
     // MARK: for films only
 
     /// Notes in every format, as on boards 29, 29c and 29d.

@@ -339,7 +339,7 @@ struct GoesTo: View {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
                 Text(n.title).font(Face.serif(28, bold: true)).foregroundStyle(Ink.text).lineLimit(1)
                 Spacer(minLength: 0)
-                Text("in \(n.folder)").font(Face.ui(13)).foregroundStyle(Ink.soft)
+                Text(n.folder.isEmpty ? "On its own" : "in \(n.folder)").font(Face.ui(13)).foregroundStyle(Ink.soft)
             }
             .padding(.bottom, 12)
             if n.kind == "text", let last = Format.blocks(n.body).last(where: { $0.what != .gap }), case .table(let head, let rows) = last.what {

@@ -80,9 +80,10 @@ export function SettingsSide({ children }: { children: React.ReactNode }) {
 
 // ---------- the list
 
-type Key = 'speech' | 'language' | 'talk' | 'say' | 'place' | 'lists' | 'size' | 'haptics' | 'privacy' | 'export' | 'help' | 'delete';
+type Key = 'examples' | 'speech' | 'language' | 'talk' | 'say' | 'place' | 'lists' | 'size' | 'haptics' | 'privacy' | 'export' | 'help' | 'delete';
 type IconName = React.ComponentProps<typeof Icon>['name'];
 const ROWS: { k: Key; icon: IconName; t: string; s: string }[] = [
+  { k: 'examples', icon: 'stack', t: 'Example notes', s: 'sample dummy made up notes fill clear' },
   { k: 'speech', icon: 'mic', t: 'Speech', s: 'on this phone cloud download connection' },
   { k: 'language', icon: 'globe', t: 'Language', s: 'english' },
   { k: 'talk', icon: 'talk', t: 'Talk button', s: 'hold tap listen record' },
@@ -93,7 +94,7 @@ const ROWS: { k: Key; icon: IconName; t: string; s: string }[] = [
   { k: 'haptics', icon: 'buzz', t: 'Haptics', s: 'vibration taps feel' },
   { k: 'privacy', icon: 'shield', t: 'Privacy', s: 'saved voice sound cloud' },
   { k: 'export', icon: 'share', t: 'Export notes', s: 'text file zip share' },
-  { k: 'help', icon: 'help', t: 'Help', s: 'problem log support example sample dummy notes fill' },
+  { k: 'help', icon: 'help', t: 'Help', s: 'problem log support' },
   { k: 'delete', icon: 'trash', t: 'Delete all notes', s: 'remove erase' },
 ];
 const TALK: [Prefs['talk'], string, string][] = [
@@ -117,7 +118,7 @@ function SettingsPage({ close }: { close: () => void }) {
   const [find, setFind] = useState('');
   const [page, setPage] = useState<Key | null>(null);
   /** Stays while the page slides away, so its words do not vanish first. */
-  const [last, setLast] = useState<Key>('speech');
+  const [last, setLast] = useState<Key>('examples');
   const v = useRef(new Animated.Value(0)).current;
   const go = (k: Key | null) => {
     Keyboard.dismiss();
@@ -127,10 +128,11 @@ function SettingsPage({ close }: { close: () => void }) {
   };
   useEffect(() => { settingsBack.current = () => (page ? go(null) : close()); return () => { settingsBack.current = null; }; }, [page]);
 
-  const value = (k: Key): string => k === 'speech' ? (mode === 'device' ? 'On this phone' : 'In the cloud')
+  const examples = useStore((s) => s.notes.some((n) => n.id.startsWith('ex-')));
+  const value = (k: Key): string => k === 'examples' ? (examples ? 'On' : 'Off') : k === 'speech' ? (mode === 'device' ? 'On this phone' : 'In the cloud')
     : k === 'language' ? 'English'
     : k === 'talk' ? TALK.find((t) => t[0] === prefs.talk)![1]
-    : k === 'place' ? prefs.place
+    : k === 'place' ? (prefs.place || 'On their own')
     : k === 'lists' ? (prefs.sorted ? 'Sorted' : 'As spoken')
     : k === 'size' ? SIZES[sizeAt(prefs.size)][0]
     : k === 'haptics' ? (prefs.buzz || prefs.written || prefs.tick ? 'On' : 'Off') : '';
@@ -206,6 +208,15 @@ function Inside({ k }: { k: Key }) {
   const st = useStore.getState();
   const set = (p: Partial<Prefs>) => { pick(); st.setPref(p); };
 
+  if (k === 'examples') {
+    const on = notes.some((n) => n.id.startsWith('ex-'));
+    return (
+      <Row tall role="switch" on={on} label="Show example notes" onPress={() => { if (on) st.clearMonths(); else st.fillMonths(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }}>
+        <View style={{ flex: 1 }}><Text style={name}>Show example notes</Text><Text style={small}>Seven months of made-up notes, so you can see the app full. Your own notes are never touched.</Text></View>
+        <Switch on={on} />
+      </Row>
+    );
+  }
   if (k === 'speech') {
     const phone = dl.state === 'ready' ? 'Downloaded. No connection needed.'
       : dl.state === 'downloading' ? `Downloading, ${Math.round(dl.pct * 100)}% of ${gb(totalMb())}. The cloud is used until then.`
@@ -218,7 +229,7 @@ function Inside({ k }: { k: Key }) {
   if (k === 'language') return <><Choices rows={[['en', 'English', '']]} now="en" onPick={() => {}} /><Text style={[small, { fontSize: 15, lineHeight: 21, marginTop: 14 }]}>More languages come later.</Text></>;
   if (k === 'talk') return <Choices rows={TALK} now={prefs.talk} onPick={(t) => set({ talk: t as Prefs['talk'] })} />;
   if (k === 'lists') return <Choices rows={[['no', 'As spoken', 'Exactly the order you said them in.'], ['yes', 'Sorted for me', 'Grouped by kind. The rest goes under Others.']]} now={prefs.sorted ? 'yes' : 'no'} onPick={(t) => set({ sorted: t === 'yes' })} />;
-  if (k === 'place') return <Choices rows={folders.map((f) => { const n = notes.filter((x) => x.folder === f).length; return [f, f, '', `${n} note${n === 1 ? '' : 's'}`]; })} now={prefs.place} onPick={(f) => set({ place: f })} />;
+  if (k === 'place') return <Choices rows={[['', 'On their own', 'In Recent notes, in no stack. You can move them later.'] as [string, string, string], ...folders.map((f) => { const n = notes.filter((x) => x.folder === f).length; return [f, f, '', `${n} note${n === 1 ? '' : 's'}`] as [string, string, string, string]; })]} now={prefs.place} onPick={(f) => set({ place: f })} />;
   if (k === 'size') return <Size size={prefs.size} onPick={(size) => set({ size })} />;
   if (k === 'haptics') return (
     <>
@@ -259,14 +270,9 @@ function Inside({ k }: { k: Key }) {
 }
 
 function Help() {
-  const has = useStore((s) => s.notes.some((n) => n.id.startsWith('ex-')));
-  const st = useStore.getState();
   return (
     <>
       <Fact icon="help" t="Report a problem" d="Share the log: what you said, and what Xchilp did with it. You choose where it goes." onPress={async () => { const log = await readLog(); log ? void Share.share({ message: log, title: 'Xchilp session log' }) : Alert.alert('No sessions logged yet'); }} />
-      {has
-        ? <Fact icon="stack" t="Take the example notes away" d="Yours stay as they are." onPress={() => { st.clearMonths(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }} />
-        : <Fact icon="stack" t="Fill with example notes" d="Seven months of made-up notes, next to your own. You can take them away again." onPress={() => { st.fillMonths(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }} />}
     </>
   );
 }

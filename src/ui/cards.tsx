@@ -5,7 +5,8 @@ import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, doneCount, shortWhen, isWritten, paragraphs, poemLines, preview, type Note, type View2 } from '../store';
 import { useVoice } from '../engine/voice';
-import { BOTTOM, ChipIcon, frost, Icon, Press, spotOf, TickBox, topGlass, TranscriptStrip } from './parts';
+import { BOTTOM, ChipIcon, frost, Icon, Press, spotOf, TickBox, topGlass } from './parts';
+import { ReplyPill } from './reply';
 
 function Track({ pct, width }: { pct: number; width?: number }) {
   return (
@@ -170,7 +171,7 @@ export function BottomBar({ folders, onRename, onMove }: { folders?: boolean; on
   }
   return (
     <View style={{ position: 'absolute', left: 0, right: 0, bottom: BOTTOM, gap: 10 }}>
-      <TranscriptStrip />
+      <ReplyPill />
       <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 16 }}>
         {/* A tap here starts listening, with the same circle as a new note. Typing is one tap further. */}
         <View style={{ flex: 1 }}>

@@ -324,7 +324,8 @@ final class WalkthroughTests: XCTestCase {
         open("home")
         check(settings.waitForExistence(timeout: 20), "Home is up")
         mark("scroll"); app.swipeUp(velocity: .slow); pause()
-        tap(any("Make a shelf"), "Make a shelf", expect: app.buttons["Make it"])
+        tap(app.buttons["See all cases"], "See all cases", expect: app.buttons["New case"])
+        tap(app.buttons["New case"], "New case", expect: app.buttons["Make it"])
         let name = app.textFields["Name of the shelf"]
         if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { name.tap(); pause(0.4) }
         name.typeText("Church"); pause()
@@ -332,12 +333,13 @@ final class WalkthroughTests: XCTestCase {
         tap(app.buttons["Choose stacks"], "Choose stacks", expect: any("On Church"))
         for s in ["Journal", "Poems"] { mark("Put \(s) on it"); app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", s + ", ")).firstMatch.tap(); pause(0.6) }
         mark("Close the sheet"); pullDown(0.52); pause()
-        check(any("2 stacks").waitForExistence(timeout: 4), "Two stacks stand on the shelf"); pause()
-        tap(back, "Back from the shelf", expect: settings)
-        check(app.buttons["Church, 2 stacks"].waitForExistence(timeout: 4), "The shelf is on Home"); pause(1.5)
+        check(any("2 stacks").waitForExistence(timeout: 4), "Two stacks are in the case"); pause()
+        tap(back, "Back from the case", expect: app.buttons["New case"]); tap(back, "Back home", expect: settings)
+        app.swipeUp(velocity: .slow); pause(1)
+        check(app.buttons["Church, 2 stacks"].waitForExistence(timeout: 4), "The case is on Home"); pause(1.5)
         open("shelves")
         mark("scroll"); app.swipeUp(velocity: .slow); pause(1.5)
-        tap(app.buttons["Work, 2 stacks"], "Open a shelf", expect: any("Hungkee"))
+        tap(app.buttons["Work, 2 stacks"], "Open a case", expect: any("Hungkee"))
         pause(1.2)
         tap(back, "Back from it", expect: settings)
         mark("end")
@@ -353,17 +355,17 @@ final class WalkthroughTests: XCTestCase {
         mark("scroll"); app.swipeUp(velocity: .slow); pause(1.2)
         let music = app.buttons["Music, 4 stacks"]
         if !music.isHittable { app.swipeUp(velocity: .slow); pause(1.2) }
-        check(music.exists, "The shelves stand on Home as folders"); pause(1.5)
+        check(music.exists, "The cases stand on Home"); pause(1.5)
         tap(music, "Open Music", expect: any("Listening")); pause(1.5)
         tap(back, "Back from Music", expect: settings)
-        tap(app.buttons["See all shelves"], "All shelves", expect: any("6 shelves")); pause(1.8)
-        tap(back, "Back from shelves", expect: settings)
+        tap(app.buttons["See all cases"], "All cases", expect: any("6 cases")); pause(1.8)
+        tap(back, "Back from cases", expect: settings)
         app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); pause(0.8)
-        tap(settings, "Settings", expect: any("Help"))
-        if !any("Help").isHittable { app.swipeUp(velocity: .slow); pause(0.6) }
-        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Help'")).firstMatch, "Help", expect: any("Take the example notes away")); pause(0.8)
-        tap(any("Take the example notes away"), "Take them away", expect: any("Fill with example notes")); pause(0.8)
-        tap(any("Fill with example notes"), "Put them back", expect: any("Take the example notes away")); pause(0.8)
+        tap(settings, "Settings", expect: any("Example notes"))
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Example notes'")).firstMatch, "Example notes", expect: any("Show example notes")); pause(0.8)
+        let sw = app.switches.firstMatch
+        tap(sw, "Turn them off"); check(any("Off").waitForExistence(timeout: 4) || sw.value as? String == "0", "They are off"); pause(0.8)
+        tap(sw, "Turn them on"); pause(0.8)
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }

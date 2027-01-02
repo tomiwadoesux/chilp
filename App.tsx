@@ -106,7 +106,9 @@ function Root() {
       const st = useStore.getState();
       const open = () => {
         const s = useStore.getState();
-        if (!s.notes.some((n) => n.title === 'Evening pages 1')) s.seedDemo();
+        // Film links use the small demo set the older walks were written against; "months" uses the seven months.
+        if (m[1] === 'months') { if (!s.notes.some((n) => n.id.startsWith('ex-'))) { s.set({ notes: [], folders: ['Inbox'], shelves: [], bands: {}, made: {} }); s.fillMonths(); } }
+        else if (!s.notes.some((n) => n.title === 'Evening pages 1')) { s.clearMonths(); s.seedDemo(); }
         const set = useStore.getState().set;
         set({ onboarded: true, settingsOpen: false, newFolderOpen: false, newFolderName: '', editing: false, selected: [] });
         const byTitle = (t: string) => useStore.getState().notes.find((n) => n.title === t)?.id ?? '';
@@ -126,7 +128,7 @@ function Root() {
           case 'formatLists': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('Album night') }] }); break;
           case 'table': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('TTG notes') }] }); break;
           case 'shelves': { const s2 = useStore.getState(); s2.addShelf('Home'); s2.addShelf('Work'); s2.shelve(['Hungkee', 'Inbox'], 'Work'); s2.shelve(['Lists', 'Poems'], 'Home'); set({ path: [] }); break; }
-          case 'months': set({ notes: [], folders: ['Inbox'], shelves: [], bands: {}, made: {}, path: [] }); useStore.getState().fillMonths(); break;
+          case 'months': set({ path: [] }); break;
           default: set({ path: [] });
         }
       };

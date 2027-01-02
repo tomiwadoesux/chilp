@@ -7,7 +7,8 @@ import { SmallStack, Stack, StackSprite } from './stack';
 import { NotePages, PinnedRows } from './pages';
 import { BottomBar, EditChip, NoteGrid, SelectAllChip, ViewButton } from './cards';
 import { ComposeHost, MicKey } from './compose';
-import { ChangePill, NoteHeard } from './talk';
+import { NoteHeard } from './talk';
+import { ReplyPill } from './reply';
 import { SettingsSide } from './settings';
 import { JustSay, Title, Written } from './written';
 import { NewShelfSheet, ShelfGrid, ShelvingSheet } from './shelves';
@@ -67,10 +68,10 @@ export function Home() {
           <View style={{ marginTop: 8, paddingHorizontal: 16 }}><SmallFolders folders={allFolders.slice(0, 5)} newest={newest} /></View>
         </Rise>
         <Rise order={3} style={{ marginTop: 14 }}>
-          <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="shelf" text={shelves.length ? `Shelves (${shelves.length})` : 'Shelves'} right={shelves.length ? <SeeAll onPress={() => push({ name: 'shelves' })} /> : undefined} /></View>
+          <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="shelf" text={shelves.length ? `Cases (${shelves.length})` : 'Cases'} right={shelves.length ? <SeeAll onPress={() => push({ name: 'shelves' })} /> : undefined} /></View>
           {shelves.length ? <View style={{ marginTop: 10, paddingHorizontal: 16 }}><ShelfGrid shelves={shelves.slice(0, 6)} /></View> : (
             // Nothing yet: one quiet line, which makes the first one.
-            <Press onPress={() => useStore.getState().set({ newShelfOpen: true })} label="New shelf" scale={0.985} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginHorizontal: 20 }}>
+            <Press onPress={() => useStore.getState().set({ newShelfOpen: true })} label="New case" scale={0.985} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginHorizontal: 20 }}>
               <Text style={{ flex: 1, fontFamily: fonts.sansMed, fontSize: 16, color: colors.text }}>Make a shelf</Text>
               <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>Keeps stacks together</Text>
             </Press>
@@ -237,7 +238,7 @@ export function NoteScreen({ id }: { id: string }) {
       ) : (
         // The small round mic, and beside it what just changed, with Undo.
         <View pointerEvents="box-none" style={{ position: 'absolute', left: 16, right: 16, bottom: BOTTOM, flexDirection: 'row', alignItems: 'center', gap: 16 }}>
-          <View pointerEvents="box-none" style={{ flex: 1 }}><ChangePill noteId={id} /></View>
+          <View pointerEvents="box-none" style={{ flex: 1 }}><ReplyPill noteId={id} inset={false} /></View>
           <MicKey
             face={listening ? 'stop' : 'mic'}
             label={listening ? 'Stop' : phase !== 'idle' ? 'One moment' : 'Keep talking'}

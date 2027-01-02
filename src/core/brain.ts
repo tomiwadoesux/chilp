@@ -43,7 +43,7 @@ function inside(n: SeenNote): string {
 
 export function describeScreen(w: Seen): string {
   const n = w.open, t = w.touched;
-  const out = [`SCREEN: ${n ? `note "${n.title}" in stack ${n.stack}${n.pinned ? ', pinned' : ''}` : w.screen}`];
+  const out = [`SCREEN: ${n ? `note "${n.title}"${n.stack ? ` in stack ${n.stack}` : ''}${n.pinned ? ', pinned' : ''}` : w.screen}`];
   if (n) out.push(`OPEN NOTE (${inside(n)})`);
   out.push(`LAST TOUCHED: ${t ? `${t.items?.length ? t.items.join(', ') + ' in ' : t.row ? 'the last row of ' : t.text ? `"${t.text.slice(0, 80)}" in ` : ''}"${t.title}"` : 'nothing yet'}`);
   if (w.said) out.push(`LAST SAID: ${w.said.slice(0, 300)}`);

@@ -196,7 +196,7 @@ final class AppModel {
     var folders: [(name: String, count: Int)] {
         var count: [String: Int] = [:]
         var latest: [String: Date] = [:]
-        for n in notes {
+        for n in notes where !n.folder.isEmpty {
             count[n.folder, default: 0] += 1
             latest[n.folder] = max(latest[n.folder] ?? .distantPast, n.updatedAt)
         }
@@ -361,7 +361,9 @@ final class AppModel {
     /// foldersEdit, noteText, notePoem, makeFolder) loads the sample notes and opens that screen, so each one can be photographed.
     func applyLaunchScreen() {
         guard let screen = UserDefaults.standard.string(forKey: "screen") else { return }
-        if !notes.contains(where: { $0.title == "Evening pages 1" }) { seedDemo() }
+        // Film launches use the small demo set the older walks were written against; "months" uses the seven months.
+        if screen == "months" { if !hasMonths { notes = []; extraFolders = ["Inbox"]; shelves = []; bands = [:]; made = [:]; fillMonths() } }
+        else if !notes.contains(where: { $0.title == "Evening pages 1" }) { clearMonths(); seedDemo() }
         let d = UserDefaults.standard
         func note(_ title: String) -> [Route] {
             guard let n = notes.first(where: { $0.title == title }) else { return [] }
@@ -379,6 +381,7 @@ final class AppModel {
         case "noteText": path = note("Call notes")
         case "notePoem": path = note("The walk home")
         case "makeFolder": addFolder("Garden"); path = [.folders]
+        case "months": path = []
         case "formats": seedFormats(); path = note("Sunday service")
         case "formatLists": seedFormats(); path = note("Album night")
         case "table": seedFormats(); path = note("TTG notes")
@@ -386,7 +389,6 @@ final class AppModel {
             _ = addShelf("Home"); _ = addShelf("Work")
             shelve(["Hungkee", "Inbox"], on: "Work"); shelve(["Lists", "Poems"], on: "Home")
             path = screen == "shelves" ? [] : screen == "shelf" ? [.shelf("Home")] : [.shelves]
-        case "months": notes = []; extraFolders = ["Inbox"]; shelves = []; bands = [:]; made = [:]; fillMonths(); path = []
         default: path = []
         }
     }
@@ -507,10 +509,11 @@ final class AppModel {
     func boot() async {
         watchForInterruptions()
         load()
-        if notes.isEmpty {
-            notes = [Note(title: "Grocery list", folder: "Lists", list: ListState(title: "Grocery list"))]
+        // A new phone starts full: seven months of example notes, which Settings can take away again.
+        if notes.isEmpty, !UserDefaults.standard.bool(forKey: "examplesSeen") {
+            UserDefaults.standard.set(true, forKey: "examplesSeen")
             if extraFolders.isEmpty { extraFolders = ["Inbox"]; saveFolders() }
-            save()
+            fillMonths()
         }
         applyLaunchScreen()
         if let c = UserDefaults.standard.string(forKey: "crumb"), !c.isEmpty { lastCrash = c; crumb("") }
@@ -684,8 +687,8 @@ final class AppModel {
                 path = [.folder(f)]
                 return (true, "Opened \(f)")
             }
-            let shelfName = spoken.hasSuffix(" shelf") ? String(spoken.dropLast(6)) : spoken
-            if let s = AppCommands.resolve(shelfName, in: shelves.map(\.name)), spoken.hasSuffix(" shelf") || AppCommands.resolve(spoken, in: notes.map(\.title)) == nil {
+            let shelfName = spoken.hasSuffix(" shelf") ? String(spoken.dropLast(6)) : spoken.hasSuffix(" case") ? String(spoken.dropLast(5)) : spoken
+            if let s = AppCommands.resolve(shelfName, in: shelves.map(\.name)), spoken.hasSuffix(" shelf") || spoken.hasSuffix(" case") || AppCommands.resolve(spoken, in: notes.map(\.title)) == nil {
                 path = [.shelf(s)]
                 return (true, "Opened \(s)")
             }
@@ -740,17 +743,17 @@ final class AppModel {
             return (true, "Renamed to \(title)")
         case .shelves:
             path = [.shelves]
-            return (true, "Shelves")
+            return (true, "Cases")
         case .newShelf(let name):
             let n = addShelf(name)
             path = [.shelf(n)]
-            return (true, "Made the shelf \(n)")
+            return (true, "Made the case \(n)")
         case .shelve(let stack, let shelf):
             let which = stack.map { AppCommands.resolve($0, in: folders.map { $0.name }) } ?? currentFolder
             guard let which else { return (false, stack.map { "No stack called “\($0)”" } ?? "Open a stack first") }
             let to = AppCommands.resolve(shelf, in: shelves.map(\.name)) ?? addShelf(shelf)
             shelve([which], on: to)
-            return (true, "\(which) is on \(to)")
+            return (true, "\(which) is in \(to)")
         case .search(let q):
             searchQuery = q
             questions += 1

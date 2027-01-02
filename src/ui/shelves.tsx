@@ -70,13 +70,13 @@ export function ShelvesScreen() {
       <ComposeHost>
         <SoftTop>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 58, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
-            <PageTitle title="Shelves" sub={shelves.length ? `${shelves.length} shel${shelves.length === 1 ? 'f' : 'ves'}` : 'A shelf keeps stacks together. Say “new shelf, church”.'} />
+            <PageTitle title="Cases" sub={shelves.length ? `${shelves.length} case${shelves.length === 1 ? '' : 's'}` : 'A case keeps stacks together. Say “new case, church”.'} />
             <ShelfGrid shelves={shelves} />
           </ScrollView>
         </SoftTop>
         <BottomFade />
         <BottomBar />
-        <TopBar left={<BackChip onPress={pop} />} right={<ChipIcon name="plus" label="New shelf" onPress={() => useStore.getState().set({ newShelfOpen: true })} />} />
+        <TopBar left={<BackChip onPress={pop} />} right={<ChipIcon name="plus" label="New case" onPress={() => useStore.getState().set({ newShelfOpen: true })} />} />
       </ComposeHost>
       <NewShelfSheet />
     </View>
@@ -94,7 +94,7 @@ export function ShelfScreen({ name }: { name: string }) {
   const on = useMemo(() => st.folderList().filter((f) => shelf?.stacks.includes(f.name)), [notes, folderNames, shelf]);
   if (!shelf) return null;
   const total = on.reduce((n, f) => n + f.count, 0), latest = Math.max(0, ...on.map((f) => f.latest));
-  const remove = () => Alert.alert(`Take down ${name}?`, 'The shelf goes. Its stacks and notes stay.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Take down', style: 'destructive', onPress: () => { pop(); setTimeout(() => st.deleteShelf(name), 320); } }]);
+  const remove = () => Alert.alert(`Take down ${name}?`, 'The case goes. Its stacks and notes stay.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Take down', style: 'destructive', onPress: () => { pop(); setTimeout(() => st.deleteShelf(name), 320); } }]);
   return (
     <View style={{ flex: 1 }}>
       <ComposeHost>
@@ -116,7 +116,7 @@ export function ShelfScreen({ name }: { name: string }) {
         </SoftTop>
         <BottomFade />
         <BottomBar />
-        <TopBar left={<BackChip onPress={pop} />} right={<><ChipIcon name="trash" label="Take down the shelf" onPress={remove} /><ChipIcon name="stackPlus" label="Choose stacks" onPress={() => st.set({ shelving: { shelf: name } })} /></>} />
+        <TopBar left={<BackChip onPress={pop} />} right={<><ChipIcon name="trash" label="Take down the case" onPress={remove} /><ChipIcon name="stackPlus" label="Choose stacks" onPress={() => st.set({ shelving: { shelf: name } })} /></>} />
       </ComposeHost>
       <ShelvingSheet />
     </View>
@@ -143,12 +143,12 @@ export function ShelvingSheet() {
     <Sheet visible={!!what} onClose={close}>
       {w && 'shelf' in w && (
         <>
-          <Text style={{ fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 32, color: colors.text, marginBottom: 6 }}>On {w.shelf}</Text>
+          <Text style={{ fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 32, color: colors.text, marginBottom: 6 }}>In {w.shelf}</Text>
           <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
             {st.folderList().map((f) => {
               const home = shelves.find((s) => s.stacks.includes(f.name));
               const on = home?.name === w.shelf;
-              return row(f.name, f.name, home && !on ? `On ${home.name}` : `${f.count}`, on, () => (on ? st.unshelve(f.name) : st.shelve([f.name], w.shelf)));
+              return row(f.name, f.name, home && !on ? `In ${home.name}` : `${f.count}`, on, () => (on ? st.unshelve(f.name) : st.shelve([f.name], w.shelf)));
             })}
           </ScrollView>
         </>
@@ -158,7 +158,7 @@ export function ShelvingSheet() {
           <Text style={{ fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 32, color: colors.text, marginBottom: 6 }}>Put on a shelf</Text>
           <ScrollView style={{ maxHeight: 400 }} showsVerticalScrollIndicator={false}>
             {shelves.map((s) => row(s.name, s.name, stacks(s.stacks.length), null, () => { close(); st.shelve(w.stacks, s.name); }))}
-            {row('new', 'New shelf', '', null, () => { st.set({ newShelfOpen: true }); setLast(w); })}
+            {row('new', 'New case', '', null, () => { st.set({ newShelfOpen: true }); setLast(w); })}
           </ScrollView>
         </>
       )}
@@ -184,7 +184,7 @@ export function NewShelfSheet() {
       <Text style={{ fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 32, color: colors.text }}>New shelf</Text>
       <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 6 }}>Stacks that belong together stand on it.</Text>
       <View style={{ alignItems: 'center', marginTop: 4, marginBottom: 2 }}><SmallShelf stacks={name.trim() ? [name.trim()] : []} title="" lines={[]} /></View>
-      <TextInput value={name} onChangeText={setName} placeholder="Church" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} accessibilityLabel="Name of the shelf" style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
+      <TextInput value={name} onChangeText={setName} placeholder="Church" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} accessibilityLabel="Name of the case" style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
         <View style={{ flex: 1 }}><Press onPress={close} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>
         <View style={{ flex: 1 }}><Press onPress={create} scale={0.97} disabled={!name.trim()} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.ink }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.paper }}>Make it</Text></Press></View>

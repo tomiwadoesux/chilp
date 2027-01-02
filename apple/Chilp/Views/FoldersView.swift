@@ -506,7 +506,7 @@ struct BottomBar: View {
             }
         } else {
             VStack(spacing: 10) {
-                TranscriptStrip(noteId: "").padding(.horizontal, 16)
+                ReplyPill().padding(.horizontal, 16)
                 bar
             }
         }

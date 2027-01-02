@@ -49,7 +49,7 @@ public enum Brain {
     }
 
     public static func describe(_ w: Seen) -> String {
-        var out = ["SCREEN: " + (w.open.map { "note \"\($0.title)\" in stack \($0.stack)" + ($0.pinned ? ", pinned" : "") } ?? w.screen)]
+        var out = ["SCREEN: " + (w.open.map { "note \"\($0.title)\"" + ($0.stack.isEmpty ? "" : " in stack \($0.stack)") + ($0.pinned ? ", pinned" : "") } ?? w.screen)]
         if let n = w.open { out.append("OPEN NOTE (\(inside(n)))") }
         var last = "nothing yet"
         if let t = w.touched {

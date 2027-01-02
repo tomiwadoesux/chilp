@@ -4,7 +4,7 @@ private func stacks(_ n: Int) -> String { "\(n) stack\(n == 1 ? "" : "s")" }
 /// "today" and "yesterday" are small inside a line. Days and months keep their capital.
 private func dayInLine(_ d: Date) -> String { let w = d.shortWhen; return w == "Today" || w == "Yesterday" ? w.lowercased() : w }
 
-/// Books of different heights on a board. Drawn on a 24 point grid.
+/// A case: a box with a tab, drawn on a 24 point grid.
 struct ShelfIcon: View {
     let size: CGFloat
     let line: CGFloat
@@ -15,10 +15,10 @@ struct ShelfIcon: View {
                 p.move(to: CGPoint(x: pts[0].0 * u, y: pts[0].1 * u))
                 for q in pts.dropFirst() { p.addLine(to: CGPoint(x: q.0 * u, y: q.1 * u)) }
             }
-            go([(3, 19), (21, 19)])
-            go([(6, 19), (6, 6), (10, 6), (10, 19)])
-            go([(10, 19), (10, 9), (13.5, 9), (13.5, 19)])
-            go([(14.5, 19), (16.7, 8), (20, 8.7), (18, 19)])
+            go([(4, 9), (4, 19), (20, 19), (20, 9)])
+            go([(4, 9), (4, 6), (10, 6), (12, 9)])
+            go([(20, 9), (4, 9)])
+            go([(7, 13), (17, 13)])
         }
         .stroke(style: StrokeStyle(lineWidth: line * u, lineCap: .round, lineJoin: .round))
         .frame(width: size, height: size)
@@ -97,15 +97,15 @@ struct HomeShelves: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
             HStack {
-                SectionHeading(icon: "shelf", text: model.shelves.isEmpty ? "Shelves" : "Shelves (\(model.shelves.count))")
+                SectionHeading(icon: "shelf", text: model.shelves.isEmpty ? "Cases" : "Cases (\(model.shelves.count))")
                 Spacer()
-                if !model.shelves.isEmpty { NavigationLink(value: Route.shelves) { SeeAll() }.buttonStyle(Press()).accessibilityLabel("See all shelves") }
+                if !model.shelves.isEmpty { NavigationLink(value: Route.shelves) { SeeAll() }.buttonStyle(Press()).accessibilityLabel("See all cases") }
             }
             .frame(minHeight: 36).padding(.leading, 20).padding(.trailing, 14)
             if model.shelves.isEmpty {
                 Button { model.showNewShelf = true } label: {
                     HStack(spacing: 10) {
-                        Text("Make a shelf").font(Face.ui(16, .medium)).foregroundStyle(Ink.text)
+                        Text("Make a case").font(Face.ui(16, .medium)).foregroundStyle(Ink.text)
                         Spacer()
                         Text("Keeps stacks together").font(Face.ui(13)).foregroundStyle(Ink.soft)
                     }
@@ -126,12 +126,12 @@ struct ShelvesView: View {
         let n = model.shelves.count
         ListScreen {
             VStack(spacing: 0) {
-                PageTitle(title: "Shelves", sub: n == 0 ? "Keeps stacks together. Say “new shelf, church”." : "\(n) shel\(n == 1 ? "f" : "ves")")
+                PageTitle(title: "Cases", sub: n == 0 ? "Keeps stacks together. Say “new case, church”." : "\(n) case\(n == 1 ? "" : "s")")
                 ShelfGrid(shelves: model.shelves).animation(.house, value: model.shelves)
             }
             .padding(.horizontal, 16)
         } trailing: {
-            Button { model.showNewShelf = true } label: { ChipIcon(systemName: "plus") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("New shelf")
+            Button { model.showNewShelf = true } label: { ChipIcon(systemName: "plus") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("New case")
         }
     }
 }
@@ -174,7 +174,7 @@ struct ShelfView: View {
             }
             .padding(.horizontal, 16)
         } trailing: {
-            Button { confirm = true } label: { ChipIcon(systemName: "trash") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Take down the shelf")
+            Button { confirm = true } label: { ChipIcon(systemName: "trash") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Take down the case")
             if !on.isEmpty { Button { model.shelving = .shelf(name) } label: { ChipIcon(systemName: "stack.plus") }.buttonStyle(Press(scale: 0.9)).accessibilityLabel("Choose stacks") }
         }
         .alert("Take down \(name)?", isPresented: $confirm) {
@@ -184,7 +184,7 @@ struct ShelfView: View {
                 let gone = name
                 Task { try? await Task.sleep(for: .milliseconds(450)); withAnimation(.house) { model.deleteShelf(gone) } }
             }
-        } message: { Text("The shelf goes. Its stacks and notes stay.") }
+        } message: { Text("The case goes. Its stacks and notes stay.") }
     }
 }
 
@@ -204,7 +204,7 @@ struct ShelvingSheet: View {
                 case .shelf(let shelf):
                     ForEach(model.folders, id: \.name) { f in
                         let home = model.shelves.first { $0.stacks.contains(f.name) }?.name
-                        row(f.name, home == nil || home == shelf ? "\(f.count)" : "On \(home ?? "")", tick: home == shelf) {
+                        row(f.name, home == nil || home == shelf ? "\(f.count)" : "In \(home ?? "")", tick: home == shelf) {
                             if home == shelf { model.unshelve(f.name) } else { model.shelve([f.name], on: shelf) }
                         }
                     }
@@ -212,7 +212,7 @@ struct ShelvingSheet: View {
                     ForEach(model.shelves, id: \.name) { s in
                         row(s.name, stacks(s.stacks.count), tick: nil) { dismiss(); withAnimation(.house) { model.shelve(all, on: s.name) } }
                     }
-                    row("New shelf", "", tick: nil) { making = true }
+                    row("New case", "", tick: nil) { making = true }
                 }
             }
             .padding(.horizontal, 20).padding(.bottom, 24)
@@ -233,7 +233,7 @@ struct ShelvingSheet: View {
         }
     }
 
-    var heading: String { if case .shelf(let s) = what { return "On \(s)" }; return "Put on a shelf" }
+    var heading: String { if case .shelf(let s) = what { return "In \(s)" }; return "Put in a case" }
     /// It stays in place while the rows scroll, and the sheet can be pulled down by it.
     func title(_ t: String) -> some View {
         Text(t).font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
@@ -267,7 +267,7 @@ struct NewShelfSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Text("New shelf").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
+            Text("New case").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
             Text("Stacks that belong together stand on it.").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 6)
             SmallShelf(stacks: [trimmed].filter { !$0.isEmpty }, title: "", lines: []).frame(maxWidth: .infinity).padding(.top, 4).padding(.bottom, 2)
             TextField("Church", text: $name)
@@ -276,7 +276,7 @@ struct NewShelfSheet: View {
                 .padding(.horizontal, 16).frame(height: 50)
                 .background(Ink.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Ink.ink, lineWidth: 1.5))
-                .accessibilityLabel("Name of the shelf")
+                .accessibilityLabel("Name of the case")
             HStack(spacing: 10) {
                 Button { dismiss() } label: {
                     Text("Cancel").font(Face.ui(16, .semibold)).foregroundStyle(Ink.ink).frame(maxWidth: .infinity).frame(height: 52).glassEffect(.regular, in: .capsule)

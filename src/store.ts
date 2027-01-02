@@ -34,7 +34,7 @@ export type Download = { state: 'none' | 'downloading' | 'loading' | 'ready' | '
 export type Prefs = { talk: 'both' | 'hold' | 'tap'; place: string; sorted: boolean; size: number;
   /** Small taps in the hand: when recording starts, when something is written, when an item is ticked. */
   buzz: boolean; written: boolean; tick: boolean };
-const PREFS: Prefs = { talk: 'both', place: 'Inbox', sorted: false, size: 1, buzz: true, written: true, tick: false };
+const PREFS: Prefs = { talk: 'both', place: '', sorted: false, size: 1, buzz: true, written: true, tick: false };
 
 type Saved = { shelves?: Shelf[]; prefs?: Prefs; notes: Note[]; folders: string[]; mode: Mode | null; onboarded: boolean; bands?: Record<string, number>; made?: Record<string, number>; folderView?: View2; recentView?: View2 };
 
@@ -142,6 +142,8 @@ type Store = Saved & {
   deleteFolders: (names: string[]) => void;
   renameFolder: (from: string, to: string) => boolean;
   say: (noteId: string, said: string) => string;
+  /** Words given as if spoken, from the Yes button. The voice provider fills this in. */
+  tell: (text: string) => void;
   typed: (noteId: string, line: string) => void;
   settle: () => void;
   /** Done asking: the answers come up under the white. `keys`: with the keyboard, and nothing asked yet. */
@@ -425,6 +427,8 @@ export const useStore = create<Store>((set, get) => {
           }
         }
       } catch { /* start fresh */ }
+      // A new phone starts full: seven months of example notes, which Settings can take away again.
+      if (!get().notes.length && !(await FS.getInfoAsync(file())).exists) { get().fillMonths(); }
       set({ hydrated: true });
     },
 
@@ -466,6 +470,7 @@ export const useStore = create<Store>((set, get) => {
       const latest = new Map<string, number>();
       for (const f of get().folders) { count.set(f, 0); latest.set(f, get().made[f] ?? 0); }
       for (const n of get().notes) {
+        if (!n.folder) continue;
         count.set(n.folder, (count.get(n.folder) ?? 0) + 1);
         latest.set(n.folder, Math.max(latest.get(n.folder) ?? 0, n.updatedAt));
       }
@@ -509,6 +514,7 @@ export const useStore = create<Store>((set, get) => {
       return true;
     },
     /** What was said goes straight into a text note or a poem, or changes how it looks: "new heading, food", "put these in a table". */
+    tell: () => {},
     say: (noteId, said) => {
       const n = get().notes.find((x) => x.id === noteId);
       if (!n) return '';
@@ -715,8 +721,8 @@ export const useStore = create<Store>((set, get) => {
         case 'open': {
           const f = resolveName(c.name, folderNames);
           if (f) { set({ path: [{ name: 'folder', folder: f }] }); return { ok: true, note: `Opened ${f}` }; }
-          const shelf = resolveName(c.name.replace(/ shelf$/, ''), s.shelves.map((x) => x.name));
-          if (shelf && (/ shelf$/.test(c.name) || !resolveName(c.name, s.notes.map((n) => n.title)))) { set({ path: [{ name: 'shelf', shelf }] }); return { ok: true, note: `Opened ${shelf}` }; }
+          const shelf = resolveName(c.name.replace(/ (?:shelf|case)$/, ''), s.shelves.map((x) => x.name));
+          if (shelf && (/ (?:shelf|case)$/.test(c.name) || !resolveName(c.name, s.notes.map((n) => n.title)))) { set({ path: [{ name: 'shelf', shelf }] }); return { ok: true, note: `Opened ${shelf}` }; }
           const newest = [...s.notes].sort((a, b) => b.updatedAt - a.updatedAt);
           const t = resolveName(c.name, newest.map((n) => n.title));
           const n = newest.find((x) => x.title === t);
@@ -761,14 +767,14 @@ export const useStore = create<Store>((set, get) => {
           get().setTitle(n.id, c.title);
           return { ok: true, note: `Renamed to ${c.title}` };
         }
-        case 'shelves': set({ path: [{ name: 'shelves' }] }); return { ok: true, note: 'Shelves' };
-        case 'newShelf': { const n = s.addShelf(c.name); set({ path: [{ name: 'shelf', shelf: n }] }); return { ok: true, note: `Made the shelf ${n}` }; }
+        case 'shelves': set({ path: [{ name: 'shelves' }] }); return { ok: true, note: 'Cases' };
+        case 'newShelf': { const n = s.addShelf(c.name); set({ path: [{ name: 'shelf', shelf: n }] }); return { ok: true, note: `Made the case ${n}` }; }
         case 'shelve': {
           const stack = c.stack ? resolveName(c.stack, folderNames) : s.currentFolder();
           if (!stack) return { ok: false, note: c.stack ? `No stack called “${c.stack}”` : 'Open a stack first' };
           const shelf = resolveName(c.shelf, s.shelves.map((x) => x.name)) ?? s.addShelf(c.shelf);
           get().shelve([stack], shelf);
-          return { ok: true, note: `${stack} is on ${shelf}` };
+          return { ok: true, note: `${stack} is in ${shelf}` };
         }
         case 'search': {
           const top = s.path[s.path.length - 1];
@@ -824,4 +830,21 @@ export function shortWhen(ms: number): string {
   if (days === 1) return 'Yesterday';
   if (days <= 4) return ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'][d.getDay()];
   return `${['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][d.getMonth()]} ${d.getDate()}`;
+}
+
+/** Three things that would work on the screen in view, for the reply pill after a while of quiet. Always real names. */
+export function hintsFor(s: { path: Route[]; notes: Note[]; folders: string[] }): string[] {
+  const top = s.path[s.path.length - 1];
+  const newest = [...s.notes].sort((a, b) => b.updatedAt - a.updatedAt);
+  const lastWord = (t?: string) => (t ?? 'the deposit').split(' ').pop()!.toLowerCase();
+  if (top?.name === 'note') {
+    const n = s.notes.find((x) => x.id === top.id);
+    if (!n) return [];
+    if (n.kind !== 'list') return ['new paragraph', 'delete the last line', `call this ${(n.title.split(' ')[0] || 'rent').toLowerCase()}`];
+    const open = n.list.items.find((i) => !i.checked)?.name.toLowerCase() ?? 'the first one';
+    return [`tick ${open}`, 'add two more things', 'put these in a table'];
+  }
+  if (top?.name === 'folder') return ['new list', `open ${(newest.find((n) => n.folder === top.folder)?.title ?? 'a note').toLowerCase()}`, `move this to ${(s.folders.find((f) => f !== top.folder) ?? 'inbox').toLowerCase()}`];
+  if (top?.name === 'search') return [`what did I say about ${lastWord(newest[0]?.title)}`];
+  return ['add rice and beans', `what did I say about ${lastWord(newest[0]?.title)}`, `open ${(s.folders[0] ?? 'journal').toLowerCase()}`];
 }

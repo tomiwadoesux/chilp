@@ -165,11 +165,12 @@ final class SideBlurView: UIView {
 
 /// What a row in Settings leads to.
 enum SettingRow: String, CaseIterable, Identifiable {
-    case speech, language, talk, say, place, lists, size, buzz, privacy, export, help, delete
+    case examples, speech, language, talk, say, place, lists, size, buzz, privacy, export, help, delete
     var id: String { rawValue }
 
     var icon: String {
         switch self {
+        case .examples: return "square.stack.3d.up"
         case .speech: return "mic"
         case .language: return "globe"
         case .talk: return "circle.circle"
@@ -186,6 +187,7 @@ enum SettingRow: String, CaseIterable, Identifiable {
     }
     var title: String {
         switch self {
+        case .examples: return "Example notes"
         case .speech: return "Speech"
         case .language: return "Language"
         case .talk: return "Talk button"
@@ -203,6 +205,7 @@ enum SettingRow: String, CaseIterable, Identifiable {
     /// Other words somebody may search for.
     var about: String {
         switch self {
+        case .examples: return "sample dummy made up notes fill clear"
         case .speech: return "on this phone voice recogniser"
         case .language: return "english"
         case .talk: return "hold tap listen record"
@@ -213,7 +216,7 @@ enum SettingRow: String, CaseIterable, Identifiable {
         case .buzz: return "vibration taps feel"
         case .privacy: return "saved voice sound"
         case .export: return "text file zip share"
-        case .help: return "problem log support example sample dummy notes fill"
+        case .help: return "problem log support"
         case .delete: return "remove erase"
         }
     }
@@ -225,7 +228,8 @@ enum Prefs {
     static var both: Bool { mode == 0 }
     /// 0 hold or tap, 1 hold only, 2 tap only.
     static var mode: Int { UserDefaults.standard.integer(forKey: talk) }
-    static var home: String { UserDefaults.standard.string(forKey: place) ?? "Inbox" }
+    /// Where a note said from Home goes. Empty: on its own, in no stack.
+    static var home: String { UserDefaults.standard.string(forKey: place) ?? "" }
     static var sorted: Bool { UserDefaults.standard.bool(forKey: lists) }
     static var buzzes: Bool { UserDefaults.standard.object(forKey: buzz) as? Bool ?? true }
     /// A soft tap as words land, and a light one when an item is ticked.
@@ -338,10 +342,11 @@ struct SettingsPage: View {
 
     func value(_ r: SettingRow) -> String {
         switch r {
+        case .examples: return model.hasMonths ? "On" : "Off"
         case .speech: return "On this phone"
         case .language: return "English"
         case .talk: return ["Hold or tap", "Hold", "Tap"][min(2, max(0, talk))]
-        case .place: return place
+        case .place: return place.isEmpty ? "On their own" : place
         case .lists: return lists ? "Sorted" : "As spoken"
         case .size: return Prefs.sizes[Prefs.sizeAt(size)].0
         case .buzz: return buzz || written || ticks ? "On" : "Off"
@@ -386,11 +391,18 @@ struct SettingsPage: View {
             pick("Tap only", "Tap to start, tap again to stop.", talk == 2, last: true) { talk = 2 }
         case .place:
             let all = model.folders
+            pick("On their own", "In Recent notes, in no stack. You can move them later.", place.isEmpty) { place = "" }
             ForEach(all, id: \.name) { f in pick(f.name, "", place == f.name, side: "\(f.count) note\(f.count == 1 ? "" : "s")", last: f.name == all.last?.name) { place = f.name } }
         case .lists:
             pick("As spoken", "Exactly the order you said them in.", !lists) { lists = false }
             pick("Sorted for me", "Grouped by kind. The rest goes under Others.", lists, last: true) { lists = true }
         case .size: SizePage(size: $size)
+        case .examples:
+            Toggle(isOn: Binding(get: { model.hasMonths }, set: { on in withAnimation(.house) { if on { model.fillMonths() } else { model.clearMonths() } } })) {
+                words("Show example notes", "Seven months of made-up notes, so you can see the app full. Your own notes are never touched.")
+            }
+            .tint(Ink.ink).padding(.vertical, 10).frame(minHeight: 60)
+            .sensoryFeedback(.success, trigger: model.hasMonths)
         case .buzz:
             flip("When recording starts", "One firm tap, so you know it heard you.", $buzz)
             flip("When something is written", "A soft tap as the words land.", $written)
@@ -417,12 +429,6 @@ struct SettingsPage: View {
                 fact("exclamationmark.triangle", "Report a problem", "Share the log: what you said, and what Xchilp did with it. You choose where it goes.")
             }
             .buttonStyle(SettingPress())
-            Button { withAnimation(.house) { if model.hasMonths { model.clearMonths() } else { model.fillMonths() } } } label: {
-                if model.hasMonths { fact("square.stack.3d.up.slash", "Take the example notes away", "Yours stay as they are.") }
-                else { fact("square.stack.3d.up", "Fill with example notes", "Seven months of made-up notes, next to your own. You can take them away again.") }
-            }
-            .buttonStyle(SettingPress())
-            .sensoryFeedback(.success, trigger: model.hasMonths)
             if !model.lastCrash.isEmpty { fact("bolt", "Last run stopped at", model.lastCrash) }
         case .delete: EmptyView()
         }
@@ -433,7 +439,7 @@ struct SettingsPage: View {
         ("Remove something", "“Delete the eggs”"), ("New paragraph", "“New paragraph”"), ("Start a poem", "“New poem called rain”"),
         ("Open something", "“Open call notes”"), ("Go somewhere", "“Go home”"), ("Find something", "“Search for the landlord”"),
         ("Move a note", "“Move this to Journal”"), ("Pin a note", "“Pin this”"), ("Make a stack", "“New stack recipes”"),
-        ("Put it on a shelf", "“Put Journal on the church shelf”"), ("Give a heading", "“New heading, food”"), ("Make a table", "“Put these in a table”"), ("Add to another note", "“In my Kendrick notes, add…”"),
+        ("Put it in a case", "“Put Journal in the church case”"), ("Give a heading", "“New heading, food”"), ("Make a table", "“Put these in a table”"), ("Add to another note", "“In my Kendrick notes, add…”"),
     ]
 
     func words(_ t: String, _ d: String) -> some View {

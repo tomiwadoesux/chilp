@@ -223,7 +223,7 @@ struct NoteView: View {
             .transition(.opacity)
         } else {
             HStack(spacing: 16) {
-                ChangePill(noteId: noteId)
+                ReplyPill(noteId: noteId)
                 Spacer(minLength: 0)
                 TalkButton()
             }

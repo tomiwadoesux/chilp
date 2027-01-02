@@ -20,6 +20,8 @@ final class SpeechEngine {
     private var inputBuilder: AsyncStream<AnalyzerInput>.Continuation?
     private var resultsTask: Task<Void, Never>?
     private var volatileText = ""
+    /// The start of the phrase already handed to the brain before Apple called it final.
+    private var earlyGiven = ""
 
     // SFSpeechRecognizer
     private var useLegacy = false
@@ -63,6 +65,28 @@ final class SpeechEngine {
             assetError = error.localizedDescription
             useLegacy = true
         }
+    }
+
+    /// The part of the live words that already reads as a finished item: it ends in a time ("7 to 9 am"), or in
+    /// "and then" / "next" / "after that", or has a comma followed by at least three more words. Nil when nothing new is ready.
+    static func early(_ live: String, after given: String) -> String? {
+        let rest = live.hasPrefix(given) ? String(live.dropFirst(given.count)) : live
+        let lower = rest.lowercased()
+        let patterns = [
+            "^(.{6,}?\\b\\d{1,2}(?::\\d{2})?\\s?(?:am|pm|a\\.m\\.|p\\.m\\.|o'clock))\\s+(?=\\w{3,})",
+            "^(.{8,}?)\\s+(?:and then|after that|next|then)\\s+(?=\\w)",
+            "^(.{10,}?[^,]{3,}),\\s+(?=\\S+\\s+\\S+\\s+\\S+)",
+        ]
+        for p in patterns {
+            if let r = lower.range(of: p, options: .regularExpression) {
+                let m = try? NSRegularExpression(pattern: p).firstMatch(in: lower, range: NSRange(lower.startIndex..., in: lower))
+                guard let m, m.numberOfRanges > 1, let g = Range(m.range(at: 1), in: lower) else { continue }
+                _ = r
+                let cut = String(rest[g]).trimmingCharacters(in: .whitespaces)
+                if cut.split(separator: " ").count >= 2 { return (given + (given.isEmpty ? "" : " ") + cut).trimmingCharacters(in: .whitespaces) }
+            }
+        }
+        return nil
     }
 
     /// Apple stops the app outright when one of these is used for a second talk, so every talk gets its own.
@@ -137,7 +161,7 @@ final class SpeechEngine {
     private func startAnalyzer() async throws {
         guard analyzerReady else { throw EngineError("Speech not ready") }
         let mine = talk
-        volatileText = ""
+        volatileText = ""; earlyGiven = ""
         let t = Self.transcriber()
         guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [t]) else { throw EngineError("Speech has no audio format") }
         guard mine == talk else { throw CancellationError() }
@@ -152,12 +176,23 @@ final class SpeechEngine {
                     let text = String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
                     guard let self, mine == self.talk else { return }
                     if result.isFinal {
+                        // What was handed over early is not said twice.
+                        let rest = text.hasPrefix(self.earlyGiven) ? String(text.dropFirst(self.earlyGiven.count)).trimmingCharacters(in: .whitespaces) : text
+                        self.earlyGiven = ""
                         self.volatileText = ""
                         self.onLive("")
-                        if !text.isEmpty { self.onSegment(text) }
+                        if !rest.isEmpty { self.onSegment(rest) }
                     } else {
-                        self.volatileText = text
-                        self.onLive(text)
+                        // Words that already read as finished go to the brain now, rather than after Apple's own pause.
+                        if let cut = Self.early(text, after: self.earlyGiven) {
+                            self.earlyGiven = cut
+                            self.onSegment(cut)
+                            self.volatileText = String(text.dropFirst(cut.count)).trimmingCharacters(in: .whitespaces)
+                            self.onLive(self.volatileText)
+                        } else {
+                            self.volatileText = text.hasPrefix(self.earlyGiven) ? String(text.dropFirst(self.earlyGiven.count)).trimmingCharacters(in: .whitespaces) : text
+                            self.onLive(self.volatileText)
+                        }
                     }
                 }
             } catch {
