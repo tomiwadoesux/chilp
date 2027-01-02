@@ -325,9 +325,11 @@ final class WalkthroughTests: XCTestCase {
         check(settings.waitForExistence(timeout: 20), "Home is up")
         mark("scroll"); app.swipeUp(velocity: .slow); pause()
         tap(any("Make a case"), "Make a case", expect: app.buttons["Make it"])
-        let name = app.textFields["Name of the case"]
+        let name = app.textFields.firstMatch
+        check(name.waitForExistence(timeout: 4), "The name field is there")
         if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { name.tap(); pause(0.4) }
-        name.typeText("Church"); pause()
+        if app.keyboards.firstMatch.exists { name.typeText("Church") } else { name.tap(); pause(0.5); name.typeText("Church") }
+        pause()
         tap(app.buttons["Make it"], "Make it", expect: any("Nothing on it yet"))
         tap(app.buttons["Choose stacks"], "Choose stacks", expect: any("On Church"))
         for s in ["Journal", "Poems"] { mark("Put \(s) on it"); app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", s + ", ")).firstMatch.tap(); pause(0.6) }
