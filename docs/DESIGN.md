@@ -29,8 +29,8 @@ The short version for anyone writing code here. The full record, with who decide
 
 ## Home
 
-- Pinned (at most 3, plain lines), Recent notes (pages 128 by 152 that swipe sideways, at most 6), Stacks (three to a row, at most 5), Shelves (two to a row, at most 4).
-- A stack is a 148 box with a 104 by 22 band. A shelf is a pale 168 by 76 drawing, name and number of stacks under it.
+- Pinned (at most 3, plain lines), Recent notes (pages 128 by 152 that swipe sideways, at most 6), Stacks (three to a row, at most 5), Shelves (three to a row, at most 6).
+- A stack is a 148 box with a 104 by 22 band. A shelf is his index-tab folder from board 22 on the same 148 box: the names of its three newest stacks on the tabs, the newest note on the front card, name and number of stacks under it (boards 31, 31b, 31c). Not the glassy pocket folder.
 
 ## Opening things
 
@@ -62,3 +62,11 @@ One string, one line for each part, with a small mark in front of a line that is
 ## Words
 
 Stacks (not folders), Recent notes, Shelves, Haptics (not vibration), Xchilp (never Chilp). Never say that nothing leaves the phone.
+
+## Example notes
+
+`scripts/gen-months.py` writes seven months of made-up notes to `src/months.json` and `apple/Chilp/months.json`. Settings, Help puts them in and takes them out. The canvas shows the same ones.
+
+## Talking, on the iPhone
+
+Apple's `SpeechTranscriber` may be used for one talk only. A second analyzer on the same one stops the app (every crash on builds 41 to 62 was this). `SpeechEngine` makes a new one, and a new `Microphone`, each time. Cloud phones do not have this engine, so it can only be tried on a real iPhone.

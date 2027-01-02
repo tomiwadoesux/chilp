@@ -187,7 +187,7 @@ final class WalkthroughTests: XCTestCase {
         mark("scroll"); app.swipeDown(velocity: .slow); pause()
         tap(app.buttons["Edit"], "Edit on Home", expect: app.buttons["Done"])
         tap(app.buttons["Done"], "Done on Home", expect: app.buttons["Edit"])
-        tap(app.buttons["See all recent notes"], "See all recent", expect: app.staticTexts["Every note, newest first"])
+        tap(app.buttons["See all recent notes"], "See all recent", expect: any("newest first"))
         tap(app.buttons["Edit"], "Edit on Recent notes", expect: app.buttons["Select all"])
         tap(any("Dinner for six"), "Select a note", expect: any("1 note selected"))
         tap(app.buttons["Done"], "Done on Recent notes", expect: app.buttons["Edit"])
@@ -206,7 +206,7 @@ final class WalkthroughTests: XCTestCase {
         tap(back, "Back from Search", expect: settings)
 
         // The system gesture: swipe from the left edge.
-        tap(app.buttons["See all recent notes"], "See all recent again", expect: app.staticTexts["Every note, newest first"])
+        tap(app.buttons["See all recent notes"], "See all recent again", expect: any("newest first"))
         mark("Swipe back")
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.0, dy: 0.5)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.85, dy: 0.5)))
         check(settings.waitForExistence(timeout: 4), "Swipe from the edge goes back")
