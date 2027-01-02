@@ -15,7 +15,7 @@ const at = (id?: string) => st().set({ path: id ? [{ name: 'note', id }] : [] })
 beforeEach(() => {
   jest.useFakeTimers();
   st().deleteAll();
-  st().set({ mode: 'cloud', change: '', folders: ['Inbox', 'Lists', 'Work'], shelves: [], notes: [
+  st().set({ mode: 'cloud', change: '', prefs: { ...st().prefs, place: 'Inbox' }, folders: ['Inbox', 'Lists', 'Work'], shelves: [], notes: [
     make('Grocery list', 'Lists', { items: ['Milk', 'Eggs', 'Bread'] }), make('House', 'Inbox', { kind: 'text', body: 'The rent goes up.' }),
     make('Call with Ade', 'Work', { kind: 'text', body: 'He wants twelve.' }), make('Call with Tunde', 'Work', { kind: 'text', body: 'Half upfront.' }),
     make('TTG notes', 'Work', { kind: 'text', body: '| Song | Time | Heard |\n| tv off | 2:10 | The beat flips |' }),

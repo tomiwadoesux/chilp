@@ -743,7 +743,7 @@ export const useStore = create<Store>((set, get) => {
           }
           const n = s.addNote(target, c.title, c.kind ?? 'list');
           set({ path: [...get().path.filter((r) => r.name !== 'note'), { name: 'note', id: n.id }] });
-          return { ok: true, note: `New ${c.kind === 'poem' ? 'poem' : c.kind === 'text' ? 'note' : 'list'} in ${target}` };
+          return { ok: true, note: `New ${c.kind === 'poem' ? 'poem' : c.kind === 'text' ? 'note' : 'list'}${target ? ` in ${target}` : ''}` };
         }
         case 'pin':
         case 'unpin': {

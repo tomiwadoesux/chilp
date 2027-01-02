@@ -170,7 +170,7 @@ public struct Book: Sendable {
                 else if let t = a.text ?? a.items?.joined(separator: ", ") { _ = jot(n.id, Brain.ownWords(said, t)) }
                 out.touched = Touch(id: n.id, items: (a.items?.suffix(1)).map { $0.map { Format.cap(Router.parseItem($0).name) } } ?? [])
                 if !quiet { path = path.filter { if case .note = $0 { return false }; return true } + [.note(n.id)]; out.moved = true }
-                did("New \(kind == "text" ? "note" : kind) in \(place)", n.id); out.made = true
+                did("New \(kind == "text" ? "note" : kind)" + (place.isEmpty ? "" : " in \(place)"), n.id); out.made = true
             case "add":
                 guard let items = a.items else { break }
                 guard let n = named(a.note) ?? a.note.map({ start($0, "list", in: &self) }) else { missing(a); break }

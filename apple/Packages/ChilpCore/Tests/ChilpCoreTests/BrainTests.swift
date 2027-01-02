@@ -98,7 +98,7 @@ final class BrainTests: XCTestCase {
         }
         var bad: [String] = []
         for (t, r) in zip(file.turns, raw) {
-            var b = Book(pages: pages, stacks: file.stacks, path: t.path.map(place))
+            var b = Book(pages: pages, stacks: file.stacks, path: t.path.map(place)); b.home = "Inbox"
             let acts = Brain.parse(try JSONSerialization.data(withJSONObject: r["acts"]!))
             let out = b.settle(acts, said: t.said)
             func fail(_ what: String) { bad.append("\(t.said) [\(what)]") }

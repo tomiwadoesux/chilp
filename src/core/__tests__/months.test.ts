@@ -12,7 +12,8 @@ describe('seven months of example notes', () => {
     expect(full.notes.filter((n) => n.pinned).length).toBe(3);
     expect(full.bands.Gym).toBe(1);
     expect(full.shelves.find((s) => s.name === 'Music')!.stacks).toContain('Mine');
-    expect(full.notes.every((n) => full.folders.includes(n.folder))).toBe(true);
+    expect(full.notes.every((n) => n.folder === '' || full.folders.includes(n.folder))).toBe(true);
+    expect(full.notes.some((n) => n.folder === '')).toBe(true);
     expect(full.notes.every((n) => n.updatedAt <= Date.now())).toBe(true);
   });
   it('goes in once', () => expect(withMonths(full)).toBe(full));
