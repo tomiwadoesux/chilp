@@ -648,7 +648,7 @@ final class AppModel {
             if Leaving.word(in: t) != nil { composeFinish(); return }
             // An order ("open a new note", "open music", "go home") is carried out at once, while the mic stays on.
             // Whatever was said before it becomes its own note first.
-            if let cmd = AppCommands.parse(t) {
+            if let cmd = AppCommands.plain(t) {
                 // A title names the note that is coming; it is not an order to carry out now.
                 if case .renameNote(let title) = cmd { spokenTitle = title; return }
                 if !spoken.isEmpty { _ = keepSpoken(open: false) }

@@ -9,7 +9,7 @@ import { useStore } from '../store';
 import { transcribe } from './stt';
 import { cloudTranscribe } from './cloud';
 import { handleUtterance } from './pipeline';
-import { parseAppCommand } from '../core/appcmd';
+import { parseAppCommand, plainAppCommand } from '../core/appcmd';
 import { formatCommand } from '../core/format';
 import { atOnce, think } from './think';
 import { Phrases } from '../core/phrases';
@@ -323,7 +323,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
         if (leavingWord(stt.text)) { void finish(); return; }
         // An order ("open a new note", "open music", "go home") is carried out at once, while the mic stays on.
         // Whatever was said before it becomes its own note first.
-        const order = parseAppCommand(stt.text);
+        const order = plainAppCommand(stt.text);
         // A title names the note that is coming; it is not an order to carry out now.
         if (order && order.cmd === 'renameNote') { st.set({ spokenTitle: order.title }); return; }
         if (order) {

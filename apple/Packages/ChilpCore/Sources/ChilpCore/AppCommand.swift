@@ -21,6 +21,13 @@ public enum AppCommand: Equatable, Sendable {
 
 public enum AppCommands {
     /// The app command in an utterance, or nil when it is ordinary list talk.
+    /// A short order on its own ("open music", "open a new note", "go home"), not a compound request that needs the brain.
+    public static func plain(_ text: String) -> AppCommand? {
+        let t = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        if Router.test("\\b(?:and|then|also|with|plus)\\b|[,;]", t.lowercased()) || t.split(separator: " ").count > 8 { return nil }
+        return parse(t)
+    }
+
     public static func parse(_ text: String) -> AppCommand? {
         var s = Router.replace("[.!?,]+$", in: text.trimmingCharacters(in: .whitespacesAndNewlines), with: "")
         s = Router.stripLeading(s)

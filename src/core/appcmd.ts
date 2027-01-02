@@ -21,6 +21,13 @@ export type AppCommand =
 const cap = (s: string) => (s ? s[0].toUpperCase() + s.slice(1) : s);
 
 /** The app command in an utterance, or null when it is ordinary list talk. */
+/** A short order on its own ("open music", "open a new note", "go home"), not a compound request that needs the brain. */
+export function plainAppCommand(text: string): AppCommand | null {
+  const t = text.trim();
+  if (/\b(?:and|then|also|with|plus)\b|,|;/i.test(t) || t.split(/\s+/).length > 8) return null;
+  return parseAppCommand(t);
+}
+
 export function parseAppCommand(text: string): AppCommand | null {
   let s = text.trim().replace(/[.!?,]+$/, '');
   s = stripLead(s).replace(/\s+please$/i, '').replace(/\s+/g, ' ');
