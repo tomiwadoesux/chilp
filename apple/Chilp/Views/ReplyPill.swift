@@ -25,6 +25,8 @@ struct ReplyPill: View {
     private var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
     private var listening: Bool { model.phase == .listening }
     private var asks: Bool { model.lastNote.hasSuffix("?") }
+    /// Yes only answers a yes-or-no question; "which one?" wants a name.
+    private var yesable: Bool { asks && model.lastNote.range(of: "\\b(?:which|what|who|where|when|how)\\b", options: [.regularExpression, .caseInsensitive]) == nil }
     private var canUndo: Bool { problem == nil && !busy && !model.change.isEmpty && !asks }
 
     /// What the pill should say right now.
@@ -56,7 +58,7 @@ struct ReplyPill: View {
         ZStack {
             if !text.isEmpty || listening || busy || hinting {
                 pill(text: text, hinting: hinting)
-                    .padding(.leading, 14).padding(.trailing, canUndo || asks ? 6 : 16).padding(.vertical, 10)
+                    .padding(.leading, 14).padding(.trailing, canUndo || yesable ? 6 : 16).padding(.vertical, 10)
                     .frame(minHeight: 44)
                     .glassEffect(.regular, in: .rect(cornerRadius: 22))
                     .overlay(alignment: .topTrailing) { taps }
@@ -124,7 +126,7 @@ struct ReplyPill: View {
                 .fixedSize(horizontal: false, vertical: true)
                 .frame(maxWidth: .infinity, alignment: .leading)
                 .animation(nil, value: typed)
-            if asks && !text.isEmpty && done {
+            if yesable && !text.isEmpty && done {
                 pillButton("Yes") { model.heard("yes") }
             } else if canUndo && done {
                 pillButton("Undo") { withAnimation(.house) { model.undoLast(noteId) } }
