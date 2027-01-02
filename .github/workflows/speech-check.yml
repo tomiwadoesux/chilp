@@ -1,0 +1,21 @@
+name: Talk twice to the speech engine
+on:
+  workflow_dispatch:
+    inputs:
+      runner:
+        type: string
+        default: macos-26
+jobs:
+  check:
+    runs-on: ${{ inputs.runner }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          sudo xcode-select -s "$(ls -d /Applications/Xcode_26*.app | sort -V | tail -1)"; xcodebuild -version; sw_vers; uname -m
+          mkdir -p /tmp/s; say -o /tmp/s/a.aiff "We are out of butter, and get two tins of tomatoes."
+          swiftc -parse-as-library -version || true
+          swiftc -O -target "$(uname -m)-apple-macos26.0" apple/SpeechCheck/main.swift -o /tmp/s/check
+          for m in reuse fresh; do echo "=== $m"; /tmp/s/check /tmp/s/a.aiff $m; echo "exit $?"; done
+          sleep 5; ls ~/Library/Logs/DiagnosticReports 2>/dev/null; for f in ~/Library/Logs/DiagnosticReports/check*.ips; do [ -f "$f" ] && head -c 9000 "$f"; done || true
+        shell: bash {0}
