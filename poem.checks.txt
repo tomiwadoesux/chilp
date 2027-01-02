@@ -1,0 +1,19 @@
+Test Case '-[ChilpUITests.WalkthroughTests testPoemByTitle]' started.
+CHECK ok Home is up
+MARK 1798890795.1585631 New note turns into the mic
+CHECK ok New note turns into the mic
+MARK 1798890803.418168 The mic listens
+CHECK ok The mic listens
+CHECK ok The last line shows on the white
+MARK 1798890814.139591 Stop settles it into a note
+CHECK ok Stop settles it into a note
+CHECK FAIL The note is called Poems
+CHECK ok The first line is a line
+CHECK ok And the second
+NOTE on screen: The place where we met | Today, 11:53 AM · 1 line | The place where we met Was never ours to keep
+CHECK FAIL The title stays Poems
+MARK 1798890835.387419 Back home
+CHECK ok Back home
+MARK 1798890840.2065768 end
+/Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift:446: error: -[ChilpUITests.WalkthroughTests testPoemByTitle] : XCTAssertTrue failed - Did not work: The note is called Poems; The title stays Poems
+Test Case '-[ChilpUITests.WalkthroughTests testPoemByTitle]' failed (78.584 seconds).

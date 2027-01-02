@@ -1,0 +1,74 @@
+Test Case '-[ChilpUITests.WalkthroughTests testBrain]' started.
+MARK 1798891101.1548262 Open a written note
+CHECK ok Open a written note
+MARK 1798891116.48239 Say it
+CHECK ok Say it
+MARK 1798891126.0396872 Stop
+CHECK ok Stop
+CHECK ok Words that only sound like an order are written down
+MARK 1798891132.998631 Say it
+CHECK ok Say it
+MARK 1798891141.427956 Stop
+CHECK ok Stop
+CHECK ok The note is given a name
+CHECK ok And carries it
+NOTE note: Renamed to Supplier deposit | Supplier deposit | Today, 11:58 AM · 43 words | Supplier wants the deposit by Friday. Ask about the second batch, and whether delivery covers Ibadan or stops at the depot. | Call back before noon and get the name of the driver. The instructions said open the box and remove the battery first.
+MARK 1798891165.229076 Open the list
+CHECK ok Open the list
+MARK 1798891173.191916 Say it
+CHECK ok Say it
+MARK 1798891182.1851292 Stop
+CHECK ok Stop
+CHECK ok Two things are understood from ordinary talk
+CHECK ok Butter is on the list too
+NOTE list: Added Butter and tomatoes | Grocery list | Today, 11:59 AM · 10 items, 2 done | Sort
+MARK 1798891189.805845 Undo takes back both
+CHECK ok Undo takes back both
+CHECK ok Both are gone again
+MARK 1798891195.536034 Say it
+CHECK ok Say it
+MARK 1798891203.6048331 Stop
+CHECK ok Stop
+CHECK ok Counting is done right
+NOTE list: Removed Plantain and Charger | Grocery list | Today, 12:00 PM · 6 items, 2 done | Sort
+MARK 1798891212.381355 Undo
+CHECK ok Undo
+MARK 1798891217.205342 Back to Home
+CHECK ok Back to Home
+MARK 1798891222.8950849 New note
+CHECK ok New note
+MARK 1798891230.6232371 Say it
+CHECK ok Say it
+MARK 1798891242.723619 Stop
+CHECK ok Stop
+CHECK ok A note is deleted from Home
+MARK 1798891251.8812141 Undo on Home
+CHECK ok Undo on Home
+MARK 1798891259.250987 New note
+CHECK ok New note
+MARK 1798891267.282048 Say it
+CHECK ok Say it
+MARK 1798891279.9387112 Stop
+CHECK FAIL Stop: not on screen
+CHECK ok A question finds the note
+MARK 1798891302.6980572 New note
+CHECK ok New note
+MARK 1798891310.592114 Say it
+CHECK ok Say it
+MARK 1798891325.03997 Stop
+CHECK ok Stop
+CHECK ok A stack and a list in it, in one go
+NOTE stack: New list in Gym | Search anything | What are you looking for? | Type instead | Gym | 1 note · last changed today | Today | Week one | Squats | Rows | Press ups | 0 of 3
+MARK 1798891335.53353 Back to Home again
+CHECK ok Back to Home again
+MARK 1798891341.659258 New note
+CHECK ok New note
+MARK 1798891351.028448 Say it
+CHECK ok Say it
+MARK 1798891362.820051 Stop
+CHECK ok Stop
+CHECK ok It asks when it could mean several
+NOTE asked: There are eight dealer call lists in Hungke | Search anything | What are you looking for? | Type instead | Pinned | Recent notes | Stacks (9) | Cases | Grocery list | Today | Showroom follow-ups | Yesterday | See all | See all | Week one | Squats | Rows | Press ups | 1 | Gym | Today | Supplier deposit | Supplier wants the deposit by Friday. | Ask about the second batch, and whether delivery covers Ibadan or stops at the depot. | Call back before noon and get the name of the driver. | The instructions said open the box and remove the battery first.
+MARK 1798891373.578744 end
+/Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift:318: error: -[ChilpUITests.WalkthroughTests testBrain] : XCTAssertTrue failed - Did not work: Stop: not on screen
+Test Case '-[ChilpUITests.WalkthroughTests testBrain]' failed (291.856 seconds).

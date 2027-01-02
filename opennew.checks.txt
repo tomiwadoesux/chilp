@@ -1,0 +1,12 @@
+Test Case '-[ChilpUITests.WalkthroughTests testOpenANewNote]' started.
+CHECK ok Home is up
+MARK 1798890995.198488 New note turns into the mic
+CHECK ok New note turns into the mic
+MARK 1798891003.356704 The mic listens
+CHECK ok The mic listens
+CHECK ok A note opened the moment it was asked for
+CHECK ok The next words went into it
+MARK 1798891018.074861 Stop
+CHECK ok Stop
+MARK 1798891022.5620642 end
+Test Case '-[ChilpUITests.WalkthroughTests testOpenANewNote]' passed (52.619 seconds).
