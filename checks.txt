@@ -1,0 +1,71 @@
+CHECK ok Home is up
+FILM brain 1798893366.54
+MARK 1798893374.63 Open the list
+CHECK ok Open the list
+MARK 1798893382.18 Say: we are out of butter, and get two tins of tomatoes
+CHECK ok Say: we are out of butter, and get two tins of tomatoes
+MARK 1798893394.76 Stop
+CHECK ok Stop
+CHECK ok Two things are understood from ordinary talk
+CHECK ok Butter is on the list too
+NOTE list: Grocery list | Today, 12:36 PM · 10 items, 2 done | Sort | Milk | Eggs | Bananas | Bread | Coffee | Greek yogurt | Plantain | Charger | Butter | Tomatoes | 2 tins | Added Butter and tomatoes | Undo
+MARK 1798893410.1 Undo takes back both
+CHECK ok Undo takes back both
+CHECK ok Both are gone again
+MARK 1798893417.28 Say: remove the last two
+CHECK ok Say: remove the last two
+MARK 1798893429.72 Stop
+CHECK ok Stop
+CHECK ok Counting is done right
+NOTE list: Grocery list | Today, 12:37 PM · 6 items, 2 done | Sort | Milk | Eggs | Bananas | Bread | Coffee | Greek yogurt | Removed Plantain and Charger | Undo
+MARK 1798893441.09 Undo
+CHECK ok Undo
+MARK 1798893444.13 Back to Home
+CHECK ok Back to Home
+MARK 1798893450.55 New note
+CHECK ok New note
+MARK 1798893458.04 Say: delete the packing list
+CHECK ok Say: delete the packing list
+MARK 1798893471.58 Stop
+CHECK ok Stop
+CHECK ok A note is deleted from Home
+MARK 1798893483.32 Undo on Home
+CHECK ok Undo on Home
+MARK 1798893486.9 New note
+CHECK ok New note
+MARK 1798893493.65 Say: what did I say about the deposit
+CHECK ok Say: what did I say about the deposit
+CHECK ok A question finds the note
+NOTE found: 1 note | deposit | Call notes | Today | Supplier wants the deposit by Friday. Ask about the second batch, and whether delivery covers Ibadan or stops at the depot. | Lists | deposit
+FILM brain2 1798893517.35
+MARK 1798893524.63 New note
+CHECK ok New note
+MARK 1798893531.83 Say: new stack called gym and put a list in it called week one with squats, rows and press ups
+CHECK ok Say: new stack called gym and put a list in it called week one with squats, rows and press ups
+MARK 1798893544.46 Stop
+CHECK ok Stop
+CHECK ok A stack and a list in it, in one go
+NOTE stack: Stack of notes | Gym | 1 note · last changed today | Week one, Today | Today | Week one | Squats | Rows | Press ups | 0 of 3 | Back | Edit | Edit | Boxes. Tap for lines | New list in Gym | New list in Gym | Undo | Undo | Search anything | S
+MARK 1798893560.22 New note
+CHECK ok New note
+MARK 1798893566.59 Say: delete the dealer call
+CHECK ok Say: delete the dealer call
+MARK 1798893579.55 Stop
+CHECK ok Stop
+CHECK ok It asks when it could mean several
+NOTE asked: 
+CHECK ok A written note is open
+MARK 1798893603.67 Say: the instructions said open the box and remove the battery first
+CHECK ok Say: the instructions said open the box and remove the battery first
+MARK 1798893617.23 Stop
+CHECK ok Stop
+CHECK ok Words that only sound like an order are written down
+MARK 1798893625.68 Say: call this supplier deposit
+CHECK ok Say: call this supplier deposit
+MARK 1798893635.03 Stop
+CHECK ok Stop
+CHECK ok The note is given a name
+CHECK ok And carries it
+NOTE crash lines 0
+CHECK ok The app is still running
+FAILED: []
