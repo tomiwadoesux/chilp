@@ -1,9 +1,10 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Animated, Easing, Text, View } from 'react-native';
+import { Animated, Easing, Pressable, Text, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { useStore, hintsFor } from '../store';
 import { calm, Press } from './parts';
+import { useVoice } from '../engine/voice';
 
 /**
  * The one line the app says back, on every screen, just above the bottom bar (board 32). It only ever says what it did,
@@ -21,6 +22,7 @@ export function ReplyPill({ noteId = '', inset = true }: { noteId?: string; inse
   const live = useStore((s) => s.live);
   const composing = useStore((s) => s.compose !== 'idle');
   const prefs = useStore((s) => s.prefs);
+  const voice = useVoice();
   const listening = phase === 'listening' && !composing;
   const busy = (phase === 'transcribing' || phase === 'thinking') && !composing;
   const asks = note.endsWith('?');
@@ -70,7 +72,9 @@ export function ReplyPill({ noteId = '', inset = true }: { noteId?: string; inse
   const head = dot >= 0 && dot < 28 ? Math.min(n, dot + 1) : 0;
   const done = typed >= s.length;
   return (
-    <Animated.View pointerEvents={on ? 'box-none' : 'none'} importantForAccessibility={on ? 'auto' : 'no-hide-descendants'} accessibilityLiveRegion="polite" style={{ marginHorizontal: inset ? 16 : 0, minHeight: 44, borderRadius: 22, paddingVertical: 10, paddingLeft: 14, paddingRight: (canUndo || asks) && done ? 6 : 16, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(253,252,249,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', elevation: on ? 3 : 0, shadowColor: colors.ink, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 8, 0] }) }] }}>
+    <Animated.View pointerEvents={on ? 'auto' : 'none'} importantForAccessibility={on ? 'auto' : 'no-hide-descendants'} accessibilityLiveRegion="polite" style={{ marginHorizontal: inset ? 16 : 0, minHeight: 44, borderRadius: 22, paddingVertical: 10, paddingLeft: 14, paddingRight: (canUndo || asks) && done ? 6 : 16, flexDirection: 'row', alignItems: 'center', gap: 10, backgroundColor: 'rgba(253,252,249,0.96)', borderWidth: 1, borderColor: 'rgba(255,255,255,0.9)', elevation: on ? 3 : 0, shadowColor: colors.ink, opacity: v, transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [calm ? 0 : 8, 0] }) }] }}>
+      {/* A tap on the pill while it listens ends the talk (board 32). */}
+      {listening && <Pressable accessibilityLabel="Stop listening" onPress={() => { if (useStore.getState().phase === 'listening') voice.toggle(); }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 22 }} />}
       <Animated.View style={{ width: 3, height: 18, borderRadius: 2, backgroundColor: listening ? colors.live : '#B9B4A8', opacity: blink }} />
       <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 15, lineHeight: 20, color: colors.text }}>
         {hinting ? <><Text style={{ color: colors.inkSoft }}>You can say: </Text>{hint.split(' · ').map((h, i) => <Text key={i} style={{ fontFamily: fonts.sansMed }}>{i ? <Text style={{ color: colors.inkSoft, fontFamily: fonts.sans }}> · </Text> : null}{h}</Text>)}</>

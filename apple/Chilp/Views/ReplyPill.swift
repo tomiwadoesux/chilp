@@ -62,6 +62,9 @@ struct ReplyPill: View {
                 .frame(minHeight: 44)
                 .glassEffect(.regular, in: .rect(cornerRadius: 22))
                 .overlay(alignment: .topTrailing) { taps }
+                .contentShape(.rect(cornerRadius: 22))
+                // A tap on the pill while it listens ends the talk (board 32).
+                .onTapGesture { if listening { model.stopListening() } }
                 .transition(.opacity.combined(with: .offset(y: 8)))
                 .accessibilityElement(children: .contain)
                 .accessibilityLabel(hinting ? "You can say" : listening ? "Listening" : text)
