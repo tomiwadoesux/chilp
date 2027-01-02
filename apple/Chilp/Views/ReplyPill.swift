@@ -40,59 +40,77 @@ struct ReplyPill: View {
     var body: some View {
         let text = line
         let hinting = text.isEmpty && !busy && hint != nil
+        shell(text: text, hinting: hinting)
+            .animation(.house, value: text.isEmpty)
+            .animation(.house, value: listening)
+            .modifier(Feel(tapsLeft: tapsLeft, typed: typed, count: shown.count, calm: calm, lastNote: model.lastNote))
+            .onChange(of: text, initial: true) { _, new in type(new) }
+            .onChange(of: model.lastNote) { _, new in landed(new) }
+            .onChange(of: listening) { _, on in if !on { fading?.cancel(); freshReply = "" } }
+            .task(id: "\(model.lastNote)|\(model.phase)|\(model.change)") { await tidy() }
+    }
+
+    /// The pill itself, when there is something to show.
+    @ViewBuilder
+    private func shell(text: String, hinting: Bool) -> some View {
         ZStack {
             if !text.isEmpty || listening || busy || hinting {
                 pill(text: text, hinting: hinting)
-                .padding(.leading, 14).padding(.trailing, canUndo || asks ? 6 : 16).padding(.vertical, 10)
-                .frame(minHeight: 44)
-                .glassEffect(.regular, in: .rect(cornerRadius: 22))
-                .overlay(alignment: .topTrailing) { taps }
-                .contentShape(.rect(cornerRadius: 22))
-                // A tap on the pill while it listens ends the talk (board 32).
-                .onTapGesture { if listening { model.stopListening() } }
-                .transition(.opacity.combined(with: .offset(y: 8)))
-                .accessibilityElement(children: .contain)
-                .accessibilityLabel(hinting ? "You can say" : listening ? "Listening" : text)
-                .accessibilityAddTraits(.updatesFrequently)
+                    .padding(.leading, 14).padding(.trailing, canUndo || asks ? 6 : 16).padding(.vertical, 10)
+                    .frame(minHeight: 44)
+                    .glassEffect(.regular, in: .rect(cornerRadius: 22))
+                    .overlay(alignment: .topTrailing) { taps }
+                    .contentShape(.rect(cornerRadius: 22))
+                    // A tap on the pill while it listens ends the talk (board 32).
+                    .onTapGesture { if listening { model.stopListening() } }
+                    .transition(.opacity.combined(with: .offset(y: 8)))
+                    .accessibilityElement(children: .contain)
+                    .accessibilityLabel(hinting ? "You can say" : listening ? "Listening" : text)
+                    .accessibilityAddTraits(.updatesFrequently)
             }
-        }
-        .animation(.house, value: text.isEmpty)
-        .animation(.house, value: listening)
-        .sensoryFeedback(.impact(weight: .light), trigger: tapsLeft) { old, new in new < old && new > 0 }
-        .sensoryFeedback(.impact(weight: .medium), trigger: typed) { _, new in new > 0 && new == shown.count && !calm && Prefs.written }
-        .sensoryFeedback(.warning, trigger: model.lastNote) { _, new in new.hasSuffix("?") }
-        .onChange(of: text, initial: true) { _, new in type(new) }
-        // A reply that lands while the mic is on shows for a moment, then gives the line back to the live words.
-        .onChange(of: model.lastNote) { _, new in
-            fading?.cancel()
-            guard listening, !new.isEmpty else { freshReply = ""; return }
-            freshReply = new
-            fading = Task {
-                try? await Task.sleep(for: .seconds(new.hasSuffix("?") ? 10 : 4))
-                guard !Task.isCancelled else { return }
-                withAnimation(.house) { freshReply = "" }
-            }
-        }
-        .onChange(of: listening) { _, on in if !on { fading?.cancel(); freshReply = "" } }
-        // A change stays while it can be undone. Anything else is read, then out of the way.
-        .task(id: "\(model.lastNote)|\(model.phase)|\(model.change)") {
-            hint = nil
-            guard model.phase == .idle else { return }
-            if model.change.isEmpty, !model.lastNote.isEmpty {
-                try? await Task.sleep(for: .seconds(asks ? 12 : 5))
-                guard !Task.isCancelled, model.phase == .idle, model.change.isEmpty else { return }
-                withAnimation(.house) { model.transcript = ""; model.lastNote = "" }
-            }
-            // Nothing said for a while: three things that would work here.
-            try? await Task.sleep(for: .seconds(model.lastNote.isEmpty && model.change.isEmpty ? 20 : 40))
-            guard !Task.isCancelled, model.phase == .idle, model.lastNote.isEmpty else { return }
-            withAnimation(.house) { hint = model.hints().joined(separator: " · ") }
-            try? await Task.sleep(for: .seconds(12))
-            guard !Task.isCancelled else { return }
-            withAnimation(.house) { hint = nil }
         }
     }
 
+    /// A reply that lands while the mic is on shows for a moment, then gives the line back to the live words.
+    private func landed(_ new: String) {
+        fading?.cancel()
+        guard listening, !new.isEmpty else { freshReply = ""; return }
+        freshReply = new
+        fading = Task {
+            try? await Task.sleep(for: .seconds(new.hasSuffix("?") ? 10 : 4))
+            guard !Task.isCancelled else { return }
+            withAnimation(.house) { freshReply = "" }
+        }
+    }
+
+    /// A change stays while it can be undone. Anything else is read, then out of the way. Then, after quiet, three hints.
+    private func tidy() async {
+        hint = nil
+        guard model.phase == .idle else { return }
+        if model.change.isEmpty, !model.lastNote.isEmpty {
+            try? await Task.sleep(for: .seconds(asks ? 12 : 5))
+            guard !Task.isCancelled, model.phase == .idle, model.change.isEmpty else { return }
+            withAnimation(.house) { model.transcript = ""; model.lastNote = "" }
+        }
+        // Nothing said for a while: three things that would work here.
+        try? await Task.sleep(for: .seconds(model.lastNote.isEmpty && model.change.isEmpty ? 20 : 40))
+        guard !Task.isCancelled, model.phase == .idle, model.lastNote.isEmpty else { return }
+        withAnimation(.house) { hint = model.hints().joined(separator: " · ") }
+        try? await Task.sleep(for: .seconds(12))
+        guard !Task.isCancelled else { return }
+        withAnimation(.house) { hint = nil }
+    }
+
+    /// Three light taps as the line starts, one firm tap as it is written, a warning for a question.
+    private struct Feel: ViewModifier {
+        let tapsLeft: Int, typed: Int, count: Int, calm: Bool, lastNote: String
+        func body(content: Content) -> some View {
+            content
+                .sensoryFeedback(.impact(weight: .light), trigger: tapsLeft) { old, new in new < old && new > 0 }
+                .sensoryFeedback(.impact(weight: .medium), trigger: typed) { _, new in new > 0 && new == count && !calm && Prefs.written }
+                .sensoryFeedback(.warning, trigger: lastNote) { _, new in new.hasSuffix("?") }
+        }
+    }
 
     /// The cursor, the words, and the one button.
     @ViewBuilder
