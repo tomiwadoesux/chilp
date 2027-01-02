@@ -257,8 +257,8 @@ extension AppModel {
     /// What was said into the New note button finds its place: a new note, another note, or an order to the app.
     func place() async {
         let said = spoken.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }, whole = said.joined(separator: " ")
-        // Headings and tables are set out phrase by phrase, and long talk is a note as it is.
-        guard !whole.isEmpty, !said.contains(where: { Format.command("", $0) != nil }) else { settle(); return }
+        // Headings and tables are set out phrase by phrase, long talk is a note as it is, and a note that was given its title is kept as said.
+        guard !whole.isEmpty, spokenTitle == nil, !said.contains(where: { Format.command("", $0) != nil }) else { settle(); return }
         phase = .thinking
         var out = atOnce(whole, quiet: true)
         if out == nil { out = await think(whole, quiet: true) { compose == .hear } }

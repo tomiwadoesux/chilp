@@ -178,7 +178,8 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     if (st.compose !== 'hear') return;
     const whole = st.spoken.map((x) => x.trim()).filter(Boolean).join(' ');
     // Headings and tables are set out phrase by phrase, and long talk is a note as it is.
-    if (!whole || st.spoken.some((p) => formatCommand('', p))) { st.settle(); return; }
+    // A note that was given its title is kept as said, not sent to be understood.
+    if (!whole || st.spokenTitle || st.spoken.some((p) => formatCommand('', p))) { st.settle(); return; }
     st.set({ phase: 'thinking' });
     const out = atOnce(whole, true) ?? (await think(whole, () => take.current === mine && useStore.getState().compose === 'hear', true));
     if (take.current !== mine) return;

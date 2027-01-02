@@ -289,7 +289,11 @@ final class WalkthroughTests: XCTestCase {
         func here(_ secs: Double, _ expect: String, _ what: String) { tap(talk, "Say it", expect: stop); pause(secs); tap(stop, "Stop", gone: stop); check(any(expect).waitForExistence(timeout: 14), what); pause(1) }
         func there(_ secs: Double, _ expect: XCUIElement, _ what: String) {
             tap(app.buttons["New note"], "New note", expect: app.buttons["Say a new note"]); tap(app.buttons["Say a new note"], "Say it", expect: stop)
-            pause(secs); tap(stop, "Stop"); check(expect.waitForExistence(timeout: 14), what); pause(0.3)
+            pause(secs)
+            // A plain order is carried out while the mic is still on, and the white goes; then the pill is the way to stop.
+            if stop.exists { tap(stop, "Stop") }
+            else { let pill = app.descendants(matching: .any)["Listening"].firstMatch; if pill.waitForExistence(timeout: 2) { mark("Stop, from the pill"); pill.tap(); pause(0.8) } }
+            check(expect.waitForExistence(timeout: 14), what); pause(0.3)
         }
         open("home", ["-speechTurns", "the instructions said open the box and remove the battery first||call this supplier deposit"])
         tap(note("Call notes"), "Open a written note", expect: talk)
