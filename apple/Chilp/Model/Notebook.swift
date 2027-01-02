@@ -166,6 +166,13 @@ extension AppModel {
         saveShelves()
     }
 
+    /// The pages that stand out of a shelf's folder: the newest note of each of its three newest stacks.
+    func pages(on shelf: Shelf) -> [FolderGlyph.Page] {
+        shelf.stacks.compactMap { s in notes.filter { $0.folder == s }.max { $0.updatedAt < $1.updatedAt } }
+            .sorted { $0.updatedAt > $1.updatedAt }.prefix(3)
+            .map { FolderGlyph.Page(title: $0.title, words: $0.lines.prefix(9).joined(separator: $0.isWritten ? " " : ", ")) }
+    }
+
     // MARK: for films only
 
     /// Notes in every format, as on boards 29, 29c and 29d.

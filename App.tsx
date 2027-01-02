@@ -126,6 +126,7 @@ function Root() {
           case 'formatLists': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('Album night') }] }); break;
           case 'table': useStore.getState().seedFormats(); set({ path: [{ name: 'note', id: byTitle('TTG notes') }] }); break;
           case 'shelves': { const s2 = useStore.getState(); s2.addShelf('Home'); s2.addShelf('Work'); s2.shelve(['Hungkee', 'Inbox'], 'Work'); s2.shelve(['Lists', 'Poems'], 'Home'); set({ path: [] }); break; }
+          case 'months': set({ notes: [], folders: ['Inbox'], shelves: [], bands: {}, made: {}, path: [] }); useStore.getState().fillMonths(); break;
           default: set({ path: [] });
         }
       };

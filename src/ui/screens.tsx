@@ -68,7 +68,7 @@ export function Home() {
         </Rise>
         <Rise order={3} style={{ marginTop: 14 }}>
           <View style={{ paddingLeft: 20, paddingRight: 14 }}><SectionHeading icon="shelf" text={shelves.length ? `Shelves (${shelves.length})` : 'Shelves'} right={shelves.length ? <SeeAll onPress={() => push({ name: 'shelves' })} /> : undefined} /></View>
-          {shelves.length ? <View style={{ marginTop: 10, paddingHorizontal: 16 }}><ShelfGrid shelves={shelves.slice(0, 4)} /></View> : (
+          {shelves.length ? <View style={{ marginTop: 10, paddingHorizontal: 16 }}><ShelfGrid shelves={shelves.slice(0, 6)} /></View> : (
             // Nothing yet: one quiet line, which makes the first one.
             <Press onPress={() => useStore.getState().set({ newShelfOpen: true })} label="New shelf" scale={0.985} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginHorizontal: 20 }}>
               <Text style={{ flex: 1, fontFamily: fonts.sansMed, fontSize: 16, color: colors.text }}>Make a shelf</Text>

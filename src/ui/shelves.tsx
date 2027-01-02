@@ -1,29 +1,48 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { useStore, type Shelf } from '../store';
+import { linesOf, useStore, type Note, type Shelf } from '../store';
 import { BackChip, BOTTOM, BottomFade, ChipIcon, Press, SoftTop, TickBox, TOP, TopBar } from './parts';
 import { BottomBar } from './cards';
 import { ComposeHost } from './compose';
+import { FolderGlyph, type FolderPage } from './folder';
 import { PageTitle, Sheet, SmallFolders } from './screens';
 
-/** The quiet drawing: pale lines, so the stacks stay the strongest thing on Home. Two of them, turn about. */
-const ART = [require('../../assets/shelf/ledge-0.png'), require('../../assets/shelf/ledge-1.png')];
 const stacks = (n: number) => `${n} stack${n === 1 ? '' : 's'}`;
 
-/** Shelves two to a row, with the name and how many stacks stand on each. */
+/** The pages that stand out of a shelf's folder: the newest note of each of its three newest stacks. `newest` is every note, newest first. */
+function pagesOn(shelf: Shelf, newest: Note[]): FolderPage[] {
+  const seen = new Set<string>(), out: FolderPage[] = [];
+  for (const n of newest) {
+    if (out.length === 3) break;
+    if (seen.has(n.folder) || !shelf.stacks.includes(n.folder)) continue;
+    seen.add(n.folder);
+    out.push({ title: n.title, words: linesOf(n).slice(0, 9).join(n.kind === 'text' || n.kind === 'poem' ? ' ' : ', ') });
+  }
+  return out;
+}
+
+/** Shelves three to a row, each one his folder with the newest pages standing out of it, its name and how many stacks it holds. */
 export function ShelfGrid({ shelves }: { shelves: Shelf[] }) {
+  const notes = useStore((s) => s.notes);
+  const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'space-between', rowGap: 24 }}>
-      {shelves.map((s, i) => (
-        <Press key={s.name} scale={0.97} label={`${s.name}, ${stacks(s.stacks.length)}`} onPress={() => { void Haptics.selectionAsync(); useStore.getState().push({ name: 'shelf', shelf: s.name }); }} style={{ width: 168, alignItems: 'center' }}>
-          <Image source={ART[(i + (i >> 1)) % 2]} fadeDuration={0} resizeMode="stretch" style={{ width: 168, height: 76 }} />
-          <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 18, color: colors.text, marginTop: 6, maxWidth: 150 }}>{s.name}</Text>
-          <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{stacks(s.stacks.length)}</Text>
-        </Press>
-      ))}
+    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 20 }}>
+      {shelves.map((s) => <ShelfTile key={s.name} shelf={s} pages={pagesOn(s, newest)} />)}
     </View>
+  );
+}
+
+function ShelfTile({ shelf, pages }: { shelf: Shelf; pages: FolderPage[] }) {
+  const [down, setDown] = useState(false);
+  return (
+    <Pressable accessibilityRole="button" accessibilityLabel={`${shelf.name}, ${stacks(shelf.stacks.length)}`} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)}
+      onPress={() => { void Haptics.selectionAsync(); useStore.getState().push({ name: 'shelf', shelf: shelf.name }); }} style={{ width: '33.333%', alignItems: 'center' }}>
+      <FolderGlyph pages={pages} count={shelf.stacks.length} open={down} />
+      <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 18, color: colors.text, marginTop: 5, maxWidth: 110 }}>{shelf.name}</Text>
+      <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{stacks(shelf.stacks.length)}</Text>
+    </Pressable>
   );
 }
 
@@ -139,7 +158,7 @@ export function NewShelfSheet() {
     <Sheet visible={open} onClose={close}>
       <Text style={{ fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 32, color: colors.text }}>New shelf</Text>
       <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 6 }}>Stacks that belong together stand on it.</Text>
-      <Image source={ART[0]} fadeDuration={0} resizeMode="stretch" style={{ alignSelf: 'center', width: 168, height: 76, marginTop: 18, marginBottom: 14 }} />
+      <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 12 }}><FolderGlyph pages={[]} count={0} size={92} open /></View>
       <TextInput value={name} onChangeText={setName} placeholder="Church" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} accessibilityLabel="Name of the shelf" style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
         <View style={{ flex: 1 }}><Press onPress={close} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>

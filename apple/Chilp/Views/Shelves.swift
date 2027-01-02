@@ -24,17 +24,17 @@ struct ShelfIcon: View {
     }
 }
 
-/// Shelves two to a row, with the name and how many stacks stand on each. The drawing is pale, so the stacks stay the
-/// strongest thing on Home.
+/// Shelves three to a row, each one his folder with the newest page of its three newest stacks standing out of it.
 struct ShelfGrid: View {
+    @Environment(AppModel.self) private var model
     let shelves: [Shelf]
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 8), GridItem(.flexible())], spacing: 24) {
-            ForEach(Array(shelves.enumerated()), id: \.element.name) { i, s in
+        LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4), GridItem(.flexible())], spacing: 20) {
+            ForEach(shelves, id: \.name) { s in
                 NavigationLink(value: Route.shelf(s.name)) {
                     VStack(spacing: 0) {
-                        Image("shelf-ledge-\((i + i / 2) % 2)").resizable().frame(width: 168, height: 76)
-                        Text(s.name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(maxWidth: 150).frame(height: 18).padding(.top, 6)
+                        FolderGlyph(pages: model.pages(on: s), count: s.stacks.count)
+                        Text(s.name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(height: 18).padding(.top, 5)
                         Text(stacks(s.stacks.count)).font(Face.ui(13)).foregroundStyle(Ink.soft).frame(height: 16).padding(.top, 1)
                     }
                     .frame(maxWidth: .infinity)
@@ -42,7 +42,7 @@ struct ShelfGrid: View {
                     .accessibilityElement(children: .ignore)
                     .accessibilityLabel("\(s.name), \(stacks(s.stacks.count))")
                 }
-                .buttonStyle(Press(scale: 0.97))
+                .buttonStyle(FolderPress())
             }
         }
     }
@@ -71,7 +71,7 @@ struct HomeShelves: View {
                 .buttonStyle(RowPress())
                 .padding(.horizontal, 20)
             } else {
-                ShelfGrid(shelves: Array(model.shelves.prefix(4))).padding(.horizontal, 16).padding(.top, 10)
+                ShelfGrid(shelves: Array(model.shelves.prefix(6))).padding(.horizontal, 16).padding(.top, 10)
             }
         }
     }
@@ -209,7 +209,7 @@ struct NewShelfSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("New shelf").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
             Text("Stacks that belong together stand on it.").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 6)
-            Image("shelf-ledge-0").resizable().frame(width: 168, height: 76).frame(maxWidth: .infinity).padding(.top, 20).padding(.bottom, 16).accessibilityHidden(true)
+            FolderGlyph(pages: [], count: 0, size: 92, open: true).frame(maxWidth: .infinity).padding(.top, 12).padding(.bottom, 14)
             TextField("Church", text: $name)
                 .font(Face.ui(17)).foregroundStyle(Ink.text)
                 .focused($focused).submitLabel(.done).onSubmit(create)

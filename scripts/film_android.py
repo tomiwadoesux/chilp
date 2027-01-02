@@ -230,6 +230,19 @@ demo('noteText'); check(wait('Keep talking',10,True),'A written note is open')
 here('the instructions said open the box and remove the battery first','remove the battery first','Words that only sound like an order are written down')
 here('call this supplier deposit','Renamed to Supplier deposit','The note is given a name'); check(find('Supplier deposit',exact=True),'And carries it')
 cut(); sh('rm -f /data/data/com.xchilp.app/files/said.txt')
+# 5. Seven months of notes: every main page full, and the example notes taken away and put back from Settings.
+def up5(): sh(f'input swipe {W//2} {H*75//100} {W//2} {H*30//100} 700'); time.sleep(1)
+film('months'); demo('months',4); check(wait('TTG notes',8,True),'The pinned notes are there'); time.sleep(1.5)
+for _ in range(4):
+    h=find('Music, 4 stacks'); up5()
+    if h and h[2][3]<H*80//100: break
+check(find('Music, 4 stacks'),'The shelves stand on Home as folders'); time.sleep(1.5)
+tap('Music, 4 stacks','Open Music',expect='Listening',expect_exact=False,pause=2); tap('Back','Back from Music',expect='Settings')
+ns=[n for n in nodes() if n[1]=='See all']; press(*at(ns[-1][2])); check(wait('6 shelves',7,True),'All shelves'); time.sleep(1.8); tap('Back','Back from shelves',expect='Settings')
+[(sh(f'input swipe {W//2} {H*30//100} {W//2} {H*85//100} 250'),time.sleep(.5)) for _ in range(4)]; time.sleep(.6)
+tap('Settings','Settings',expect='Close settings'); up5(); tap('Help','Help',exact=False,expect='Take the example notes away',expect_exact=False)
+tap('Take the example notes away','Take them away',exact=False,expect='Fill with example notes',expect_exact=False); tap('Fill with example notes','Put them back',exact=False,expect='Take the example notes away',expect_exact=False)
+cut()
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]
 open(f'{OUT}/crashes.txt','w').write('\n'.join(c[-60:])); say('NOTE crash lines',len(c)); print('\n'.join(c[:30]))
 check(sh('pidof com.xchilp.app').strip(),'The app is still running')

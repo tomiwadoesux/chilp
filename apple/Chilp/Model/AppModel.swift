@@ -386,6 +386,7 @@ final class AppModel {
             _ = addShelf("Home"); _ = addShelf("Work")
             shelve(["Hungkee", "Inbox"], on: "Work"); shelve(["Lists", "Poems"], on: "Home")
             path = screen == "shelves" ? [] : screen == "shelf" ? [.shelf("Home")] : [.shelves]
+        case "months": notes = []; extraFolders = ["Inbox"]; shelves = []; bands = [:]; made = [:]; fillMonths(); path = []
         default: path = []
         }
     }

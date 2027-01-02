@@ -344,6 +344,30 @@ final class WalkthroughTests: XCTestCase {
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
 
+    /// Seven months of notes: every main page full, the example notes taken away and put back from Settings.
+    func testMonths() {
+        let back = app.buttons["Back"], settings = app.buttons["Settings"]
+        open("months")
+        check(settings.waitForExistence(timeout: 20), "Home is up")
+        check(any("TTG notes").waitForExistence(timeout: 6), "The pinned notes are there"); pause(1.5)
+        mark("scroll"); app.swipeUp(velocity: .slow); pause(1.2)
+        let music = app.buttons["Music, 4 stacks"]
+        if !music.isHittable { app.swipeUp(velocity: .slow); pause(1.2) }
+        check(music.exists, "The shelves stand on Home as folders"); pause(1.5)
+        tap(music, "Open Music", expect: any("Listening")); pause(1.5)
+        tap(back, "Back from Music", expect: settings)
+        tap(app.buttons["See all shelves"], "All shelves", expect: any("6 shelves")); pause(1.8)
+        tap(back, "Back from shelves", expect: settings)
+        app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); pause(0.8)
+        tap(settings, "Settings", expect: any("Help"))
+        if !any("Help").isHittable { app.swipeUp(velocity: .slow); pause(0.6) }
+        tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Help'")).firstMatch, "Help", expect: any("Take the example notes away")); pause(0.8)
+        tap(any("Take the example notes away"), "Take them away", expect: any("Fill with example notes")); pause(0.8)
+        tap(any("Fill with example notes"), "Put them back", expect: any("Take the example notes away")); pause(0.8)
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
+
     /// Pulls a sheet down by its top edge, as a finger does. 
     func pullDown(_ y: CGFloat) {
         app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: y)).press(forDuration: 0.05, thenDragTo: app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.98)), withVelocity: 1200, thenHoldForDuration: 0)

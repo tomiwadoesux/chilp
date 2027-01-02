@@ -213,7 +213,7 @@ enum SettingRow: String, CaseIterable, Identifiable {
         case .buzz: return "vibration taps feel"
         case .privacy: return "saved voice sound"
         case .export: return "text file zip share"
-        case .help: return "problem log support"
+        case .help: return "problem log support example sample dummy notes fill"
         case .delete: return "remove erase"
         }
     }
@@ -417,6 +417,12 @@ struct SettingsPage: View {
                 fact("exclamationmark.triangle", "Report a problem", "Share the log: what you said, and what Xchilp did with it. You choose where it goes.")
             }
             .buttonStyle(SettingPress())
+            Button { withAnimation(.house) { if model.hasMonths { model.clearMonths() } else { model.fillMonths() } } } label: {
+                if model.hasMonths { fact("square.stack.3d.up.slash", "Take the example notes away", "Yours stay as they are.") }
+                else { fact("square.stack.3d.up", "Fill with example notes", "Seven months of made-up notes, next to your own. You can take them away again.") }
+            }
+            .buttonStyle(SettingPress())
+            .sensoryFeedback(.success, trigger: model.hasMonths)
             if !model.lastCrash.isEmpty { fact("bolt", "Last run stopped at", model.lastCrash) }
         case .delete: EmptyView()
         }

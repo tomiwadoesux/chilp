@@ -10,6 +10,7 @@ import { parseAppCommand, resolveName, type AppCommand } from './core/appcmd';
 import type { ListState, Op, Timing } from './core/types';
 import type { Turn } from './engine/pipeline';
 import { DEMO_FOLDERS, DEMO_NOTES } from './demo';
+import { withMonths, withoutMonths } from './months';
 
 export type Phase = 'idle' | 'listening' | 'transcribing' | 'thinking';
 /** A note is a checklist, plain text, or a poem. Text keeps paragraphs and a poem keeps its lines, both in `body`. */
@@ -147,6 +148,9 @@ type Store = Saved & {
   answer: (asked: string, keys?: boolean) => void;
   pen: () => void;
   seedDemo: () => void;
+  /** Seven months of made-up notes next to the person's own, and out again. */
+  fillMonths: () => void;
+  clearMonths: () => void;
   /** Notes in every format, as on boards 29, 29c and 29d. For films only. */
   seedFormats: () => void;
   addFolder: (name: string, band?: number) => void;
@@ -607,6 +611,9 @@ export const useStore = create<Store>((set, get) => {
       set({ notes, folders: DEMO_FOLDERS.map(([f]) => f), bands: Object.fromEntries(DEMO_FOLDERS), made: {}, onboarded: true, mode: get().mode ?? 'cloud', histories: {}, bodies: {}, path: [], editing: false, selected: [] });
       persist();
     },
+
+    fillMonths: () => { const s = get(); set(withMonths(s)); persist(); },
+    clearMonths: () => { const s = get(); steps.length = 0; set({ ...withoutMonths(s, s.prefs.place), touched: null }); persist(); },
 
     seedFormats: () => {
       const make = (title: string, folder: string, body: string): Note => ({ id: newId(), title, folder, pinned: false, kind: 'text', body, named: 'me', updatedAt: Date.now(), list: emptyList(title) });

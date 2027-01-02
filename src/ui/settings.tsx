@@ -93,7 +93,7 @@ const ROWS: { k: Key; icon: IconName; t: string; s: string }[] = [
   { k: 'haptics', icon: 'buzz', t: 'Haptics', s: 'vibration taps feel' },
   { k: 'privacy', icon: 'shield', t: 'Privacy', s: 'saved voice sound cloud' },
   { k: 'export', icon: 'share', t: 'Export notes', s: 'text file zip share' },
-  { k: 'help', icon: 'help', t: 'Help', s: 'problem log support' },
+  { k: 'help', icon: 'help', t: 'Help', s: 'problem log support example sample dummy notes fill' },
   { k: 'delete', icon: 'trash', t: 'Delete all notes', s: 'remove erase' },
 ];
 const TALK: [Prefs['talk'], string, string][] = [
@@ -255,7 +255,20 @@ function Inside({ k }: { k: Key }) {
       <Fact icon="stack" t="A file for each note" d="In a zip, sorted by stack." onPress={() => void share(true)} />
     </>
   );
-  return <Fact icon="help" t="Report a problem" d="Share the log: what you said, and what Xchilp did with it. You choose where it goes." onPress={async () => { const log = await readLog(); log ? void Share.share({ message: log, title: 'Xchilp session log' }) : Alert.alert('No sessions logged yet'); }} />;
+  return <Help />;
+}
+
+function Help() {
+  const has = useStore((s) => s.notes.some((n) => n.id.startsWith('ex-')));
+  const st = useStore.getState();
+  return (
+    <>
+      <Fact icon="help" t="Report a problem" d="Share the log: what you said, and what Xchilp did with it. You choose where it goes." onPress={async () => { const log = await readLog(); log ? void Share.share({ message: log, title: 'Xchilp session log' }) : Alert.alert('No sessions logged yet'); }} />
+      {has
+        ? <Fact icon="stack" t="Take the example notes away" d="Yours stay as they are." onPress={() => { st.clearMonths(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }} />
+        : <Fact icon="stack" t="Fill with example notes" d="Seven months of made-up notes, next to your own. You can take them away again." onPress={() => { st.fillMonths(); void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success); }} />}
+    </>
+  );
 }
 
 /** Rows to choose one from, with a tick at the end of the one in use. */
