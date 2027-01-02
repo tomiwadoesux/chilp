@@ -352,6 +352,30 @@ final class WalkthroughTests: XCTestCase {
     /// A recorded voice goes in where the microphone would, and the words must land. Real recogniser.
     func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"], hold: 8) }
 
+    /// Talk, stop, talk again, many times over, from Home and inside a note. The app must still be there each time.
+    func testTalkAgain() {
+        app.launchArguments = ["-onboarded", "YES", "-screen", "home", "-speechClip", "/tmp/xchilp-clip.wav"]
+        app.launch(); allowAlerts()
+        let settings = app.buttons["Settings"], new = app.buttons["New note"], stop = app.buttons["Stop"], talk = app.buttons["Keep talking"], back = app.buttons["Back"]
+        check(settings.waitForExistence(timeout: 20), "Home is up"); pause(2)
+        for n in 1...4 {
+            tap(new, "Talk \(n): New note", expect: app.buttons["Say a new note"])
+            tap(app.buttons["Say a new note"], "Talk \(n): it listens", expect: stop)
+            pause(n % 2 == 0 ? 1.2 : 5.5)
+            if stop.exists { tap(stop, "Talk \(n): stop", gone: stop) }
+            pause(1.5)
+            check(app.state == .runningForeground, "The app is still there after talk \(n)")
+            if talk.waitForExistence(timeout: 3) {
+                tap(talk, "Talk \(n), again in the note", expect: stop); pause(3.5)
+                if stop.exists { tap(stop, "Stop in the note", gone: stop) }
+                check(app.state == .runningForeground, "The app is still there after the second talk in note \(n)")
+            }
+            if back.exists { tap(back, "Back from note \(n)", expect: settings) }
+        }
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
+
     /// The same talk with no recogniser at all, for when the cloud phone has none. Must be labelled as simulated.
     func testSimulatedSpeech() { speak(["-speechWords", "Oat milk, eggs, tomatoes and coffee beans"], hold: 4) }
 

@@ -7,19 +7,24 @@ import Speech
 /// `onLive` gets the words not yet handed over; `onSegment` gets each finished phrase.
 @MainActor
 final class SpeechEngine {
-    private let engine = AVAudioEngine()
-    private var tapped = false
+    /// The microphone for the talk going on now. A new one each time, so nothing is left over from the last talk.
+    private var mic: Microphone?
+    /// Goes up each time the mic is turned on. Anything that comes back from an older talk is ignored.
+    private var talk = 0
 
     // SpeechAnalyzer
-    private var transcriber: SpeechTranscriber?
+    /// The speech files are on the phone and the new engine can be used.
+    private var analyzerReady = false
+    private var analyzerRefused = 0
     private var analyzer: SpeechAnalyzer?
-    private var analyzerFormat: AVAudioFormat?
     private var inputBuilder: AsyncStream<AnalyzerInput>.Continuation?
     private var resultsTask: Task<Void, Never>?
     private var volatileText = ""
 
     // SFSpeechRecognizer
     private var useLegacy = false
+    /// The older engine has the talk going on now.
+    private var classicNow = false
     private var recognizer: SFSpeechRecognizer?
     private var request: SFSpeechAudioBufferRecognitionRequest?
     /// The microphone tap writes into whatever request is current, so recognition can restart without a gap.
@@ -36,29 +41,33 @@ final class SpeechEngine {
     private var onFail: (String) -> Void = { _ in }
     private var clipTask: Task<Void, Never>?
     private(set) var assetError: String?
-    var engineName: String { useLegacy ? "classic" : "analyzer" }
+    var engineName: String { useLegacy || classicNow ? "classic" : "analyzer" }
 
     /// Get the on-device speech files in place. Safe to call more than once; never asks for the microphone.
     func prepareAssets() async {
-        if transcriber != nil || useLegacy { return }
+        if analyzerReady || useLegacy { return }
         let locale = Locale(identifier: "en-US")
         let supported = await SpeechTranscriber.supportedLocales
         guard SpeechTranscriber.isAvailable, supported.contains(where: { $0.identifier(.bcp47) == locale.identifier(.bcp47) }) else {
             useLegacy = true; assetError = "This phone uses the classic speech engine"; return
         }
-        let t = SpeechTranscriber(locale: locale, transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
+        let t = Self.transcriber()
         do {
             try? await AssetInventory.reserve(locale: locale)
             if let request = try await AssetInventory.assetInstallationRequest(supporting: [t]) {
                 try await request.downloadAndInstall()
             }
             assetError = nil
-            transcriber = t
-            analyzerFormat = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [t])
+            analyzerReady = true
         } catch {
             assetError = error.localizedDescription
             useLegacy = true
         }
+    }
+
+    /// Apple stops the app outright when one of these is used for a second talk, so every talk gets its own.
+    private static func transcriber() -> SpeechTranscriber {
+        SpeechTranscriber(locale: Locale(identifier: "en-US"), transcriptionOptions: [], reportingOptions: [.volatileResults], attributeOptions: [])
     }
 
     /// Microphone permission, speech permission, and the speech files.
@@ -86,13 +95,21 @@ final class SpeechEngine {
         #endif
         if clipFile == nil { try openSession() }
         if !useLegacy {
-            do { try await startAnalyzer(); return }
-            catch {
-                // The new engine refused: fall back for good, rather than fail every press.
-                teardown()
-                useLegacy = true
-                assetError = error.localizedDescription
+            let mine = talk
+            // The last talk may still be putting its engine away, so a refusal is tried once more a moment later.
+            for go in 0..<2 {
+                do { try await startAnalyzer(); analyzerRefused = 0; return }
+                catch {
+                    guard mine == talk else { return }
+                    shut()
+                    assetError = error.localizedDescription
+                    if go == 0 { try? await Task.sleep(for: .milliseconds(250)); guard mine == talk else { return } }
+                }
             }
+            // Refused twice: the older engine takes this talk, and every talk once it has happened three times.
+            analyzerRefused += 1
+            classicNow = true
+            if analyzerRefused >= 3 { useLegacy = true }
         }
         if recognizer == nil { try await prepareLegacy() }
         #if DEBUG
@@ -118,18 +135,22 @@ final class SpeechEngine {
     }
 
     private func startAnalyzer() async throws {
-        guard let t = transcriber else { throw EngineError("Speech not ready") }
+        guard analyzerReady else { throw EngineError("Speech not ready") }
+        let mine = talk
         volatileText = ""
+        let t = Self.transcriber()
+        guard let format = await SpeechAnalyzer.bestAvailableAudioFormat(compatibleWith: [t]) else { throw EngineError("Speech has no audio format") }
+        guard mine == talk else { throw CancellationError() }
         let a = SpeechAnalyzer(modules: [t])
-        analyzer = a
         let (sequence, builder) = AsyncStream<AnalyzerInput>.makeStream()
+        analyzer = a
         inputBuilder = builder
 
         resultsTask = Task { [weak self] in
             do {
                 for try await result in t.results {
                     let text = String(result.text.characters).trimmingCharacters(in: .whitespacesAndNewlines)
-                    guard let self else { return }
+                    guard let self, mine == self.talk else { return }
                     if result.isFinal {
                         self.volatileText = ""
                         self.onLive("")
@@ -139,39 +160,20 @@ final class SpeechEngine {
                         self.onLive(text)
                     }
                 }
-            } catch { }
+            } catch {
+                // It gave up while the mic was on: say so, rather than listen to nobody.
+                if let self, mine == self.talk, self.analyzer === a, self.inputBuilder != nil { self.onFail(error.localizedDescription) }
+            }
         }
 
         if let clip = clipFile {
             try await a.start(inputSequence: sequence)
-            let target = analyzerFormat
-            playClip(clip, as: target) { builder.yield(AnalyzerInput(buffer: $0)) }
+            playClip(clip, as: format) { builder.yield(AnalyzerInput(buffer: $0)) }
             return
         }
-        let input = engine.inputNode
-        let micFormat = input.outputFormat(forBus: 0)
-        guard micFormat.sampleRate > 0, micFormat.channelCount > 0 else { throw EngineError("The microphone gave no audio format") }
-        let target = analyzerFormat ?? micFormat
-        let conv = AVAudioConverter(from: micFormat, to: target)
-        input.installTap(onBus: 0, bufferSize: 4096, format: micFormat) { buffer, _ in
-            VoiceLevel.hear(buffer)
-            guard let conv else { builder.yield(AnalyzerInput(buffer: buffer)); return }
-            let ratio = target.sampleRate / micFormat.sampleRate
-            let capacity = AVAudioFrameCount(Double(buffer.frameLength) * ratio) + 32
-            guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
-            var consumed = false
-            var error: NSError?
-            let status = conv.convert(to: out, error: &error) { _, outStatus in
-                if consumed { outStatus.pointee = .noDataNow; return nil }
-                consumed = true
-                outStatus.pointee = .haveData
-                return buffer
-            }
-            if status != .error, out.frameLength > 0 { builder.yield(AnalyzerInput(buffer: out)) }
-        }
-        tapped = true
-        engine.prepare()
-        try engine.start()
+        let m = Microphone(as: format) { builder.yield(AnalyzerInput(buffer: $0)) }
+        mic = m
+        try m.open()
         try await a.start(inputSequence: sequence)
     }
 
@@ -180,13 +182,9 @@ final class SpeechEngine {
         legacyBusted = 0
         listenLegacy(recognizer)
         if let clip = clipFile { playClip(clip, as: nil) { [feed] in feed.append($0) }; return }
-        let input = engine.inputNode
-        let micFormat = input.outputFormat(forBus: 0)
-        guard micFormat.sampleRate > 0, micFormat.channelCount > 0 else { throw EngineError("The microphone gave no audio format") }
-        input.installTap(onBus: 0, bufferSize: 2048, format: micFormat) { [feed] buffer, _ in VoiceLevel.hear(buffer); feed.append(buffer) }
-        tapped = true
-        engine.prepare()
-        try engine.start()
+        let m = Microphone(as: nil) { [feed] in feed.append($0) }
+        mic = m
+        try m.open()
     }
 
     /// One recognition request. Apple ends these after about a minute, or on an error, so a new one takes over while the mic is on.
@@ -323,14 +321,20 @@ final class SpeechEngine {
     }
     #endif
 
+    /// A new talk begins: whatever the last one left is put away.
     private func teardown() {
+        talk += 1
+        classicNow = false
+        shut()
+    }
+
+    private func shut() {
         clipTask?.cancel(); clipTask = nil
         feed.request = nil
-        if tapped { engine.inputNode.removeTap(onBus: 0); tapped = false }
-        if engine.isRunning { engine.stop() }
+        mic?.close(); mic = nil
         inputBuilder?.finish(); inputBuilder = nil
         resultsTask?.cancel(); resultsTask = nil
-        analyzer = nil
+        if let old = analyzer { analyzer = nil; Task { await old.cancelAndFinishNow() } }
         pauseTask?.cancel(); pauseTask = nil
         request?.endAudio(); request = nil
         recognition?.cancel(); recognition = nil
@@ -338,22 +342,26 @@ final class SpeechEngine {
 
     /// Stop capture, finish transcription, return the words not yet handed over.
     func stop() async -> String {
+        let mine = talk
         clipTask?.cancel(); clipTask = nil
         feed.request = nil
-        if tapped { engine.inputNode.removeTap(onBus: 0); tapped = false }
-        if engine.isRunning { engine.stop() }
+        mic?.close(); mic = nil
         var rest = ""
-        if useLegacy {
+        if useLegacy || classicNow {
             pauseTask?.cancel(); pauseTask = nil
             request?.endAudio()
             try? await Task.sleep(for: .milliseconds(350))
+            guard mine == talk else { return "" }
             rest = legacyWords.dropFirst(legacyCommitted).joined(separator: " ")
             request = nil
             recognition?.cancel(); recognition = nil
         } else {
             inputBuilder?.finish(); inputBuilder = nil
-            try? await analyzer?.finalizeAndFinishThroughEndOfInput()
-            await resultsTask?.value
+            let a = analyzer, heard = resultsTask
+            try? await a?.finalizeAndFinishThroughEndOfInput()
+            await heard?.value
+            // A new talk has begun while this one was finishing. It is not this one's to touch.
+            guard mine == talk else { return "" }
             resultsTask = nil
             analyzer = nil
             rest = volatileText
@@ -361,6 +369,75 @@ final class SpeechEngine {
         }
         if clipFile == nil { try? AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation) }
         return rest.split(separator: " ").joined(separator: " ")
+    }
+}
+
+/// The microphone for one talk. It is never used again after it is closed.
+final class Microphone: @unchecked Sendable {
+    private let engine = AVAudioEngine()
+    private let target: AVAudioFormat?
+    private let sink: (AVAudioPCMBuffer) -> Void
+    private var conv: AVAudioConverter?
+    private var tapped = false
+    private var reopened = 0
+    private var watch: NSObjectProtocol?
+
+    /// `as` is the sound format wanted, or nil for whatever the microphone gives.
+    init(as target: AVAudioFormat?, to sink: @escaping (AVAudioPCMBuffer) -> Void) { self.target = target; self.sink = sink }
+
+    func open() throws {
+        try run()
+        // Headphones plugged in or taken off in the middle of a talk stop the engine. Start it again with the new microphone.
+        watch = NotificationCenter.default.addObserver(forName: .AVAudioEngineConfigurationChange, object: engine, queue: .main) { [weak self] _ in
+            guard let self, self.tapped, !self.engine.isRunning, self.reopened < 4 else { return }
+            self.reopened += 1
+            self.untap()
+            try? self.run()
+        }
+    }
+
+    private func run() throws {
+        // AVAudioEngine stops the whole app on a microphone it does not like, instead of throwing. This turns that into an error.
+        var failure: Error?
+        let trouble = Guarded.run {
+            let input = self.engine.inputNode
+            let format = input.outputFormat(forBus: 0)
+            guard format.sampleRate > 0, format.channelCount > 0 else { failure = EngineError("The microphone gave no sound"); return }
+            input.installTap(onBus: 0, bufferSize: 4096, format: nil) { [weak self] buffer, _ in self?.heard(buffer) }
+            self.tapped = true
+            self.engine.prepare()
+            do { try self.engine.start() } catch { failure = error }
+        }
+        if let trouble { throw EngineError(trouble) }
+        if let failure { throw failure }
+    }
+
+    private func heard(_ buffer: AVAudioPCMBuffer) {
+        VoiceLevel.hear(buffer)
+        guard let target, buffer.format != target else { sink(buffer); return }
+        if conv?.inputFormat != buffer.format { conv = AVAudioConverter(from: buffer.format, to: target) }
+        guard let conv else { return }
+        let capacity = AVAudioFrameCount(Double(buffer.frameLength) * target.sampleRate / buffer.format.sampleRate) + 32
+        guard let out = AVAudioPCMBuffer(pcmFormat: target, frameCapacity: capacity) else { return }
+        var used = false
+        let status = conv.convert(to: out, error: nil) { _, st in
+            if used { st.pointee = .noDataNow; return nil }
+            used = true; st.pointee = .haveData; return buffer
+        }
+        if status != .error, out.frameLength > 0 { sink(out) }
+    }
+
+    private func untap() {
+        guard tapped else { return }
+        tapped = false
+        _ = Guarded.run { self.engine.inputNode.removeTap(onBus: 0) }
+    }
+
+    func close() {
+        if let watch { NotificationCenter.default.removeObserver(watch) }
+        watch = nil
+        untap()
+        if engine.isRunning { engine.stop() }
     }
 }
 
