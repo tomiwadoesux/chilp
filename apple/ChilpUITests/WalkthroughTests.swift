@@ -331,11 +331,11 @@ final class WalkthroughTests: XCTestCase {
         if app.keyboards.firstMatch.exists { name.typeText("Church") } else { name.tap(); pause(0.5); name.typeText("Church") }
         pause()
         tap(app.buttons["Make it"], "Make it", expect: any("Nothing on it yet"))
-        tap(app.buttons["Choose stacks"], "Choose stacks", expect: any("On Church"))
+        tap(app.buttons["Choose stacks"], "Choose stacks", expect: any("In Church"))
         for s in ["Journal", "Poems"] { mark("Put \(s) on it"); app.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", s + ", ")).firstMatch.tap(); pause(0.6) }
         mark("Close the sheet"); pullDown(0.52); pause()
         check(any("2 stacks").waitForExistence(timeout: 4), "Two stacks are in the case"); pause()
-        tap(back, "Back from the case", expect: app.buttons["New case"]); tap(back, "Back home", expect: settings)
+        tap(back, "Back from the case", expect: settings)
         app.swipeUp(velocity: .slow); pause(1)
         check(app.buttons["Church, 2 stacks"].waitForExistence(timeout: 4), "The case is on Home"); pause(1.5)
         open("shelves")
