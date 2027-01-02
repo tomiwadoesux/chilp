@@ -72,7 +72,7 @@ export function Home() {
           {shelves.length ? <View style={{ marginTop: 10, paddingHorizontal: 16 }}><ShelfGrid shelves={shelves.slice(0, 6)} /></View> : (
             // Nothing yet: one quiet line, which makes the first one.
             <Press onPress={() => useStore.getState().set({ newShelfOpen: true })} label="New case" scale={0.985} style={{ flexDirection: 'row', alignItems: 'center', gap: 10, height: 44, marginHorizontal: 20 }}>
-              <Text style={{ flex: 1, fontFamily: fonts.sansMed, fontSize: 16, color: colors.text }}>Make a shelf</Text>
+              <Text style={{ flex: 1, fontFamily: fonts.sansMed, fontSize: 16, color: colors.text }}>Make a case</Text>
               <Text style={{ fontFamily: fonts.sans, fontSize: 13, color: colors.inkSoft }}>Keeps stacks together</Text>
             </Press>
           )}

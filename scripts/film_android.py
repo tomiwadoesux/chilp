@@ -203,9 +203,9 @@ up=lambda: (sh(f'input swipe {W//2} {H*75//100} {W//2} {H*25//100} 600'),time.sl
 up(); up(); tap('New case','New case',expect='Make it',pause=1)
 for ch in 'Church': sh(f"input text '{ch}'")
 time.sleep(.6); tap('Make it','Make it',expect='Nothing on it yet',pause=1); tap('Choose stacks','Choose stacks',expect='In Church',pause=1)
-tap('Journal','Put Journal on it',pause=.6); tap('Poems','Put Poems on it',pause=.8); sh('input keyevent 4'); check(wait('2 stacks',6,True),'Two stacks stand on the shelf'); time.sleep(1.4)
-tap('Back','Back from the shelf',expect='Settings'); check(wait('Church, 2 stacks',6,True),'The shelf is on Home'); time.sleep(1.2)
-demo('shelves'); up(); up(); tap('Work, 2 stacks','Open a shelf',expect='Hungkee',expect_exact=False,pause=1.6); tap('Back','Back from it',expect='Settings')
+tap('Journal','Put Journal on it',pause=.6); tap('Poems','Put Poems on it',pause=.8); sh('input keyevent 4'); check(wait('2 stacks',6),'Two stacks are in the case'); time.sleep(1.4)
+tap('Back','Back from the case',expect='Settings'); check(wait('Church, 2 stacks',6),'The case is on Home'); time.sleep(1.2)
+demo('shelves'); up(); up(); tap('Work, 2 stacks','Open a case',expect='Hungkee',expect_exact=False,pause=1.6); tap('Back','Back from it',expect='Settings')
 cut()
 # 4. The brain: what is said is understood from what is on screen, by the real cloud, and goes back in one step. The words are given, not heard.
 def tell(t):
@@ -240,7 +240,7 @@ check(find('Music, 4 stacks'),'The cases stand on Home'); time.sleep(1.5)
 tap('Music, 4 stacks','Open Music',expect='Listening',expect_exact=False,pause=2); tap('Back','Back from Music',expect='Settings')
 ns=[n for n in nodes() if n[1]=='See all']; press(*at(ns[-1][2])); check(wait('6 cases',7,True),'All cases'); time.sleep(1.8); tap('Back','Back from cases',expect='Settings')
 [(sh(f'input swipe {W//2} {H*30//100} {W//2} {H*85//100} 250'),time.sleep(.5)) for _ in range(4)]; time.sleep(.6)
-tap('Settings','Settings',expect='Close settings'); tap('Example notes','Example notes',exact=False,expect='Show example notes',expect_exact=False)
+tap('Settings','Settings',expect='Example notes',expect_exact=False); tap('Example notes','Example notes',exact=False,expect='Show example notes',expect_exact=False)
 tap('Show example notes','Turn them off',exact=False,pause=1.2); tap('Show example notes','Turn them on',exact=False,pause=1.2)
 cut()
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]

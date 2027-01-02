@@ -324,9 +324,8 @@ final class WalkthroughTests: XCTestCase {
         open("home")
         check(settings.waitForExistence(timeout: 20), "Home is up")
         mark("scroll"); app.swipeUp(velocity: .slow); pause()
-        tap(app.buttons["See all cases"], "See all cases", expect: app.buttons["New case"])
-        tap(app.buttons["New case"], "New case", expect: app.buttons["Make it"])
-        let name = app.textFields["Name of the shelf"]
+        tap(any("Make a case"), "Make a case", expect: app.buttons["Make it"])
+        let name = app.textFields["Name of the case"]
         if !app.keyboards.firstMatch.waitForExistence(timeout: 3) { name.tap(); pause(0.4) }
         name.typeText("Church"); pause()
         tap(app.buttons["Make it"], "Make it", expect: any("Nothing on it yet"))
@@ -359,13 +358,14 @@ final class WalkthroughTests: XCTestCase {
         tap(music, "Open Music", expect: any("Listening")); pause(1.5)
         tap(back, "Back from Music", expect: settings)
         tap(app.buttons["See all cases"], "All cases", expect: any("6 cases")); pause(1.8)
-        tap(back, "Back from cases", expect: settings)
+        tap(back, "Back from the case", expect: settings)
         app.swipeDown(velocity: .fast); app.swipeDown(velocity: .fast); pause(0.8)
         tap(settings, "Settings", expect: any("Example notes"))
         tap(app.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Example notes'")).firstMatch, "Example notes", expect: any("Show example notes")); pause(0.8)
         let sw = app.switches.firstMatch
-        tap(sw, "Turn them off"); check(any("Off").waitForExistence(timeout: 4) || sw.value as? String == "0", "They are off"); pause(0.8)
-        tap(sw, "Turn them on"); pause(0.8)
+        mark("Turn them off"); sw.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); pause(1.4)
+        check((sw.value as? String) == "0" || any("Off").exists, "They are off"); pause(0.6)
+        mark("Turn them on"); sw.coordinate(withNormalizedOffset: CGVector(dx: 0.93, dy: 0.5)).tap(); pause(1.2)
         mark("end")
         XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
     }
