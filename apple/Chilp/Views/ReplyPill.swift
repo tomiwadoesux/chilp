@@ -42,25 +42,7 @@ struct ReplyPill: View {
         let hinting = text.isEmpty && !busy && hint != nil
         ZStack {
             if !text.isEmpty || listening || busy || hinting {
-                HStack(spacing: 10) {
-                    Cursor(on: listening, size: 16, line: 20).frame(width: 4)
-                    Group {
-                        if hinting, let hint { Text(hintText(hint)).foregroundStyle(Ink.soft) }
-                        else if busy && text.isEmpty { Text("Writing").foregroundStyle(Ink.soft) }
-                        else if listening && text.isEmpty { Text(model.liveTranscript.isEmpty ? "Listening" : model.liveTranscript).foregroundStyle(model.liveTranscript.isEmpty ? Ink.soft : Ink.text).lineLimit(1) }
-                        else { Text(typedText).foregroundStyle(Ink.text) }
-                    }
-                    .font(Face.ui(15))
-                    .lineLimit(asks ? 3 : 2)
-                    .fixedSize(horizontal: false, vertical: true)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                    .animation(nil, value: typed)
-                    if asks && !text.isEmpty && typed >= text.count {
-                        pillButton("Yes") { model.heard("yes") }
-                    } else if canUndo && typed >= text.count {
-                        pillButton("Undo") { withAnimation(.house) { model.undoLast(noteId) } }
-                    }
-                }
+                pill(text: text, hinting: hinting)
                 .padding(.leading, 14).padding(.trailing, canUndo || asks ? 6 : 16).padding(.vertical, 10)
                 .frame(minHeight: 44)
                 .glassEffect(.regular, in: .rect(cornerRadius: 22))
@@ -108,6 +90,41 @@ struct ReplyPill: View {
             try? await Task.sleep(for: .seconds(12))
             guard !Task.isCancelled else { return }
             withAnimation(.house) { hint = nil }
+        }
+    }
+
+
+    /// The cursor, the words, and the one button.
+    @ViewBuilder
+    private func pill(text: String, hinting: Bool) -> some View {
+        let done = typed >= text.count
+        HStack(spacing: 10) {
+            Cursor(on: listening, size: 16, line: 20).frame(width: 4)
+            words(text: text, hinting: hinting)
+                .font(Face.ui(15))
+                .lineLimit(asks ? 3 : 2)
+                .fixedSize(horizontal: false, vertical: true)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .animation(nil, value: typed)
+            if asks && !text.isEmpty && done {
+                pillButton("Yes") { model.heard("yes") }
+            } else if canUndo && done {
+                pillButton("Undo") { withAnimation(.house) { model.undoLast(noteId) } }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func words(text: String, hinting: Bool) -> some View {
+        if hinting, let hint {
+            Text(hintText(hint)).foregroundStyle(Ink.soft)
+        } else if busy && text.isEmpty {
+            Text("Writing").foregroundStyle(Ink.soft)
+        } else if listening && text.isEmpty {
+            let live = model.liveTranscript
+            Text(live.isEmpty ? "Listening" : live).foregroundStyle(live.isEmpty ? Ink.soft : Ink.text).lineLimit(1)
+        } else {
+            Text(typedText).foregroundStyle(Ink.text)
         }
     }
 
