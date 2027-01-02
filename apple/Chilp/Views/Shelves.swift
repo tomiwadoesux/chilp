@@ -1,6 +1,8 @@
 import SwiftUI
 
 private func stacks(_ n: Int) -> String { "\(n) stack\(n == 1 ? "" : "s")" }
+/// "today" and "yesterday" are small inside a line. Days and months keep their capital.
+private func dayInLine(_ d: Date) -> String { let w = d.shortWhen; return w == "Today" || w == "Yesterday" ? w.lowercased() : w }
 
 /// Books of different heights on a board. Drawn on a 24 point grid.
 struct ShelfIcon: View {
@@ -100,11 +102,29 @@ struct ShelfView: View {
     let name: String
     @State private var confirm = false
 
+    /// The folder stands open at the top left, with the name and what is in it beside it (board 31c).
+    private func head(_ on: [(name: String, count: Int)]) -> some View {
+        let shelf = model.shelves.first { $0.name == name } ?? Shelf(name: name)
+        let n = on.map(\.count).reduce(0, +)
+        let last = on.compactMap { model.lastChanged($0.name) }.max()
+        return HStack(spacing: 14) {
+            FolderGlyph(pages: model.pages(on: shelf), count: 0, size: 88, open: true)
+            VStack(alignment: .leading, spacing: 2) {
+                Text(name).font(Face.serif(34, bold: true)).tracking(-0.4).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                Text(on.isEmpty ? "Nothing on it yet" : "\(stacks(on.count)) · \(n) note\(n == 1 ? "" : "s")" + (last.map { " · last changed \(dayInLine($0))" } ?? ""))
+                    .font(Face.ui(13)).foregroundStyle(Ink.soft)
+            }
+            .padding(.top, 12)
+            Spacer(minLength: 0)
+        }
+        .padding(.leading, 4).padding(.top, 2).padding(.bottom, 18)
+    }
+
     var body: some View {
         let on = model.folders.filter { f in model.shelves.first { $0.name == name }?.stacks.contains(f.name) == true }
         ListScreen {
             VStack(alignment: .leading, spacing: 0) {
-                PageTitle(title: name, sub: on.isEmpty ? "Nothing on it yet" : stacks(on.count))
+                head(on)
                 if on.isEmpty {
                     Button { model.shelving = .shelf(name) } label: {
                         Text("Choose stacks").font(Face.ui(15, .semibold)).foregroundStyle(Ink.paper).padding(.horizontal, 18).frame(height: 44).background(Ink.ink, in: Capsule())

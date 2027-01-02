@@ -24,7 +24,7 @@ export function FolderGlyph({ pages, count, size = 104, open = false }: { pages:
       </Svg>
       {pages.slice(0, 3).map((p, i) => (
         <Animated.View key={i} style={{ position: 'absolute', left: x[i] * u, top: y[i] * u, width: 33 * u, height: 46 * u, borderRadius: 3.4 * u, backgroundColor: '#FFFFFF', paddingHorizontal: 3.4 * u, paddingTop: 3.2 * u, overflow: 'hidden', borderWidth: StyleSheet.hairlineWidth, borderColor: 'rgba(25,56,130,0.35)', transformOrigin: ['50%', '100%', 0], transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [0, -rise[i] * u] }) }, { rotate: turn[i] }] }}>
-          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.serifBold, fontSize: 5.2 * u, lineHeight: 6.4 * u, color: colors.ink, marginBottom: 1.4 * u }}>{p.title}</Text>
+          <Text allowFontScaling={false} numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 4.6 * u, lineHeight: 5.8 * u, color: colors.ink, marginBottom: 1.4 * u }}>{p.title}</Text>
           <Text allowFontScaling={false} numberOfLines={7} style={{ fontFamily: fonts.sans, fontSize: 4 * u, lineHeight: 5.6 * u, color: colors.inkSoft }}>{p.words}</Text>
         </Animated.View>
       ))}
@@ -33,9 +33,9 @@ export function FolderGlyph({ pages, count, size = 104, open = false }: { pages:
           <Defs><SvgGradient id="fr" x1="0" y1="0" x2="0.35" y2="1"><Stop offset="0" stopColor="#E4E9F5" stopOpacity={0.92} /><Stop offset="0.45" stopColor="#AEBBDB" stopOpacity={0.84} /><Stop offset="1" stopColor="#7489BE" stopOpacity={0.84} /></SvgGradient></Defs>
           <Rect width="100%" height="100%" fill="url(#fr)" />
         </Svg>
-        <View style={{ position: 'absolute', right: 6 * u, bottom: 6 * u, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 5, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
+        {count > 0 && <View style={{ position: 'absolute', right: 6 * u, bottom: 6 * u, minWidth: 19, height: 19, borderRadius: 10, paddingHorizontal: 5, backgroundColor: colors.paper, alignItems: 'center', justifyContent: 'center' }}>
           <Text allowFontScaling={false} style={{ fontFamily: fonts.sansBold, fontSize: 11, lineHeight: 14, color: colors.ink }}>{count}</Text>
-        </View>
+        </View>}
       </Animated.View>
     </View>
   );

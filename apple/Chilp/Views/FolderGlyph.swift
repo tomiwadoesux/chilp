@@ -27,7 +27,7 @@ struct FolderGlyph: View {
     private func page(_ i: Int, _ p: Page, _ u: CGFloat, _ wide: Bool) -> some View {
         let x: [CGFloat] = [12, 33.5, 55], y: [CGFloat] = [19, 11, 18], turn: [Double] = [-9, 1.5, 10], rise: [CGFloat] = [5, 7.5, 5]
         return VStack(alignment: .leading, spacing: 1.6 * u) {
-            Text(p.title).font(Face.serif(5.2 * u, bold: true)).foregroundStyle(Ink.ink).lineLimit(1)
+            Text(p.title).font(Face.ui(4.6 * u, .semibold)).foregroundStyle(Ink.ink).lineLimit(1)
             Text(p.words).font(Face.ui(4 * u)).foregroundStyle(Ink.soft).lineSpacing(0.9 * u).lineLimit(7)
         }
         .padding(.horizontal, 3.4 * u).padding(.top, 3.6 * u)
@@ -46,11 +46,11 @@ struct FolderGlyph: View {
             .background(.ultraThinMaterial.opacity(0.55), in: shape)
             .overlay(shape.stroke(Color.white.opacity(0.6), lineWidth: 1))
             .overlay(alignment: .bottomTrailing) {
-                Text("\(count)")
+                if count > 0 { Text("\(count)")
                     .font(Face.ui(11, .semibold)).monospacedDigit().foregroundStyle(Ink.ink)
                     .padding(.horizontal, 5).frame(minWidth: 19, minHeight: 19)
                     .background(Ink.paper, in: Capsule())
-                    .padding(6 * u)
+                    .padding(6 * u) }
             }
             .frame(width: 94 * u, height: 50 * u)
             .rotation3DEffect(.degrees(wide ? -38 : -18), axis: (x: 1, y: 0, z: 0), anchor: .bottom, perspective: 0.5)

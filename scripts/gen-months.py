@@ -10,7 +10,7 @@ STACKS = [("Sunday notes", 1, "Church"), ("Bible study", 3, "Church"), ("Prayers
   ("Listening", 2, "Music"), ("Beats", 4, "Music"), ("Verses", 1, "Music"), ("Shows", 3, "Music"),
   ("Studio", 3, "Work"), ("Clients", 0, "Work"), ("Meetings", 2, "Work"), ("Site visits", 4, "Work"),
   ("Groceries", 2, "Home"), ("Recipes", 4, "Home"), ("House", 1, "Home"), ("Car", 3, "Home"),
-  ("Journal", 2, "Writing"), ("Poems", 0, "Writing"), ("Ideas", 4, "Writing"),
+  ("Journal", 2, "Writing"), ("Poems", 1, "Writing"), ("Ideas", 4, "Writing"),
   ("Lisbon", 1, "Trips"), ("Austin", 3, "Trips"), ("Packing", 0, "Trips"),
   ("Inbox", 2, None), ("Gym", 4, None), ("Books", 1, None), ("Gifts", 3, None)]
 SHELVES = ["Work", "Music", "Church", "Home", "Writing", "Trips"]

@@ -2,13 +2,15 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
-import { linesOf, useStore, type Note, type Shelf } from '../store';
+import { linesOf, shortWhen, useStore, type Note, type Shelf } from '../store';
 import { BackChip, BOTTOM, BottomFade, ChipIcon, Press, SoftTop, TickBox, TOP, TopBar } from './parts';
 import { BottomBar } from './cards';
 import { ComposeHost } from './compose';
 import { FolderGlyph, type FolderPage } from './folder';
 import { PageTitle, Sheet, SmallFolders } from './screens';
 
+/** "today" and "yesterday" are small inside a line. Days and months keep their capital. */
+const lowDay = (w: string) => (w === 'Today' || w === 'Yesterday' ? w.toLowerCase() : w);
 const stacks = (n: number) => `${n} stack${n === 1 ? '' : 's'}`;
 
 /** The pages that stand out of a shelf's folder: the newest note of each of its three newest stacks. `newest` is every note, newest first. */
@@ -77,13 +79,21 @@ export function ShelfScreen({ name }: { name: string }) {
   const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
   const on = useMemo(() => st.folderList().filter((f) => shelf?.stacks.includes(f.name)), [notes, folderNames, shelf]);
   if (!shelf) return null;
+  const total = on.reduce((n, f) => n + f.count, 0), latest = Math.max(0, ...on.map((f) => f.latest));
   const remove = () => Alert.alert(`Take down ${name}?`, 'The shelf goes. Its stacks and notes stay.', [{ text: 'Cancel', style: 'cancel' }, { text: 'Take down', style: 'destructive', onPress: () => { pop(); setTimeout(() => st.deleteShelf(name), 320); } }]);
   return (
     <View style={{ flex: 1 }}>
       <ComposeHost>
         <SoftTop>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 58, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
-            <PageTitle title={name} sub={on.length ? stacks(on.length) : 'Nothing on it yet'} />
+            {/* The folder stands open at the top left, with the name and what is in it beside it (board 31c). */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 4, paddingBottom: 18 }}>
+              <FolderGlyph pages={pagesOn(shelf, newest)} count={0} size={88} open />
+              <View style={{ flex: 1, paddingTop: 12 }}>
+                <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 40, letterSpacing: -0.4, color: colors.text }}>{name}</Text>
+                <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 }}>{on.length ? `${stacks(on.length)} · ${total} note${total === 1 ? '' : 's'}${latest ? ` · last changed ${lowDay(shortWhen(latest))}` : ''}` : 'Nothing on it yet'}</Text>
+              </View>
+            </View>
             {on.length ? <SmallFolders folders={on} newest={newest} /> : (
               <Press onPress={() => st.set({ shelving: { shelf: name } })} label="Choose stacks" style={{ alignSelf: 'flex-start', height: 44, borderRadius: 22, paddingHorizontal: 18, marginLeft: 4, justifyContent: 'center', backgroundColor: colors.ink }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 15, color: colors.paper }}>Choose stacks</Text></Press>
             )}
