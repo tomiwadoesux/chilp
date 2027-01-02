@@ -377,8 +377,9 @@ final class WalkthroughTests: XCTestCase {
     func testSpeech() { speak(["-speechClip", "/tmp/xchilp-clip.wav"], hold: 8) }
 
     /// Talk, stop, talk again, many times over, from Home and inside a note. The app must still be there each time.
+    /// The words are given: a cloud phone has no speech engine, so this cannot catch a crash inside Apple's own.
     func testTalkAgain() {
-        app.launchArguments = ["-onboarded", "YES", "-screen", "home", "-speechClip", "/tmp/xchilp-clip.wav"]
+        app.launchArguments = ["-onboarded", "YES", "-screen", "home", "-speechWords", "Oat milk, eggs, tomatoes and coffee beans"]
         app.launch(); allowAlerts()
         let settings = app.buttons["Settings"], new = app.buttons["New note"], stop = app.buttons["Stop"], talk = app.buttons["Keep talking"], back = app.buttons["Back"]
         check(settings.waitForExistence(timeout: 20), "Home is up"); pause(2)
