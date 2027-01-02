@@ -26,27 +26,68 @@ struct ShelfIcon: View {
     }
 }
 
-/// Shelves three to a row, each one his folder with the newest page of its three newest stacks standing out of it.
+/// A shelf: a folder with three index tabs, drawn in the same dots as the stacks and on the same grid (board 31). The tabs carry
+/// the names of its three newest stacks, the newest in front, and the front card shows the newest note.
+struct SmallShelf: View {
+    let stacks: [String]
+    let title: String
+    let lines: [String]
+
+    var body: some View {
+        ZStack(alignment: .topLeading) {
+            Image("shelf-tabs").interpolation(.none).resizable().frame(width: 148, height: 148)
+            tab(2, 84, 13, 38); tab(1, 55, 30, 38); tab(0, 25, 48, 42)
+            Text(title).font(.custom("Newsreader-SemiBold", fixedSize: 11.5)).foregroundStyle(Ink.ink).lineLimit(1)
+                .frame(width: 94, height: 13, alignment: .leading).offset(x: 27, y: 64)
+            VStack(alignment: .leading, spacing: 0) {
+                ForEach(Array(lines.prefix(3).enumerated()), id: \.offset) { _, l in
+                    Text(l).font(.custom("Geist-Regular", fixedSize: 8)).foregroundStyle(Ink.soft).lineLimit(1).frame(width: 94, height: 10.5, alignment: .leading)
+                }
+            }
+            .offset(x: 27, y: 80)
+        }
+        .frame(width: 148, height: 142, alignment: .top)
+        .accessibilityHidden(true)
+    }
+
+    @ViewBuilder private func tab(_ i: Int, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat) -> some View {
+        if i < stacks.count {
+            Text(stacks[i]).font(.custom("Geist-SemiBold", fixedSize: 7.5)).tracking(-0.1).foregroundStyle(Ink.ink).lineLimit(1)
+                .frame(width: w, height: 11, alignment: .leading).offset(x: x, y: y)
+        }
+    }
+}
+
+/// Shelves three to a row, standing exactly where stacks would, with the name and how many stacks each one holds.
 struct ShelfGrid: View {
     @Environment(AppModel.self) private var model
     let shelves: [Shelf]
     var body: some View {
-        LazyVGrid(columns: [GridItem(.flexible(), spacing: 4), GridItem(.flexible(), spacing: 4), GridItem(.flexible())], spacing: 20) {
-            ForEach(shelves, id: \.name) { s in
-                NavigationLink(value: Route.shelf(s.name)) {
-                    VStack(spacing: 0) {
-                        FolderGlyph(pages: model.pages(on: s), count: s.stacks.count)
-                        Text(s.name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(height: 18).padding(.top, 5)
-                        Text(stacks(s.stacks.count)).font(Face.ui(13)).foregroundStyle(Ink.soft).frame(height: 16).padding(.top, 1)
-                    }
-                    .frame(maxWidth: .infinity)
-                    .contentShape(Rectangle())
-                    .accessibilityElement(children: .ignore)
-                    .accessibilityLabel("\(s.name), \(stacks(s.stacks.count))")
+        let row: CGFloat = 180 + 18
+        GeometryReader { g in
+            let x: [CGFloat] = [-22, (g.size.width - 148) / 2, g.size.width - 126]
+            ZStack(alignment: .topLeading) {
+                ForEach(Array(shelves.enumerated()), id: \.element.name) { i, s in
+                    NavigationLink(value: Route.shelf(s.name)) { tile(s) }
+                        .buttonStyle(Press(scale: 0.95))
+                        .offset(x: x[i % 3], y: CGFloat(i / 3) * row)
                 }
-                .buttonStyle(FolderPress())
             }
         }
+        .frame(height: CGFloat((shelves.count + 2) / 3) * row)
+    }
+
+    private func tile(_ s: Shelf) -> some View {
+        let front = model.front(of: s)
+        return VStack(spacing: 0) {
+            SmallShelf(stacks: front.stacks, title: front.note?.title ?? "", lines: front.note?.lines ?? [])
+            Text(s.name).font(Face.ui(15, .semibold)).foregroundStyle(Ink.text).lineLimit(1).frame(maxWidth: 116).frame(height: 18).padding(.top, 3)
+            Text(stacks(s.stacks.count)).font(Face.ui(13)).foregroundStyle(Ink.soft).frame(height: 16).padding(.top, 1)
+        }
+        .frame(width: 148)
+        .contentShape(Rectangle())
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("\(s.name), \(stacks(s.stacks.count))")
     }
 }
 
@@ -102,22 +143,21 @@ struct ShelfView: View {
     let name: String
     @State private var confirm = false
 
-    /// The folder stands open at the top left, with the name and what is in it beside it (board 31c).
+    /// The folder beside the name, the same way a stack's page begins (board 31c).
     private func head(_ on: [(name: String, count: Int)]) -> some View {
-        let shelf = model.shelves.first { $0.name == name } ?? Shelf(name: name)
         let n = on.map(\.count).reduce(0, +)
         let last = on.compactMap { model.lastChanged($0.name) }.max()
-        return HStack(spacing: 14) {
-            FolderGlyph(pages: model.pages(on: shelf), count: 0, size: 88, open: true)
+        return HStack(alignment: .center, spacing: 10) {
+            Image("shelf-tabs-small").interpolation(.none).resizable().frame(width: 52, height: 52).accessibilityHidden(true)
+            Rectangle().fill(Ink.rule).frame(width: 1, height: 30)
             VStack(alignment: .leading, spacing: 2) {
-                Text(name).font(Face.serif(34, bold: true)).tracking(-0.4).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
+                Text(name).font(Face.serif(30, bold: true)).foregroundStyle(Ink.text).lineLimit(1).minimumScaleFactor(0.7).accessibilityAddTraits(.isHeader)
                 Text(on.isEmpty ? "Nothing on it yet" : "\(stacks(on.count)) · \(n) note\(n == 1 ? "" : "s")" + (last.map { " · last changed \(dayInLine($0))" } ?? ""))
-                    .font(Face.ui(13)).foregroundStyle(Ink.soft)
+                    .font(Face.ui(13)).foregroundStyle(Ink.soft).lineLimit(1).minimumScaleFactor(0.8)
             }
-            .padding(.top, 12)
             Spacer(minLength: 0)
         }
-        .padding(.leading, 4).padding(.top, 2).padding(.bottom, 18)
+        .padding(.horizontal, 4).padding(.bottom, 16)
     }
 
     var body: some View {
@@ -229,7 +269,7 @@ struct NewShelfSheet: View {
         VStack(alignment: .leading, spacing: 0) {
             Text("New shelf").font(Face.serif(26, bold: true)).foregroundStyle(Ink.text)
             Text("Stacks that belong together stand on it.").font(Face.ui(13)).foregroundStyle(Ink.soft).padding(.top, 6)
-            FolderGlyph(pages: [], count: 0, size: 92, open: true).frame(maxWidth: .infinity).padding(.top, 12).padding(.bottom, 14)
+            SmallShelf(stacks: [trimmed].filter { !$0.isEmpty }, title: "", lines: []).frame(maxWidth: .infinity).padding(.top, 4).padding(.bottom, 2)
             TextField("Church", text: $name)
                 .font(Face.ui(17)).foregroundStyle(Ink.text)
                 .focused($focused).submitLabel(.done).onSubmit(create)
@@ -253,7 +293,7 @@ struct NewShelfSheet: View {
         }
         .padding(.horizontal, 20).padding(.top, 26)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
-        .presentationDetents([.height(350)])
+        .presentationDetents([.height(410)])
         .presentationCornerRadius(38)
         .presentationDragIndicator(.visible)
         .presentationBackground(Ink.sheet)

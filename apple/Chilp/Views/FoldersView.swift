@@ -642,7 +642,7 @@ struct RecentView: View {
     var body: some View {
         ListScreen(top: 12, ids: model.notes.map(\.id), page: "recent:") {
             VStack(spacing: 0) {
-                PageTitle(title: "Recent notes", sub: model.editing ? "Tap notes to select them" : "Every note, newest first", size: 30)
+                PageTitle(title: "Recent notes", sub: model.editing ? "Tap notes to select them" : "\(model.notes.count) note\(model.notes.count == 1 ? "" : "s"), newest first", size: 30)
                 NoteGrid(notes: model.notes.sorted { $0.updatedAt > $1.updatedAt }, grid: grid)
             }
             .padding(.horizontal, 16)

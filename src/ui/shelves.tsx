@@ -1,50 +1,64 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Alert, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
+import { Alert, Dimensions, Image, Keyboard, Pressable, ScrollView, Text, TextInput, View } from 'react-native';
 import * as Haptics from 'expo-haptics';
 import { colors, fonts } from './theme';
 import { linesOf, shortWhen, useStore, type Note, type Shelf } from '../store';
 import { BackChip, BOTTOM, BottomFade, ChipIcon, Press, SoftTop, TickBox, TOP, TopBar } from './parts';
 import { BottomBar } from './cards';
 import { ComposeHost } from './compose';
-import { FolderGlyph, type FolderPage } from './folder';
 import { PageTitle, Sheet, SmallFolders } from './screens';
 
 /** "today" and "yesterday" are small inside a line. Days and months keep their capital. */
 const lowDay = (w: string) => (w === 'Today' || w === 'Yesterday' ? w.toLowerCase() : w);
 const stacks = (n: number) => `${n} stack${n === 1 ? '' : 's'}`;
 
-/** The pages that stand out of a shelf's folder: the newest note of each of its three newest stacks. `newest` is every note, newest first. */
-function pagesOn(shelf: Shelf, newest: Note[]): FolderPage[] {
-  const seen = new Set<string>(), out: FolderPage[] = [];
-  for (const n of newest) {
-    if (out.length === 3) break;
-    if (seen.has(n.folder) || !shelf.stacks.includes(n.folder)) continue;
-    seen.add(n.folder);
-    out.push({ title: n.title, words: linesOf(n).slice(0, 9).join(n.kind === 'text' || n.kind === 'poem' ? ' ' : ', ') });
-  }
-  return out;
+const TABS = require('../../assets/shelf/shelf-tabs.png'), TABS_SMALL = require('../../assets/shelf/shelf-tabs-small.png');
+/** Where each tab's name goes: the newest stack's is in front. */
+const TAB = [[25, 48, 42], [55, 30, 38], [84, 13, 38]];
+
+/** What a shelf shows: the names of its stacks, the newest first, and the newest note of all. `newest` is every note, newest first. */
+function frontOf(shelf: Shelf, newest: Note[]) {
+  const order: string[] = [];
+  let note: Note | undefined;
+  for (const n of newest) if (shelf.stacks.includes(n.folder) && !order.includes(n.folder)) { order.push(n.folder); note ??= n; }
+  return { stacks: [...order, ...shelf.stacks.filter((s) => !order.includes(s))], note };
 }
 
-/** Shelves three to a row, each one his folder with the newest pages standing out of it, its name and how many stacks it holds. */
-export function ShelfGrid({ shelves }: { shelves: Shelf[] }) {
-  const notes = useStore((s) => s.notes);
-  const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
+/**
+ * A shelf: a folder with three index tabs, drawn in the same dots as the stacks and on the same grid (board 31). The tabs carry the
+ * names of its three newest stacks and the front card shows the newest note.
+ */
+function SmallShelf({ stacks: names, title, lines }: { stacks: string[]; title: string; lines: string[] }) {
   return (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', rowGap: 20 }}>
-      {shelves.map((s) => <ShelfTile key={s.name} shelf={s} pages={pagesOn(s, newest)} />)}
+    <View importantForAccessibility="no-hide-descendants" style={{ width: 148, height: 142 }}>
+      <Image source={TABS} fadeDuration={0} resizeMode="stretch" style={{ position: 'absolute', left: 0, top: 0, width: 148, height: 148 }} />
+      {names.slice(0, 3).map((n, i) => <Text key={n} allowFontScaling={false} numberOfLines={1} style={{ position: 'absolute', left: TAB[i][0], top: TAB[i][1], width: TAB[i][2], fontFamily: fonts.sansBold, fontSize: 7.5, lineHeight: 11, letterSpacing: -0.1, color: colors.ink, includeFontPadding: false }}>{n}</Text>)}
+      <Text allowFontScaling={false} numberOfLines={1} style={{ position: 'absolute', left: 27, top: 64, width: 94, fontFamily: fonts.serifBold, fontSize: 11.5, lineHeight: 13, color: colors.ink, includeFontPadding: false }}>{title}</Text>
+      {lines.slice(0, 3).map((l, i) => <Text key={i} allowFontScaling={false} numberOfLines={1} style={{ position: 'absolute', left: 27, top: 80 + i * 10.5, width: 94, fontFamily: fonts.sans, fontSize: 8, lineHeight: 10.5, color: colors.inkSoft, includeFontPadding: false }}>{l}</Text>)}
     </View>
   );
 }
 
-function ShelfTile({ shelf, pages }: { shelf: Shelf; pages: FolderPage[] }) {
-  const [down, setDown] = useState(false);
+/** Shelves three to a row, standing exactly where stacks would, with the name and how many stacks each one holds. */
+export function ShelfGrid({ shelves }: { shelves: Shelf[] }) {
+  const notes = useStore((s) => s.notes);
+  const newest = useMemo(() => [...notes].sort((a, b) => b.updatedAt - a.updatedAt), [notes]);
+  const W = Dimensions.get('window').width - 32, x = [-22, (W - 148) / 2, W - 126], row = 180 + 18;
   return (
-    <Pressable accessibilityRole="button" accessibilityLabel={`${shelf.name}, ${stacks(shelf.stacks.length)}`} onPressIn={() => setDown(true)} onPressOut={() => setDown(false)}
-      onPress={() => { void Haptics.selectionAsync(); useStore.getState().push({ name: 'shelf', shelf: shelf.name }); }} style={{ width: '33.333%', alignItems: 'center' }}>
-      <FolderGlyph pages={pages} count={shelf.stacks.length} open={down} />
-      <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 18, color: colors.text, marginTop: 5, maxWidth: 110 }}>{shelf.name}</Text>
-      <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{stacks(shelf.stacks.length)}</Text>
-    </Pressable>
+    <View style={{ height: Math.ceil(shelves.length / 3) * row }}>
+      {shelves.map((s, i) => {
+        const f = frontOf(s, newest);
+        return (
+          <View key={s.name} pointerEvents="box-none" style={{ position: 'absolute', left: x[i % 3], top: Math.floor(i / 3) * row, width: 148 }}>
+            <Press scale={0.95} label={`${s.name}, ${stacks(s.stacks.length)}`} onPress={() => { void Haptics.selectionAsync(); useStore.getState().push({ name: 'shelf', shelf: s.name }); }} style={{ width: 148, alignItems: 'center' }}>
+              <SmallShelf stacks={f.stacks} title={f.note?.title ?? ''} lines={f.note ? linesOf(f.note) : []} />
+              <Text numberOfLines={1} style={{ fontFamily: fonts.sansBold, fontSize: 15, lineHeight: 18, color: colors.text, marginTop: 3, maxWidth: 116 }}>{s.name}</Text>
+              <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 16, color: colors.inkSoft, marginTop: 1 }}>{stacks(s.stacks.length)}</Text>
+            </Press>
+          </View>
+        );
+      })}
+    </View>
   );
 }
 
@@ -86,12 +100,13 @@ export function ShelfScreen({ name }: { name: string }) {
       <ComposeHost>
         <SoftTop>
           <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 58, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
-            {/* The folder stands open at the top left, with the name and what is in it beside it (board 31c). */}
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 14, paddingLeft: 4, paddingBottom: 18 }}>
-              <FolderGlyph pages={pagesOn(shelf, newest)} count={0} size={88} open />
-              <View style={{ flex: 1, paddingTop: 12 }}>
-                <Text accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.7} style={{ fontFamily: fonts.serifBold, fontSize: 34, lineHeight: 40, letterSpacing: -0.4, color: colors.text }}>{name}</Text>
-                <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 }}>{on.length ? `${stacks(on.length)} · ${total} note${total === 1 ? '' : 's'}${latest ? ` · last changed ${lowDay(shortWhen(latest))}` : ''}` : 'Nothing on it yet'}</Text>
+            {/* The folder beside the name, the same way a stack's page begins (board 31c). */}
+            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10, paddingHorizontal: 4, paddingBottom: 16 }}>
+              <Image source={TABS_SMALL} fadeDuration={0} resizeMode="stretch" style={{ width: 52, height: 52 }} />
+              <View style={{ width: 1, height: 30, backgroundColor: colors.rule }} />
+              <View style={{ flex: 1 }}>
+                <Text accessibilityRole="header" numberOfLines={1} style={{ fontFamily: fonts.serifBold, fontSize: 30, lineHeight: 34, letterSpacing: -0.3, color: colors.text }}>{name}</Text>
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.8} style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 2 }}>{on.length ? `${stacks(on.length)} · ${total} note${total === 1 ? '' : 's'}${latest ? ` · last changed ${lowDay(shortWhen(latest))}` : ''}` : 'Nothing on it yet'}</Text>
               </View>
             </View>
             {on.length ? <SmallFolders folders={on} newest={newest} /> : (
@@ -168,7 +183,7 @@ export function NewShelfSheet() {
     <Sheet visible={open} onClose={close}>
       <Text style={{ fontFamily: fonts.serifBold, fontSize: 26, lineHeight: 32, color: colors.text }}>New shelf</Text>
       <Text style={{ fontFamily: fonts.sans, fontSize: 13, lineHeight: 18, color: colors.inkSoft, marginTop: 6 }}>Stacks that belong together stand on it.</Text>
-      <View style={{ alignItems: 'center', marginTop: 10, marginBottom: 12 }}><FolderGlyph pages={[]} count={0} size={92} open /></View>
+      <View style={{ alignItems: 'center', marginTop: 4, marginBottom: 2 }}><SmallShelf stacks={name.trim() ? [name.trim()] : []} title="" lines={[]} /></View>
       <TextInput value={name} onChangeText={setName} placeholder="Church" placeholderTextColor="#9A958B" autoFocus returnKeyType="done" onSubmitEditing={create} accessibilityLabel="Name of the shelf" style={{ height: 50, borderRadius: 16, paddingHorizontal: 16, fontFamily: fonts.sans, fontSize: 17, color: colors.text, backgroundColor: colors.card, borderWidth: 1.5, borderColor: colors.ink }} />
       <View style={{ flexDirection: 'row', gap: 10, marginTop: 18 }}>
         <View style={{ flex: 1 }}><Press onPress={close} scale={0.97} style={{ height: 52, borderRadius: 26, alignItems: 'center', justifyContent: 'center', borderWidth: 1, borderColor: 'rgba(25,56,130,0.22)' }}><Text style={{ fontFamily: fonts.sansBold, fontSize: 16, color: colors.ink }}>Cancel</Text></Press></View>

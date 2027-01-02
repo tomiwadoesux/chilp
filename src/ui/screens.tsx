@@ -370,7 +370,7 @@ export function RecentScreen() {
     <ComposeHost>
       <SoftTop>
       <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingTop: TOP + 48, paddingHorizontal: 16, paddingBottom: 170 + BOTTOM }}>
-        <PageTitle title="Recent notes" sub={editing ? 'Tap notes to select them' : 'Every note, newest first'} size={30} />
+        <PageTitle title="Recent notes" sub={editing ? 'Tap notes to select them' : `${notes.length} note${notes.length === 1 ? '' : 's'}, newest first`} size={30} />
         <NoteGrid notes={all} view={view} />
       </ScrollView>
       </SoftTop>
