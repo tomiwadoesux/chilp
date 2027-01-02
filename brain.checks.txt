@@ -1,0 +1,73 @@
+Test Case '-[ChilpUITests.WalkthroughTests testBrain]' started.
+objc[15918]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x107fb8310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10840c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+MARK 1798894755.180886 Open a written note
+CHECK ok Open a written note
+MARK 1798894768.582825 Say it
+CHECK ok Say it
+MARK 1798894778.792856 Stop
+CHECK ok Stop
+CHECK ok Words that only sound like an order are written down
+MARK 1798894786.624325 Say it
+CHECK ok Say it
+MARK 1798894794.0504441 Stop
+CHECK ok Stop
+CHECK ok The note is given a name
+CHECK ok And carries it
+NOTE note: Renamed to Supplier deposit | Supplier deposit | Today, 12:59 PM · 43 words | Supplier wants the deposit by Friday. Ask about the second batch, and whether delivery covers Ibadan or stops at the depot. | Call back before noon and get the name of the driver. The instructions said open the box and remove the battery first.
+MARK 1798894814.5242748 Open the list
+CHECK ok Open the list
+MARK 1798894824.772532 Say it
+CHECK ok Say it
+MARK 1798894834.4603639 Stop
+CHECK ok Stop
+CHECK ok Two things are understood from ordinary talk
+CHECK ok Butter is on the list too
+NOTE list: Added Butter and tomatoes | Grocery list | Today, 1:00 PM · 10 items, 2 done | Sort
+MARK 1798894843.47829 Undo takes back both
+CHECK ok Undo takes back both
+CHECK ok Both are gone again
+MARK 1798894849.671098 Say it
+CHECK ok Say it
+MARK 1798894858.432878 Stop
+CHECK ok Stop
+CHECK ok Counting is done right
+NOTE list: Removed Plantain and Charger | Grocery list | Today, 1:00 PM · 6 items, 2 done | Sort
+MARK 1798894868.859246 Undo
+CHECK ok Undo
+MARK 1798894873.5739079 Back to Home
+CHECK ok Back to Home
+MARK 1798894880.3644052 New note
+CHECK ok New note
+MARK 1798894890.247141 Say it
+CHECK ok Say it
+MARK 1798894906.515967 Stop
+CHECK ok Stop
+CHECK ok A note is deleted from Home
+MARK 1798894915.416152 Undo on Home
+CHECK ok Undo on Home
+MARK 1798894924.1817741 New note
+CHECK ok New note
+MARK 1798894932.498251 Say it
+CHECK ok Say it
+MARK 1798894949.9036222 Stop, from the pill
+CHECK ok A question finds the note
+MARK 1798894967.772232 New note
+CHECK ok New note
+MARK 1798894977.1846251 Say it
+CHECK ok Say it
+MARK 1798894992.014686 Stop
+CHECK ok Stop
+CHECK ok A stack and a list in it, in one go
+NOTE stack: New list in Gym | Search anything | What are you looking for? | Type instead | Gym | 1 note · last changed today | Today | Week one | Squats | Rows | Press ups | 0 of 3
+MARK 1798895002.054286 Back to Home again
+CHECK ok Back to Home again
+MARK 1798895007.961416 New note
+CHECK ok New note
+MARK 1798895016.9358668 Say it
+CHECK ok Say it
+MARK 1798895029.251419 Stop
+CHECK ok Stop
+CHECK ok It asks when it could mean several
+NOTE asked: Which dealer call do you mean? There are eight: Dealer  | Search anything | What are you looking for? | Type instead | Pinned | Recent notes | Stacks (9) | Cases | Grocery list | Today | Showroom follow-ups | Yesterday | See all | See all | Week one | Squats | Rows | Press ups | 1 | Gym | Today | Supplier deposit | Supplier wants the deposit by Friday. | Ask about the second batch, and whether delivery covers Ibadan or stops at the depot. | Call back before noon and get the name of the driver. | The instructions said open the box and remove the battery first.
+MARK 1798895044.289536 end
+Test Case '-[ChilpUITests.WalkthroughTests testBrain]' passed (308.215 seconds).

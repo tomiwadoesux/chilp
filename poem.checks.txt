@@ -1,0 +1,19 @@
+objc[10823]: Class UIAccessibilityLoaderWebShared is implemented in both /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebCore.axbundle/WebCore (0x10be1c310) and /Library/Developer/CoreSimulator/Volumes/iOS_23F77/Library/Developer/CoreSimulator/Profiles/Runtimes/iOS 26.5.simruntime/Contents/Resources/RuntimeRoot/System/Library/AccessibilityBundles/WebKit.axbundle/WebKit (0x10b16c398). This may cause spurious casting failures and mysterious crashes. One of the duplicates must be removed or renamed.
+Test Case '-[ChilpUITests.WalkthroughTests testPoemByTitle]' started.
+CHECK ok Home is up
+MARK 1798894642.644726 New note turns into the mic
+CHECK ok New note turns into the mic
+MARK 1798894654.675247 The mic listens
+CHECK ok The mic listens
+CHECK ok The last line shows on the white
+MARK 1798894666.147757 Stop settles it into a note
+CHECK ok Stop settles it into a note
+CHECK ok The note is called Poems
+CHECK ok The first line is a line
+CHECK ok And the second
+NOTE on screen: Poems | Today, 12:57 PM · 2 lines | The place where we met | Was never ours to keep
+CHECK ok The title stays Poems
+MARK 1798894682.9193401 Back home
+CHECK ok Back home
+MARK 1798894688.471314 end
+Test Case '-[ChilpUITests.WalkthroughTests testPoemByTitle]' passed (83.998 seconds).

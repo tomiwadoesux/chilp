@@ -1,0 +1,1192 @@
+Command line invocation:
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/xcodebuild build-for-testing -project apple/Chilp.xcodeproj -scheme Walkthrough -destination id=8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F -configuration Debug -derivedDataPath build/dd CODE_SIGN_IDENTITY=-
+
+Build settings from command line:
+    CODE_SIGN_IDENTITY = -
+
+Resolve Package Graph
+
+
+Resolved source packages:
+  ChilpCore: /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+
+--- xcodebuild: WARNING: Using the first of multiple matching destinations:
+{ platform:iOS Simulator, arch:arm64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+{ platform:iOS Simulator, arch:x86_64, id:8060E8D6-ADAF-40E7-B4A5-AB3667C76B6F, OS:26.5, name:iPhone 17 Pro }
+note: Using codesigning identity override: -
+ComputePackagePrebuildTargetDependencyGraph
+
+Prepare packages
+
+CreateBuildRequest
+
+SendProjectDescription
+
+CreateBuildOperation
+
+ComputeTargetDependencyGraph
+note: Building targets in dependency order
+note: Target dependency graph (4 targets)
+    Target 'ChilpUITests' in project 'Chilp'
+        ➜ Explicit dependency on target 'Chilp' in project 'Chilp'
+    Target 'Chilp' in project 'Chilp'
+        ➜ Explicit dependency on target 'ChilpCore' in project 'ChilpCore'
+    Target 'ChilpCore' in project 'ChilpCore'
+        ➜ Explicit dependency on target 'ChilpCore' in project 'ChilpCore'
+    Target 'ChilpCore' in project 'ChilpCore' (no dependencies)
+
+GatherProvisioningInputs
+
+CreateBuildDescription
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc --version
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x objective-c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -v -E -dM -arch arm64 -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -x c -c /dev/null
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --print-asset-tag-combinations --output-format xml1 /Users/runner/work/chilp/chilp/apple/Chilp/Assets.xcassets
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/ld -version_details
+
+ExecuteExternalTool /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool --version --output-format xml1
+
+Build description signature: 4fecae8de0db162e26a4aab194d792e2
+Build description path: /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/XCBuildData/4fecae8de0db162e26a4aab194d792e2.xcbuilddata
+ClangStatCache /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang-stat-cache /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -o /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Products
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Products
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator
+
+CreateBuildDirectory /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-create-build-directory /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/empty-ChilpUITests.plist (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/empty-ChilpUITests.plist
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ProductTypeInfoPlistAdditions.plist (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ProductTypeInfoPlistAdditions.plist
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_const_extract_protocols.json (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftFileList (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftConstValuesFileList (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.LinkFileList (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-OutputFileMap.json (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/Entitlements-Simulated.plist (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.hmap (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyStaticMetadataFileList (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyMetadataFileList (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-project-headers.hmap (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-own-target-headers.hmap (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-generated-files.hmap (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-target-headers.hmap (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-non-framework-target-headers.hmap (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_const_extract_protocols.json (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftFileList (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftConstValuesFileList (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.LinkFileList (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-OutputFileMap.json (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.modulemap (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.modulemap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.DependencyStaticMetadataFileList (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.DependencyMetadataFileList (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.DependencyMetadataFileList
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/ChilpCore.modulemap /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.modulemap (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.modulemap /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+'-std=gnu11' -fobjc-arc -fobjc-weak -fmodules -gmodules '-fmodules-cache-path=/Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex' -fpascal-strings -O0 -fno-common '-DDEBUG=1' '-DOBJC_OLD_DISPATCH_PROTOTYPES=0' -g '-fobjc-abi-version=2' -fobjc-legacy-dispatch -iquote /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-generated-files.hmap -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-own-target-headers.hmap -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-non-framework-target-headers.hmap -ivfsoverlay /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -iquote /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-project-headers.hmap -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources-normal/arm64 -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/arm64 -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator '-fmodule-map-file=/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/ChilpCore.modulemap'
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_const_extract_protocols.json (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_const_extract_protocols.json
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftFileList (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftConstValuesFileList (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftConstValuesFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.LinkFileList (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.LinkFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-OutputFileMap.json (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-OutputFileMap.json
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/Entitlements-Simulated.plist (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/Entitlements-Simulated.plist
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.hmap (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyStaticMetadataFileList (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyStaticMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyMetadataFileList (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyMetadataFileList
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-project-headers.hmap (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-project-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-own-target-headers.hmap (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-own-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-generated-files.hmap (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-generated-files.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-target-headers.hmap (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-non-framework-target-headers.hmap (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-non-framework-target-headers.hmap
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-DebugDylibPath-normal-arm64.txt (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-DebugDylibPath-normal-arm64.txt
+
+WriteAuxiliaryFile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-DebugDylibInstallName-normal-arm64.txt (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    write-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-DebugDylibInstallName-normal-arm64.txt
+
+MkDir /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /bin/mkdir -p /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest
+
+MkDir /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /bin/mkdir -p /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+SwiftDriver ChilpCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ChilpCore -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name chilpcore -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_const_extract_protocols.json -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-Swift.h -working-directory /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdbool-B7BSOJOQ62O3MV7IQPTF18SP0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_float-9S0IU0RFGCJYD8ARK3D6HS2IX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_SwiftConcurrencyShims-84RE1VQCTMJ0IFGXHTNOOA5E9.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdarg-1SDLR1WQS33T7J8OQCTUKXEJY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ptrauth-BKX8FO6TWNZ8HXDDXRM8XKC5J.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_AvailabilityInternal-A9TH68SDI7EUENEUN2D1PYRM5.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ptrcheck-8PJPK0VZ6D53WC0A55P6PY047.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stddef-BUJBIK8ECZQWPW9P9R2CYHJM7.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/SwiftShims-2XAG1GRU8ONUKW9XVWIHSWP7H.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_DarwinFoundation1-49WFD7FHDNLZ6LD2C8IIHNK52.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_DarwinFoundation2-8HURYHWU45ZKOU530SNZR241.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_limits-6TTJVHLPZ1XSL7U3MTQTAOJJK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/sys_types-ESFL14IZIDYCX73EFYW16W8DD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdint-1RXNBSNV6N39Q4RR80JZ5YEQM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_DarwinFoundation3-EIS5WZ1N5YR7LIRO4XOQ5B30T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_inttypes-D0NV10GBF7RJEZYDXOQ13IU5A.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Darwin-9RBAMPJSOPR5QZA9QRGQ1WZJ3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ObjectiveC-6AIRXXIDL2B7KZ51DUYFIHYSF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/os_object-C9EQUGVQ3WS72YX9KPNHTD3AZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/os_workgroup-BIDKGRHMXAZ687R5E7QHMODOA.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Dispatch-8S2YBH7HBN5U39SMAO0VV17DM.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreFoundation-51T2BA3074L1885UK5J7MQKKW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/XPC-AL240I1O4M4YC2YLPNHJ1HIBQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Security-5T0R4APQSI4MUGLQYOP9JE30.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CFNetwork-5SCPSA2PIY542FO3V7EJS48W0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Foundation-8WMAN2AH254C9UO1JGXG03KO2.pcm
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ChilpCore (in target 'ChilpCore' from project 'ChilpCore')
+
+EmitSwiftModule normal arm64 (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ AppCommand.swift,\ Book.swift,\ Brain.swift,\ Find.swift,\ Format.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/AppCommand.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Book.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Brain.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Find.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Format.swift (in target 'ChilpCore' from project 'ChilpCore')
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/AppCommand.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Book.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Brain.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Find.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Format.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ Fuzzy.swift,\ Leaving.swift,\ Ops.swift,\ Prompt.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Fuzzy.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Leaving.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Ops.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Prompt.swift (in target 'ChilpCore' from project 'ChilpCore')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Fuzzy.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Leaving.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Ops.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Prompt.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 Compiling\ Router.swift,\ Sections.swift,\ TestSet.swift,\ Types.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Router.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Sections.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/TestSet.swift /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Types.swift (in target 'ChilpCore' from project 'ChilpCore')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Router.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Sections.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/TestSet.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore/Sources/ChilpCore/Types.swift (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ChilpCore (in target 'ChilpCore' from project 'ChilpCore')
+
+SwiftDriver\ Compilation\ Requirements ChilpCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ChilpCore -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name chilpcore -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_const_extract_protocols.json -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-Swift.h -working-directory /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Router.swift, Sections.swift, TestSet.swift, Types.swift (in target 'ChilpCore' from project 'ChilpCore')
+
+SwiftMergeGeneratedHeaders /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/ChilpCore-Swift.h /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-Swift.h (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-Swift.h -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/GeneratedModuleMaps-iphonesimulator/ChilpCore-Swift.h
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftdoc (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftdoc /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.abi.json (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.abi.json /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftsourceinfo (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftsourceinfo /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Fuzzy.swift, Leaving.swift, Ops.swift, Prompt.swift (in target 'ChilpCore' from project 'ChilpCore')
+
+ProcessProductPackaging "" /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.com.xchilp.app";
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent
+
+ProcessProductPackagingDER /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent.der (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /usr/bin/derq query -f xml -i /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent.der --raw
+
+MkDir /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/unthinned (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /bin/mkdir -p /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/unthinned
+
+MkDir /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /bin/mkdir -p /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned
+
+GenerateAssetSymbols /Users/runner/work/chilp/chilp/apple/Chilp/Assets.xcassets (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/chilp/chilp/apple/Chilp/Assets.xcassets --compile /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_dependencies --output-partial-info-plist /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --development-region en --target-device iphone --minimum-deployment-target 26.0 --platform iphonesimulator --bundle-identifier com.xchilp.app --generate-swift-asset-symbol-extensions NO --generate-swift-asset-symbols /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols.swift --generate-objc-asset-symbols /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols.h --generate-asset-symbol-index /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/* com.apple.actool.compilation-results */
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols-Index.plist
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols.h
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols.swift
+
+
+CompileAssetCatalogVariant thinned /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app /Users/runner/work/chilp/chilp/apple/Chilp/Assets.xcassets (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/usr/bin/actool /Users/runner/work/chilp/chilp/apple/Chilp/Assets.xcassets --compile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned --output-format human-readable-text --notices --warnings --export-dependency-info /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_dependencies_thinned --output-partial-info-plist /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist_thinned --app-icon AppIcon --compress-pngs --enable-on-demand-resources YES --filter-for-thinning-device-configuration iPhone18,1 --filter-for-device-os-version 26.5 --development-region en --target-device iphone --minimum-deployment-target 26.0 --platform iphonesimulator
+/* com.apple.actool.compilation-results */
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist_thinned
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned/AppIcon60x60@2x.png
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned/AppIcon76x76@2x~ipad.png
+/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned/Assets.car
+
+
+SwiftDriver Chilp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Chilp -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-generated-files.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-own-target-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-project-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-Swift.h -import-objc-header /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.h -working-directory /Users/runner/work/chilp/chilp/apple -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppCommand.swift, Book.swift, Brain.swift, Find.swift, Format.swift (in target 'ChilpCore' from project 'ChilpCore')
+
+SwiftDriver\ Compilation ChilpCore normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ChilpCore -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftFileList -DSWIFT_PACKAGE -DDEBUG -DSWIFT_MODULE_RESOURCE_BUNDLE_UNAVAILABLE -DXcode -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios17.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -package-name chilpcore -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_const_extract_protocols.json -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/DerivedSources -Xcc -DSWIFT_PACKAGE -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-Swift.h -working-directory /Users/runner/work/chilp/chilp/apple/Chilp.xcodeproj -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.o normal (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios17.0-simulator -r -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -F/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.LinkFileList -nostdlib -Xlinker -object_path_lto -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_lto.o -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-linker-args.resp -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.o
+
+ExtractAppIntentsMetadata (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ShHu9K/Metal.xctoolchain --module-name ChilpCore --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 17.0 --bundle-identifier chilpcore.ChilpCore --output /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.appintents --target-triple arm64-apple-ios17.0-simulator --binary-file /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.o --dependency-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore_dependency_info.dat --stringsdata-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftFileList --metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/ChilpCore.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.SwiftConstValuesFileList --force --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 12:52:19.314 appintentsmetadataprocessor[4799:21696] Starting appintentsmetadataprocessor export
+2027-01-02 12:52:19.390 appintentsmetadataprocessor[4799:21696] Extracted no relevant App Intents symbols, skipping writing output
+
+RegisterExecutionPolicyException /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.o (in target 'ChilpCore' from project 'ChilpCore')
+    cd /Users/runner/work/chilp/chilp/apple/Packages/ChilpCore
+    builtin-RegisterExecutionPolicyException /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpCore.o
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/months.json /Users/runner/work/chilp/chilp/apple/Chilp/months.json (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/months.json /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+Ld /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/__preview.dylib normal (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -install_name @rpath/Chilp.debug.dylib -Xlinker -dead_strip -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_dependency_info.dat -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/__preview.dylib
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Newsreader-SemiBold.ttf /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Newsreader-SemiBold.ttf (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Newsreader-SemiBold.ttf /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Newsreader-Regular.ttf /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Newsreader-Regular.ttf (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Newsreader-Regular.ttf /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Newsreader-Italic.ttf /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Newsreader-Italic.ttf (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Newsreader-Italic.ttf /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Geist-SemiBold.ttf /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Geist-SemiBold.ttf (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Geist-SemiBold.ttf /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Geist-Regular.ttf /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Geist-Regular.ttf (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Geist-Regular.ttf /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+CpResource /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Geist-Medium.ttf /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Geist-Medium.ttf (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Users/runner/work/chilp/chilp/apple/Chilp/Fonts/Geist-Medium.ttf /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stddef-BLSHKBZAJZN4FJ0OQBHMQIETZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_AvailabilityInternal-EYOHKIN822O5X22E1NBNXK806.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ptrcheck-EUY7OAWGEU7L4EZ2S3YNKSO2V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdarg-78TMFLW5NTPX2SDR6O2GGRVLZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ptrauth-7XM9MNNDC2B6CHNVJQZ30SBJ8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_DarwinFoundation1-41SD6GNECPF0NHQ2MKM192AAR.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/DeveloperToolsSupport-267GN5VKXJQ4JR6OIGDP0U6OW.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_SwiftConcurrencyShims-61LB6HCUUB615CGN0UAOFQCH8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_DarwinFoundation2-AGDYZI9QYBO8WV7VZLNID09PT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdbool-A10VGQ4COSBIB02ZWVS0GOETT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_float-8CWB6LA5QAOTV47R9U8D1UDSV.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/SwiftShims-BY6K06VLANHRL1LCK3OQAY0SP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/sys_types-BAPR9ZX24TG8S4KQHX6AEIOFK.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdint-1F8G11F7N5XZVV5TZWKLGA401.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_limits-21O6MS2AQUVNOJ8BH7E6T5YLE.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_tgmath-CFX05F6HMU90CO5XLKTV0IP3W.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_DarwinFoundation3-3RG7PUKW0SCT95TBQUMCSZTA8.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_intrinsics-8DOVY09KS8O61LR6R7F18JNEO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_stdatomic-D40OUHVTZA1BUZA32EV91ULL3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/_Builtin_inttypes-1K766F4XOHT29NC3ICPHFFPD2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Darwin-A80LYTLWNOLMLDRWSTQEM2IHI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/simd-D7RTBE7FIHAYUKVL14FO25SEN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ObjectiveC-8VUOKJ5ZM08UG5QDWJY8BKH22.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/MachO-DXUQ62JVXTTAP99PO91KCAWQO.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/os_object-9TKG16NPEM6LUFR46L7N5QMUF.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/os_workgroup-EJDP6OJHURLLPEW1GU27CS2AZ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Spatial-4HSDS9QCX1294325G9PIM4K7M.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Dispatch-7M1TSEVGDOXS0SC27AACXC0M6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreFoundation-2V2BHYNM6MQSBQ28RX0GC17YN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/XPC-37Y8PKV3Y0WFZYYR1FNPU1OFY.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/dnssd-BW9Z720AIZAGULSGM788V3N2Q.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreGraphics-9BQM6CRQ5PGMJCNYVFZEJKPSI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/os-45MGPS0DFS7WN02RKU6EH9ZFX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreAudioTypes-C26JGRQNIV0WIXX0B0TZ9VU2Y.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CFNetwork-9ZLHJBDVJKPLAEVWVQB1P7ZCT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreText-ECZTLYBFRZBE26DCXWGYLLJE6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/ImageIO-1J9G0OLEA2TD5HL7B8PQ9TYWD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Security-7A6X2CG97RLOWA183GWOIZ2AI.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreAudio-DKB9DBNYP3HJODNYCMRO5Z2JQ.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Foundation-D09CKS8F4O53Y9J3S96OK8LMN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Network-DDZITB992OENOCKAD3QIAC5T.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/FileProvider-9WJTV64CSKASWPFD3J7HAI7YP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Symbols-BUGB3246AHB1CH2EQ69LDZVOP.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreData-8WOXX2YIEDXDC8ZRNL0YJZC44.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreTransferable-DPFTHNMT90251UYI1L48KCW6O.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/IOSurface-1WV9VKV7Z5N7YNC6QKHQZPMN.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/UniformTypeIdentifiers-ADC09TL1LFGZHFC38ZL6163VD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/UIUtilities-BA78WSZWWF4MY6TMWMI90C6BL.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Metal-802X3YLL244DSXHGJEOHT3QFX.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreMIDI-19N1S0V0BEZCA4BT1S7TYLOX6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/OpenGLES-88UZ6J1794M3EO93FFXSXPT3E.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/AudioToolbox-2OH5EX6OA6O0FGZITPVJBKV1D.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Accessibility-3JDDONBTFX8UROAEAR42MPZOD.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreVideo-29KW1YE7U8FDAET3QD5JQ4F48.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/OSLog-DVIKRWIIX7M4D3TEH36GUAMG6.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/DataDetection-7W248UWDXC6SGSAP5V2W70UM1.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/UserNotifications-AASEXB6Z1TOJFXM9RWRRSW3BG.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreMedia-ARGW9TWS8TOPA2VDG6U3UMOY0.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/CoreImage-203PQF6APRW3ESFK2V3M2FR03.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/QuartzCore-3V6J6RHJRUWZIGWLRMG90RR45.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/AVFAudio-CJIVUV0WSJH5NLI32G3768541.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/MediaToolbox-BH9WSIPE7IUMRESJZWFM3PSJ4.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/UIKit-CKHZTJB31VS8V52LTAK6GCA1F.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/SwiftUICore-2N5QO4SOVSCIHGS7GJZPF867V.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/AVRouting-AWVHJ08XMC97OT0OLBKDGQ7NT.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/AVFoundation-4O19EODFCLW2XHTERODKCF7K2.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Speech-AR1PJ6TBH761SR236MKLB51B3.pcm
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/SwiftUI-7QR90YKYNRJQ87NAJDZXRQY3G.pcm
+
+SwiftGeneratePch normal arm64 Compiling\ bridging\ header (in target 'Chilp' from project 'Chilp')
+
+SwiftDriverJobDiscovery normal arm64 Compiling bridging header (in target 'Chilp' from project 'Chilp')
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ Chilp (in target 'Chilp' from project 'Chilp')
+
+EmitSwiftModule normal arm64 (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 Compiling\ NoteView.swift,\ Notebook.swift,\ Onboarding.swift,\ Opening.swift,\ Pipeline.swift,\ ReplyPill.swift,\ SearchView.swift,\ SettingsSide.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/NoteView.swift /Users/runner/work/chilp/chilp/apple/Chilp/Model/Notebook.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Onboarding.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Opening.swift /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Pipeline.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/ReplyPill.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/SearchView.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/SettingsSide.swift (in target 'Chilp' from project 'Chilp')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/NoteView.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Model/Notebook.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Onboarding.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Opening.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Pipeline.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/ReplyPill.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/SearchView.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/SettingsSide.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 Compiling\ AppModel.swift,\ Bloom.swift,\ ChilpApp.swift,\ Compose.swift,\ Demo.swift,\ FolderSlide.swift,\ FoldersView.swift,\ IntentEngine.swift,\ Months.swift /Users/runner/work/chilp/chilp/apple/Chilp/Model/AppModel.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Bloom.swift /Users/runner/work/chilp/chilp/apple/Chilp/ChilpApp.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Compose.swift /Users/runner/work/chilp/chilp/apple/Chilp/Model/Demo.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/FolderSlide.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/FoldersView.swift /Users/runner/work/chilp/chilp/apple/Chilp/Engine/IntentEngine.swift /Users/runner/work/chilp/chilp/apple/Chilp/Model/Months.swift (in target 'Chilp' from project 'Chilp')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Model/AppModel.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Bloom.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/ChilpApp.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Compose.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Model/Demo.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/FolderSlide.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/FoldersView.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Engine/IntentEngine.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Model/Months.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for Chilp (in target 'Chilp' from project 'Chilp')
+
+SwiftDriver\ Compilation\ Requirements Chilp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Chilp -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-generated-files.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-own-target-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-project-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-Swift.h -import-objc-header /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.h -working-directory /Users/runner/work/chilp/chilp/apple -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling NoteView.swift, Notebook.swift, Onboarding.swift, Opening.swift, Pipeline.swift, ReplyPill.swift, SearchView.swift, SettingsSide.swift (in target 'Chilp' from project 'Chilp')
+
+SwiftCompile normal arm64 Compiling\ Sheets.swift,\ Shelves.swift,\ SpeechEngine.swift,\ Spoken.swift,\ Theme.swift,\ Think.swift,\ Written.swift,\ GeneratedAssetSymbols.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Sheets.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Shelves.swift /Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Spoken.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Theme.swift /Users/runner/work/chilp/chilp/apple/Chilp/Model/Think.swift /Users/runner/work/chilp/chilp/apple/Chilp/Views/Written.swift /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Chilp' from project 'Chilp')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Sheets.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Shelves.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:58:13: warning: result of 'try?' is unused
+            try? await AssetInventory.reserve(locale: locale)
+            ^~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:149:149: warning: 'allowBluetooth' was deprecated in iOS 8.0: renamed to 'AVAudioSession.CategoryOptions.allowBluetoothHFP'
+        if session.category != .playAndRecord { try? session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth]) }
+                                                                                                                                                    ^
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:149:149: note: use 'AVAudioSession.CategoryOptions.allowBluetoothHFP' instead
+        if session.category != .playAndRecord { try? session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth]) }
+                                                                                                                                                    ^~~~~~~~~~~~~~
+                                                                                                                                                    AVAudioSession.CategoryOptions.allowBluetoothHFP
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:157:108: warning: 'allowBluetooth' was deprecated in iOS 8.0: renamed to 'AVAudioSession.CategoryOptions.allowBluetoothHFP'
+        try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
+                                                                                                           ^
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:157:108: note: use 'AVAudioSession.CategoryOptions.allowBluetoothHFP' instead
+        try session.setCategory(.playAndRecord, mode: .default, options: [.duckOthers, .defaultToSpeaker, .allowBluetooth])
+                                                                                                           ^~~~~~~~~~~~~~
+                                                                                                           AVAudioSession.CategoryOptions.allowBluetoothHFP
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:320:69: warning: capture of 'buf' with non-Sendable type 'AVAudioPCMBuffer' in a '@Sendable' closure
+                        used = true; st.pointee = .haveData; return buf
+                                                                    ^
+/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/System/Library/Frameworks/AVFAudio.framework/Headers/AVAudioBuffer.h:67:12: note: class 'AVAudioPCMBuffer' does not conform to the 'Sendable' protocol
+@interface AVAudioPCMBuffer : AVAudioBuffer
+           ^
+/Users/runner/work/chilp/chilp/apple/Chilp/Engine/SpeechEngine.swift:2:1: warning: add '@preconcurrency' to suppress 'Sendable'-related warnings from module 'AVFAudio'
+import AVFoundation
+^
+@preconcurrency 
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Spoken.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Theme.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Model/Think.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/Chilp/Views/Written.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/GeneratedAssetSymbols.swift (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+SwiftMergeGeneratedHeaders /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/Chilp-Swift.h /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-Swift.h (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-Swift.h -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/Chilp-Swift.h
+
+SwiftDriverJobDiscovery normal arm64 Compiling AppModel.swift, Bloom.swift, ChilpApp.swift, Compose.swift, Demo.swift, FolderSlide.swift, FoldersView.swift, IntentEngine.swift, Months.swift (in target 'Chilp' from project 'Chilp')
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftmodule (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftmodule /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftdoc (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftdoc /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.abi.json (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.abi.json /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftsourceinfo (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftsourceinfo /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+ScanDependencies /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Using response file: /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    builtin-ScanDependencies -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o.scan -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -target arm64-apple-ios26.0-simulator -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.d --serialize-diagnostics /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.dia -c /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.m -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o -index-unit-output-path /Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-CUEHRI3B7W9NTINBNY22E6IIA.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdarg-CUEHRI3B7W9NTINBNY22E6IIA.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-12S2FYFZXLCDONIKPHL0DZ655.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrcheck-12S2FYFZXLCDONIKPHL0DZ655.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-6GEQLRJPINWR8ACTQXX61J3SM.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/ptrauth-6GEQLRJPINWR8ACTQXX61J3SM.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-YG968XEWD09CXF23VDZOJ14X.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdbool-YG968XEWD09CXF23VDZOJ14X.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-EZA0VROM5RQ3SVE7LTP221PIL.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stddef-EZA0VROM5RQ3SVE7LTP221PIL.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-C5VY5MLFUXK3LF9BJ2FEEVS3T.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_float-C5VY5MLFUXK3LF9BJ2FEEVS3T.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_AvailabilityInternal-BIVJ02X76LDMJQH5G8GNDV343.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_AvailabilityInternal-BIVJ02X76LDMJQH5G8GNDV343.scan
+
+ProcessProductPackaging "" /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Entitlements:
+    
+    {
+    "application-identifier" = "FAKETEAMID.com.xchilp.app.uitests.xctrunner";
+    "keychain-access-groups" =     (
+        "FAKETEAMID.com.xchilp.app.uitests.xctrunner"
+    );
+}
+    
+    builtin-productPackagingUtility -entitlements -format xml -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation1-14CDR8MLJ7TCUNKK38YW83KVL.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation1-14CDR8MLJ7TCUNKK38YW83KVL.scan
+
+ProcessProductPackagingDER /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent.der (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /usr/bin/derq query -f xml -i /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent.der --raw
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-E74HI06N1XVSO9UZZI7PEH0XT.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation2-E74HI06N1XVSO9UZZI7PEH0XT.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-BPCPP4SSP19U7NT7T9I65HUPI.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_limits-BPCPP4SSP19U7NT7T9I65HUPI.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-BDOZ0SE3QQV5A7PZIEXXA8F97.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_stdint-BDOZ0SE3QQV5A7PZIEXXA8F97.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation3-CBKFV8IILNZSSSPGXL1SH8K45.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_DarwinFoundation3-CBKFV8IILNZSSSPGXL1SH8K45.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-WF694O6OH6C1HRINKIRWT8A9.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/_Builtin_inttypes-WF694O6OH6C1HRINKIRWT8A9.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-1N3RFVZV3AVATZZIL0MPV2KWG.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Darwin-1N3RFVZV3AVATZZIL0MPV2KWG.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-AWCW1P460QETJO69NH4ANOC1.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/ObjectiveC-AWCW1P460QETJO69NH4ANOC1.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-CWEETDHOJ85WEXJ84LG7LFMA2.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_object-CWEETDHOJ85WEXJ84LG7LFMA2.scan
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-7UT3B898VLVRMXAT5VIKHLDXY.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/os_workgroup-7UT3B898VLVRMXAT5VIKHLDXY.scan
+
+SwiftDriver ChilpUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-SwiftDriver -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ChilpUITests -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-generated-files.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-project-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-Swift.h -working-directory /Users/runner/work/chilp/chilp/apple -experimental-emit-module-separately -disable-cmo
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-1VCAW6G4MSH092AFYY2HIGSN6.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Dispatch-1VCAW6G4MSH092AFYY2HIGSN6.scan
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-AI1T5Y4RO10ACFAQBXPWG036A.pcm
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-DX7AK7A19YURNA7HKXRBFMDDN.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/XPC-DX7AK7A19YURNA7HKXRBFMDDN.scan
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCUIAutomation-11HBYYL5UP0U7.swiftmodule
+
+SwiftExplicitDependencyGeneratePcm arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-AKNN1GIHWJMFCIB3E5AQW5E2Z.pcm
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-OLFT4SUX7X5SGV4MOWBOX91E.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/CoreFoundation-OLFT4SUX7X5SGV4MOWBOX91E.scan
+
+SwiftExplicitDependencyCompileModuleFromInterface arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules/XCTest-2Z517423TAVQE.swiftmodule
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-ENAF0ZO7NP205TBMYZUYSXV2Q.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Security-ENAF0ZO7NP205TBMYZUYSXV2Q.scan
+
+SwiftEmitModule normal arm64 Emitting\ module\ for\ ChilpUITests (in target 'ChilpUITests' from project 'Chilp')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-7PELASXPTKATU5D4MVDRUT7IA.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/CFNetwork-7PELASXPTKATU5D4MVDRUT7IA.scan
+
+SwiftDriverJobDiscovery normal arm64 Emitting module for ChilpUITests (in target 'ChilpUITests' from project 'Chilp')
+
+SwiftDriver\ Compilation\ Requirements ChilpUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-Swift-Compilation-Requirements -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ChilpUITests -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-generated-files.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-project-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-Swift.h -working-directory /Users/runner/work/chilp/chilp/apple -experimental-emit-module-separately -disable-cmo
+
+PrecompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-3TIX27PUPXIKMCHVA8J5GDZMI.scan
+    cd /
+    builtin-precompileModule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ExplicitPrecompiledModules/Foundation-3TIX27PUPXIKMCHVA8J5GDZMI.scan
+
+SwiftMergeGeneratedHeaders /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/ChilpUITests-Swift.h /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-Swift.h (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-swiftHeaderTool -arch arm64 /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-Swift.h -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/ChilpUITests-Swift.h
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftmodule (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftmodule /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/arm64-apple-ios-simulator.swiftmodule
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftdoc (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftdoc /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/arm64-apple-ios-simulator.swiftdoc
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/arm64-apple-ios-simulator.abi.json /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.abi.json (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.abi.json /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/arm64-apple-ios-simulator.abi.json
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftsourceinfo (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks -rename /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftsourceinfo /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests.swiftmodule/Project/arm64-apple-ios-simulator.swiftsourceinfo
+
+CompileC /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.m normal arm64 objective-c com.apple.compilers.llvm.clang.1_0.compiler (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Using response file: /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp
+    
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -x objective-c -ivfsstatcache /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -target arm64-apple-ios26.0-simulator -fmessage-length\=0 -fdiagnostics-show-note-include-stack -fmacro-backtrace-limit\=0 -fno-color-diagnostics -fmodules-prune-interval\=86400 -fmodules-prune-after\=345600 -fbuild-session-file\=/Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -fmodules-validate-once-per-build-session -Wnon-modular-include-in-framework-module -Werror\=non-modular-include-in-framework-module -Wno-trigraphs -Wno-missing-field-initializers -Wno-missing-prototypes -Werror\=return-type -Wdocumentation -Wunreachable-code -Wquoted-include-in-framework-header -Wno-implicit-atomic-properties -Werror\=deprecated-objc-isa-usage -Wno-objc-interface-ivars -Werror\=objc-root-class -Wno-arc-repeated-use-of-weak -Wimplicit-retain-self -Wduplicate-method-match -Wno-missing-braces -Wparentheses -Wswitch -Wunused-function -Wno-unused-label -Wno-unused-parameter -Wunused-variable -Wunused-value -Wempty-body -Wuninitialized -Wconditional-uninitialized -Wno-unknown-pragmas -Wno-shadow -Wno-four-char-constants -Wno-conversion -Wconstant-conversion -Wint-conversion -Wbool-conversion -Wenum-conversion -Wno-float-conversion -Wnon-literal-null-conversion -Wobjc-literal-conversion -Wshorten-64-to-32 -Wpointer-sign -Wno-newline-eof -Wno-selector -Wno-strict-selector-match -Wundeclared-selector -Wdeprecated-implementations -Wno-implicit-fallthrough -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -fstrict-aliasing -Wprotocol -Wdeprecated-declarations -Wno-sign-conversion -Winfinite-recursion -Wcomma -Wblock-capture-autoreleasing -Wstrict-prototypes -Wno-semicolon-before-method-body -Wunguarded-availability -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/e6072d4f65d7061329687fe24e3d63a7-common-args.resp -MMD -MT dependencies -MF /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.d --serialize-diagnostics /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.dia -c /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.m -o /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o -index-unit-output-path /Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Guarded.o
+
+SwiftCompile normal arm64 Compiling\ WalkthroughTests.swift /Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift (in target 'ChilpUITests' from project 'Chilp')
+
+SwiftCompile normal arm64 /Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+/Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift:435:49: warning: immutable value 'new' was never used; consider replacing with '_' or removing it
+        let settings = app.buttons["Settings"], new = app.buttons["New note"]
+                                                ^~~
+                                                _
+/Users/runner/work/chilp/chilp/apple/ChilpUITests/WalkthroughTests.swift:457:49: warning: immutable value 'new' was never used; consider replacing with '_' or removing it
+        let settings = app.buttons["Settings"], new = app.buttons["New note"]
+                                                ^~~
+                                                _
+
+SwiftDriverJobDiscovery normal arm64 Compiling WalkthroughTests.swift (in target 'ChilpUITests' from project 'Chilp')
+
+SwiftDriver\ Compilation ChilpUITests normal arm64 com.apple.xcode.tools.swift.compiler (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name ChilpUITests -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftFileList -DDEBUG -module-alias Testing\=_Testing_Unavailable -plugin-path /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/host/plugins/testing -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Isystem /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -F /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -parse-as-library -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-generated-files.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-own-target-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests-project-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-Swift.h -working-directory /Users/runner/work/chilp/chilp/apple -experimental-emit-module-separately -disable-cmo
+
+SwiftDriverJobDiscovery normal arm64 Compiling Sheets.swift, Shelves.swift, SpeechEngine.swift, Spoken.swift, Theme.swift, Think.swift, Written.swift, GeneratedAssetSymbols.swift (in target 'Chilp' from project 'Chilp')
+
+SwiftDriver\ Compilation Chilp normal arm64 com.apple.xcode.tools.swift.compiler (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-Swift-Compilation -- /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/swiftc -module-name Chilp -Onone @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftFileList -DDEBUG -enable-bare-slash-regex -enable-experimental-feature DebugDescriptionMacro -sdk /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -target arm64-apple-ios26.0-simulator -g -module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -Xfrontend -serialize-debugging-options -enable-testing -index-store-path /Users/runner/work/chilp/chilp/build/dd/Index.noindex/DataStore -Xcc -D_LIBCPP_HARDENING_MODE\=_LIBCPP_HARDENING_MODE_DEBUG -swift-version 5 -I /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -c -j3 -enable-batch-mode -incremental -Xcc -ivfsstatcache -Xcc /Users/runner/work/chilp/chilp/build/dd/SDKStatCaches.noindex/iphonesimulator26.5-23F81a-688ef53f1462e2c8f657fdc38a81448ff45c64a1807a658693f2a61704f17a36.sdkstatcache -output-file-map /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-OutputFileMap.json -use-frontend-parseable-output -save-temps -no-color-diagnostics -explicit-module-build -module-cache-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/SwiftExplicitPrecompiledModules -clang-scanner-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -sdk-module-cache-path /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex -serialize-diagnostics -emit-dependencies -emit-module -emit-module-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftmodule -validate-clang-modules-once -clang-build-session-file /Users/runner/work/chilp/chilp/build/dd/ModuleCache.noindex/Session.modulevalidation -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/swift-overrides.hmap -emit-const-values -Xfrontend -const-gather-protocols-file -Xfrontend /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_const_extract_protocols.json -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-generated-files.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-own-target-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-all-non-framework-target-headers.hmap -Xcc -ivfsoverlay -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp-e7a2aa5d15c1268d5468c632ec6d7e00-VFS-iphonesimulator/all-product-headers.yaml -Xcc -iquote -Xcc /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-project-headers.hmap -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/include -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources-normal/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources/arm64 -Xcc -I/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/DerivedSources -Xcc -DDEBUG\=1 -emit-objc-header -emit-objc-header-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-Swift.h -import-objc-header /Users/runner/work/chilp/chilp/apple/Chilp/Engine/Guarded.h -working-directory /Users/runner/work/chilp/chilp/apple -experimental-emit-module-separately -disable-cmo
+
+Ld /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib normal (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -dynamiclib -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -filelist /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.LinkFileList -install_name @rpath/Chilp.debug.dylib -Xlinker -rpath -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_dependency_info.dat -fobjc-arc -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.swiftmodule @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp-linker-args.resp -Wl,-no_warn_duplicate_libraries -Xlinker -alias -Xlinker _main -Xlinker ___debug_main_executable_dylib_entry_point -Xlinker -no_adhoc_codesign -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib -Xlinker -add_ast_path -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore.swiftmodule @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/ChilpCore.build/Debug-iphonesimulator/ChilpCore.build/Objects-normal/arm64/ChilpCore-linker-args.resp
+
+ConstructStubExecutorLinkFileList /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-ExecutorLinkFileList-normal-arm64.txt (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    construct-stub-executor-link-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor_no_swift_entry_point.a /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libPreviewsJITStubExecutor.a --output /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-ExecutorLinkFileList-normal-arm64.txt
+note: Using stub executor library with Swift entry point. (in target 'Chilp' from project 'Chilp')
+
+Ld /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp normal (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -Xlinker -rpath -Xlinker @executable_path -Xlinker -rpath -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/PackageFrameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -e ___debug_blank_executor_main -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_dylib -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-DebugDylibPath-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __debug_instlnm -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-DebugDylibInstallName-normal-arm64.txt -Xlinker -filelist -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp-ExecutorLinkFileList-normal-arm64.txt -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.app-Simulated.xcent.der /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib -Xlinker -no_adhoc_codesign -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp
+
+LinkAssetCatalog /Users/runner/work/chilp/chilp/apple/Chilp/Assets.xcassets (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-linkAssetCatalog --thinned /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/thinned --thinned-dependencies /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_dependencies_thinned --thinned-info-plist-content /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist_thinned --unthinned /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_output/unthinned --unthinned-dependencies /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_dependencies_unthinned --unthinned-info-plist-content /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist_unthinned --output /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app --plist-output /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist
+note: Emplaced /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/AppIcon76x76@2x~ipad.png (in target 'Chilp' from project 'Chilp')
+note: Emplaced /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/AppIcon60x60@2x.png (in target 'Chilp' from project 'Chilp')
+note: Emplaced /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Assets.car (in target 'Chilp' from project 'Chilp')
+
+ProcessInfoPlistFile /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Info.plist /Users/runner/work/chilp/chilp/apple/Chilp/Info.plist (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-infoPlistUtility /Users/runner/work/chilp/chilp/apple/Chilp/Info.plist -producttype com.apple.product-type.application -genpkginfo /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/PkgInfo -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/assetcatalog_generated_info.plist -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Info.plist
+
+ExtractAppIntentsMetadata (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ShHu9K/Metal.xctoolchain --module-name Chilp --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.xchilp.app --output /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp --dependency-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp_dependency_info.dat --stringsdata-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftFileList --metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Objects-normal/arm64/Chilp.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 12:53:39.188 appintentsmetadataprocessor[6940:27389] Starting appintentsmetadataprocessor export
+2027-01-02 12:53:39.656 appintentsmetadataprocessor[6940:27389] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Frameworks --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/PlugIns --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/SystemExtensions --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ShHu9K/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Frameworks --strip-bitcode --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+AppIntentsSSUTraining (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Info.plist --temp-dir-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/ssu --bundle-id com.xchilp.app --product-path /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app --extracted-metadata-path /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Metadata.appintents --metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/Chilp.build/Chilp.DependencyMetadataFileList --source-file /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Info.plist --archive-ssu-assets
+2027-01-02 12:53:39.912 appintentsnltrainingprocessor[6984:27552] Parsing options for appintentsnltrainingprocessor
+2027-01-02 12:53:39.926 appintentsnltrainingprocessor[6984:27552] Starting AppIntents SSU YAML Generation
+2027-01-02 12:53:39.953 appintentsnltrainingprocessor[6984:27552] No AppShortcuts found - Skipping.
+
+CodeSign /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/Chilp.debug.dylib
+
+CodeSign /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/__preview.dylib (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app/__preview.dylib
+
+CodeSign /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+RegisterExecutionPolicyException /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-RegisterExecutionPolicyException /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+Validate /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-validationUtility /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app -shallow-bundle -infoplist-subpath Info.plist
+
+Touch /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app (in target 'Chilp' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /usr/bin/touch -c /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/Chilp.app
+
+ProcessInfoPlistFile /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Info.plist /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/empty-ChilpUITests.plist (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-infoPlistUtility /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/empty-ChilpUITests.plist -producttype com.apple.product-type.bundle.ui-testing -expandbuildsettings -format binary -platform iphonesimulator -additionalcontentfile /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ProductTypeInfoPlistAdditions.plist -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Info.plist
+
+Ld /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/ChilpUITests normal (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/clang -Xlinker -reproducible -target arm64-apple-ios26.0-simulator -bundle -isysroot /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk -O0 -L/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -L/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -L/Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib -F/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/EagerLinkingTBDs/Debug-iphonesimulator -F/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks -iframework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk/Developer/Library/Frameworks -filelist /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.LinkFileList -Xlinker -rpath -Xlinker @loader_path/Frameworks -Xlinker -rpath -Xlinker @executable_path/Frameworks -Xlinker -dead_strip -Xlinker -object_path_lto -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_lto.o -rdynamic -Xlinker -no_deduplicate -Xlinker -objc_abi_version -Xlinker 2 -Xlinker -dependency_info -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_dependency_info.dat -fobjc-link-runtime -L/Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/lib/swift/iphonesimulator -L/usr/lib/swift -Xlinker -add_ast_path -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.swiftmodule @/Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests-linker-args.resp -Xlinker -needed_framework -Xlinker XCTest -framework XCTest -Xlinker -needed-lXCTestSwiftSupport -lXCTestSwiftSupport -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __entitlements -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent -Xlinker -sectcreate -Xlinker __TEXT -Xlinker __ents_der -Xlinker /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.xctest-Simulated.xcent.der -Xlinker -no_adhoc_codesign -o /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/ChilpUITests
+
+ExtractAppIntentsMetadata (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsmetadataprocessor --toolchain-dir /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ShHu9K/Metal.xctoolchain --module-name ChilpUITests --sdk-root /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/SDKs/iPhoneSimulator26.5.sdk --xcode-version 17F113 --platform-family iOS --deployment-target 26.0 --bundle-identifier com.xchilp.app.uitests --output /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest --target-triple arm64-apple-ios26.0-simulator --binary-file /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/ChilpUITests --dependency-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests_dependency_info.dat --stringsdata-file /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ExtractedAppShortcutsMetadata.stringsdata --source-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftFileList --metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyMetadataFileList --static-metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyStaticMetadataFileList --swift-const-vals-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/Objects-normal/arm64/ChilpUITests.SwiftConstValuesFileList --compile-time-extraction --deployment-aware-processing --validate-assistant-intents --no-app-shortcuts-localization
+2027-01-02 12:53:48.000 appintentsmetadataprocessor[7227:28177] Starting appintentsmetadataprocessor export
+2027-01-02 12:53:48.007 appintentsmetadataprocessor[7227:28177] warning: Metadata extraction skipped. No AppIntents.framework dependency found.
+
+CopySwiftLibs /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-swiftStdLibTool --copy --verbose --sign - --scan-executable /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/ChilpUITests --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Frameworks --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/PlugIns --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/SystemExtensions --scan-folder /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Extensions --platform iphonesimulator --toolchain /var/run/com.apple.security.cryptexd/mnt/com.apple.MobileAsset.MetalToolchain-v17.6.109.0.ShHu9K/Metal.xctoolchain --toolchain /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain --destination /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Frameworks --strip-bitcode --scan-executable /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib --strip-bitcode-tool /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/bitcode_strip --emit-dependency-info /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/SwiftStdLibToolInputDependencies.dep --filter-for-swift-os
+
+AppIntentsSSUTraining (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/appintentsnltrainingprocessor --infoplist-path /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Info.plist --temp-dir-path /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ssu --bundle-id com.xchilp.app.uitests --product-path /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest --extracted-metadata-path /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Metadata.appintents --metadata-file-list /Users/runner/work/chilp/chilp/build/dd/Build/Intermediates.noindex/Chilp.build/Debug-iphonesimulator/ChilpUITests.build/ChilpUITests.DependencyMetadataFileList --source-file /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Info.plist --archive-ssu-assets
+2027-01-02 12:53:48.073 appintentsnltrainingprocessor[7228:28180] Parsing options for appintentsnltrainingprocessor
+2027-01-02 12:53:48.074 appintentsnltrainingprocessor[7228:28180] Starting AppIntents SSU YAML Generation
+2027-01-02 12:53:48.075 appintentsnltrainingprocessor[7228:28180] No AppShortcuts found - Skipping.
+
+MkDir /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /bin/mkdir -p /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app
+
+CopyPlistFile /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Info.plist /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copyPlist --validate --convert xml1 --macro-expansion WRAPPEDPRODUCTNAME ChilpUITests-Runner --macro-expansion WRAPPEDPRODUCTBUNDLEIDENTIFIER com.xchilp.app.uitests.xctrunner --macro-expansion TESTPRODUCTNAME ChilpUITests --macro-expansion TESTPRODUCTBUNDLEIDENTIFIER com.xchilp.app.uitests --copy-value UIDeviceFamily /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest/Info.plist --outdir /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app -- /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/Info.plist
+
+CopyAndPreserveArchs /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/ChilpUITests-Runner (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /Applications/Xcode_26.6.app/Contents/Developer/Toolchains/XcodeDefault.xctoolchain/usr/bin/lipo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/XCTRunner -output /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/ChilpUITests-Runner -extract arm64
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PkgInfo /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Xcode/Agents/XCTRunner.app/PkgInfo /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/libXCTestSwiftSupport.dylib /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/usr/lib/libXCTestSwiftSupport.dylib /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/XCUnit.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCUnit.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/XCUIAutomation.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCUIAutomation.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/XCTestSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestSupport.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/XCTestCore.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTestCore.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/XCTest.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/XCTest.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/XCTAutomationSupport.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/PrivateFrameworks/XCTAutomationSupport.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+Copy /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks/Testing.framework /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-copy -exclude .DS_Store -exclude CVS -exclude .svn -exclude .git -exclude .hg -exclude Headers -exclude PrivateHeaders -exclude Modules -exclude \*.tbd -resolve-src-symlinks /Applications/Xcode_26.6.app/Contents/Developer/Platforms/iPhoneSimulator.platform/Developer/Library/Frameworks/Testing.framework /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/Frameworks
+
+CodeSign /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest
+
+CodeSign /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    
+    Signing Identity:     "Sign to Run Locally"
+    
+    /usr/bin/codesign --force --sign - --timestamp\=none --generate-entitlement-der /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app
+/Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app: replacing existing signature
+
+RegisterExecutionPolicyException /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    builtin-RegisterExecutionPolicyException /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest
+
+Touch /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest (in target 'ChilpUITests' from project 'Chilp')
+    cd /Users/runner/work/chilp/chilp/apple
+    /usr/bin/touch -c /Users/runner/work/chilp/chilp/build/dd/Build/Products/Debug-iphonesimulator/ChilpUITests-Runner.app/PlugIns/ChilpUITests.xctest
+
+** TEST BUILD SUCCEEDED **
+
