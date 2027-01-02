@@ -51,7 +51,7 @@ struct ReplyPill: View {
                         else { Text(typedText).foregroundStyle(Ink.text) }
                     }
                     .font(Face.ui(15))
-                    .lineLimit(2)
+                    .lineLimit(asks ? 3 : 2)
                     .fixedSize(horizontal: false, vertical: true)
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .animation(nil, value: typed)

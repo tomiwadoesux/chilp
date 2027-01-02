@@ -214,7 +214,7 @@ def tell(t):
 def here(t,expect,what,gone=False):
     tell(t); tap('Keep talking',f'Say: {t}',expect='Stop',pause=3.6); tap('Stop','Stop',pause=0); check(wait(expect,18,gone=gone),what); time.sleep(1.2)
 def there(t,expect,what,exact=False):
-    tell(t); tap('New note','New note',expect='Say a new note',pause=.4); tap('Say a new note',f'Say: {t}',expect='Stop',pause=3.6)
+    tell(t); tap('New note','New note',expect='Say a new note',pause=.4); tap('Say a new note',f'Say: {t}',pause=3.6)
     # A plain order is carried out while the mic is still on, and the white goes; then the pill is the way to stop.
     if find('Stop',exact=True): tap('Stop','Stop',pause=0)
     elif find('Stop listening',exact=True): tap('Stop listening','Stop, from the pill',pause=0)
@@ -229,7 +229,7 @@ tap('Back','Back to Home',expect='Settings')
 there('delete the packing list','Deleted Packing list','A note is deleted from Home'); tap('Undo','Undo on Home',pause=1)
 there('what did I say about the deposit','Supplier wants','A question finds the note'); say('NOTE found:',' | '.join(n[0] for n in nodes() if n[0])[:200]); cut(); film('brain2'); demo('home'); top()
 there('new stack called gym and put a list in it called week one with squats, rows and press ups','Week one','A stack and a list in it, in one go'); say('NOTE stack:',' | '.join(n[1] or n[0] for n in nodes() if n[1] or n[0])[:240]); demo('home')
-there('delete the dealer call','?','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
+there('delete the dealer call','mean','It asks when it could mean several'); say('NOTE asked:',' | '.join(n[0] for n in nodes() if '?' in n[0])); time.sleep(1)
 demo('noteText'); check(wait('Keep talking',10,True),'A written note is open')
 here('the instructions said open the box and remove the battery first','remove the battery first','Words that only sound like an order are written down')
 here('call this supplier deposit','Renamed to Supplier deposit','The note is given a name'); check(find('Supplier deposit',exact=True),'And carries it')
@@ -244,7 +244,7 @@ check(find('Music, 4 stacks'),'The cases stand on Home'); time.sleep(1.5)
 tap('Music, 4 stacks','Open Music',expect='Listening',expect_exact=False,pause=2); tap('Back','Back from Music',expect='Settings')
 ns=[n for n in nodes() if n[1]=='See all']; press(*at(ns[-1][2])); check(wait('6 cases',7,True),'All cases'); time.sleep(1.8); tap('Back','Back from cases',expect='Settings')
 [(sh(f'input swipe {W//2} {H*30//100} {W//2} {H*85//100} 250'),time.sleep(.5)) for _ in range(4)]; time.sleep(.6)
-tap('Settings','Settings',expect='Example notes',expect_exact=False); tap('Example notes','Example notes',exact=False,expect='Show example notes',expect_exact=False)
+tap('Settings','Settings',pause=2.5); tap('Example notes','Example notes',exact=False,expect='Show example notes',expect_exact=False)
 tap('Show example notes','Turn them off',exact=False,pause=1.2); tap('Show example notes','Turn them on',exact=False,pause=1.2)
 cut()
 c=[l for l in adb('logcat','-d',t=60).splitlines() if re.search(r'FATAL EXCEPTION|E AndroidRuntime|ReactNativeJS.*rror|SIGSEGV',l)]

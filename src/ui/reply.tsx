@@ -82,7 +82,7 @@ export function ReplyPill({ noteId = '', inset = true }: { noteId?: string; inse
       {/* A tap on the pill while it listens ends the talk (board 32). */}
       {listening && <Pressable accessibilityLabel="Stop listening" onPress={() => { if (useStore.getState().phase === 'listening') voice.toggle(); }} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0, borderRadius: 22 }} />}
       <Animated.View style={{ width: 3, height: 18, borderRadius: 2, backgroundColor: listening ? colors.live : '#B9B4A8', opacity: blink }} />
-      <Text numberOfLines={2} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 15, lineHeight: 20, color: colors.text }}>
+      <Text numberOfLines={asks ? 3 : 2} style={{ flex: 1, fontFamily: fonts.sans, fontSize: 15, lineHeight: 20, color: colors.text }}>
         {hinting ? <><Text style={{ color: colors.inkSoft }}>You can say: </Text>{hint.split(' · ').map((h, i) => <Text key={i} style={{ fontFamily: fonts.sansMed }}>{i ? <Text style={{ color: colors.inkSoft, fontFamily: fonts.sans }}> · </Text> : null}{h}</Text>)}</>
           : busy && !text ? <Text style={{ color: colors.inkSoft }}>Writing</Text>
           : listening && !text ? <Text style={{ color: live ? colors.text : colors.inkSoft }}>{live || 'Listening'}</Text>
