@@ -50,8 +50,14 @@ export function ReplyPill({ noteId = '', inset = true }: { noteId?: string; inse
   // A change stays while it can be undone. Anything else is read, then out of the way. Then, after quiet, three hints.
   useEffect(() => {
     setHint('');
-    if (phase !== 'idle' || composing) return;
+    if (composing) return;
     const timers: ReturnType<typeof setTimeout>[] = [];
+    // While the mic is on, a reply shows for a moment as it lands, then the live words come back.
+    if (phase === 'listening') {
+      if (note && !error) timers.push(setTimeout(() => { if (useStore.getState().phase === 'listening') useStore.getState().set({ lastNote: '' }); }, asks ? 10000 : 4000));
+      return () => timers.forEach(clearTimeout);
+    }
+    if (phase !== 'idle') return;
     if (!change && note) timers.push(setTimeout(() => useStore.getState().set({ transcript: '', lastNote: '', error: '' }), asks ? 12000 : 5000));
     timers.push(setTimeout(() => { const s = useStore.getState(); if (s.phase === 'idle' && !s.lastNote) { setHint(hintsFor(s).join(' · ')); timers.push(setTimeout(() => setHint(''), 12000)); } }, note || change ? 40000 : 20000));
     return () => timers.forEach(clearTimeout);

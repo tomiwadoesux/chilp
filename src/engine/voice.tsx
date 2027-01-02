@@ -200,7 +200,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
   function listen() {
     const st = useStore.getState();
     if (st.compose !== 'idle' && st.compose !== 'open') return;
-    st.set({ compose: 'hear', spoken: [], live: '' });
+    st.set({ compose: 'hear', spoken: [], spokenTitle: null, live: '' });
     if (st.phase === 'idle') { void start(); return; }
     // The last talk is still being written down. Start the moment that is done.
     const un = useStore.subscribe((s) => {
@@ -222,7 +222,7 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
     take.current++;
     queue.current = [];
     try { stream.stop(); } catch { /* not running */ }
-    st.set({ compose: 'idle', spoken: [], live: '', phase: 'idle' });
+    st.set({ compose: 'idle', spoken: [], spokenTitle: null, live: '', phase: 'idle' });
   }
 
   function toggle() {
@@ -321,9 +321,22 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (useStore.getState().compose === 'hear') {
         // "Stop" alone, said into the New note button, ends the talk.
         if (leavingWord(stt.text)) { void finish(); return; }
+        // An order ("open a new note", "open music", "go home") is carried out at once, while the mic stays on.
+        // Whatever was said before it becomes its own note first.
+        const order = parseAppCommand(stt.text);
+        // A title names the note that is coming; it is not an order to carry out now.
+        if (order && order.cmd === 'renameNote') { st.set({ spokenTitle: order.title }); return; }
+        if (order) {
+          if (useStore.getState().spoken.length) useStore.getState().keepSpoken(false);
+          st.set({ compose: 'idle' });
+          const out = useStore.getState().perform(order);
+          st.set({ transcript: stt.text, lastNote: out.note, change: '', lastTiming: null, tick: useStore.getState().tick + 1 });
+          landed(out.ok ? Haptics.NotificationFeedbackType.Success : Haptics.NotificationFeedbackType.Warning);
+          return;
+        }
         st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return;
       }
-      st.set({ transcript: stt.text, error: '' });
+      st.set({ transcript: stt.text, error: '', lastNote: '' });
 
       // A leaving word on its own ends the talk. After "Stop too?" a yes ends it as well.
       const lone = leavingWord(stt.text), offered = useStore.getState().stopOffered;

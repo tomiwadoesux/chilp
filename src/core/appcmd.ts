@@ -40,7 +40,7 @@ export function parseAppCommand(text: string): AppCommand | null {
   if ((m = lower.match(/^(?:(?:new|create|make|start)(?: a| an)?(?: new)?|add(?: a| an)? new) (?:shelf|case)(?: called| named| for)?,? (.+)$|^add(?: a| an)? (?:shelf|case) (?:called|named) (.+)$/))) return { cmd: 'newShelf', name: cap(m[1] ?? m[2]) };
   if ((m = lower.match(/^(?:put|move|add|stand) (?:(?:this|that|it)(?: stack)?|(?:the |my )?(.+?)(?: stack)?) (?:on|onto|to|in|into)(?: the| my)? (?:(.+?) (?:shelf|case)|(?:shelf|case) (.+))$/))) return { cmd: 'shelve', ...(m[1] ? { stack: m[1] } : {}), shelf: cap(m[2] ?? m[3]) };
   // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
-  if ((m = lower.match(/^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$/))) {
+  if ((m = lower.match(/^(?:open(?: a| an)? new|(?:new|create|make|start)(?: a| an)?(?: new)?) (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$/))) {
     const out: AppCommand = { cmd: 'newList' };
     if (m[2]) out.title = cap(m[2]);
     if (m[3]) out.folder = cap(m[3]);
@@ -60,6 +60,7 @@ export function parseAppCommand(text: string): AppCommand | null {
   if ((m = lower.match(/^(?:where did i (?:say|write|put|mention)|what did i say about|find|search(?: for)?|look for|look up)(?: something| anything)?(?: about)?(?: the| my)? (.+)$/))) return { cmd: 'search', query: m[1] };
 
   if ((m = lower.match(/^(?:rename|call|name|title) (?:this|that|it)(?: note| list| one)?(?: to| as)? (.+)$/))) return { cmd: 'renameNote', title: cap(m[1]) };
+  if ((m = lower.match(/^(?:the )?(?:title|name) (?:of |for )?(?:this|that|the|it)?(?: note| list| poem| one)? (?:is|should be|will be)(?: called)? (.+)$|^(?:this|the) (?:note|list|poem) is (?:called|named|titled) (.+)$|^(?:title|name)(?: it)?:? (.+)$/))) return { cmd: 'renameNote', title: cap(m[1] ?? m[2] ?? m[3]) };
 
   if ((m = lower.match(/^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| stack| list| note)?$/))) return { cmd: 'open', name: m[1] };
   return null;

@@ -96,6 +96,8 @@ final class CoreTests: XCTestCase {
         XCTAssertEqual(AppCommands.parse("go home"), .home)
         XCTAssertEqual(AppCommands.parse("go back"), .back)
         XCTAssertEqual(AppCommands.parse("show me recent"), .recent)
+        XCTAssertEqual(AppCommands.parse("open a new note"), .newNote(kind: "text", title: nil, folder: nil))
+        XCTAssertEqual(AppCommands.parse("open a new list"), .newList(title: nil, folder: nil))
         XCTAssertEqual(AppCommands.parse("new folder recipes"), .newFolder("Recipes"))
         XCTAssertEqual(AppCommands.parse("new stack recipes"), .newFolder("Recipes"))
         XCTAssertEqual(AppCommands.parse("make a stack called work stuff"), .newFolder("Work stuff"))

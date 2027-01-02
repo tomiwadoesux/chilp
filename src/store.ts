@@ -117,6 +117,8 @@ type Store = Saved & {
   compose: 'idle' | 'open' | 'hear' | 'ask' | 'solid';
   /** Finished phrases said into a new note, before it is written. */
   spoken: string[];
+  /** A title said into the New note button ("the title of this note is poems"), for the note that is coming. */
+  spokenTitle: string | null;
   /** The phrase still being said, as far as it has been read back. */
   live: string;
   /** The next note to open should come up with the keyboard. */
@@ -148,6 +150,8 @@ type Store = Saved & {
   stopOffered: boolean;
   typed: (noteId: string, line: string) => void;
   settle: () => void;
+  /** What was said into the New note button becomes a note; `open` also turns to it. */
+  keepSpoken: (open: boolean) => string;
   /** Done asking: the answers come up under the white. `keys`: with the keyboard, and nothing asked yet. */
   answer: (asked: string, keys?: boolean) => void;
   pen: () => void;
@@ -406,7 +410,7 @@ export const useStore = create<Store>((set, get) => {
     newFolderOpen: false,
     moving: false,
     compose: 'idle',
-    spoken: [],
+    spoken: [], spokenTitle: null,
     live: '',
     wantsKeyboard: false,
     freshId: '',
@@ -552,12 +556,12 @@ export const useStore = create<Store>((set, get) => {
     settle: () => {
       const said = get().spoken.map((x) => x.trim()).filter(Boolean);
       set({ spoken: [], live: '' });
-      if (!said.length) { set({ compose: 'idle' }); return; }
+      if (!said.length && !get().spokenTitle) { set({ compose: 'idle' }); return; }
       set({ transcript: '' });
       const whole = said.join(' ');
-      // "Open lists", "new poem": the button also takes orders.
+      // "Open lists", "new poem": the button also takes orders. A title is kept for the note, below.
       const cmd = parseAppCommand(whole);
-      if (cmd) {
+      if (cmd && cmd.cmd !== 'renameNote') {
         const out = get().perform(cmd);
         set({ transcript: whole, lastNote: out.note, lastTiming: null, tick: get().tick + 1, compose: 'idle' });
         return;
@@ -565,26 +569,39 @@ export const useStore = create<Store>((set, get) => {
       // "In my TTG notes, add…": it goes there, and that note opens to show it.
       const there = get().addTo(whole);
       if (there) { const c = get().change; handOver(there); setTimeout(() => set({ change: c }), 320); return; }
+      set({ spoken: said });
+      get().keepSpoken(true);
+    },
+
+    keepSpoken: (open) => {
+      let said = get().spoken.map((x) => x.trim()).filter(Boolean);
+      // A title said along the way names the note and is not written into it. One called "poems" is a poem.
+      let title = get().spokenTitle;
+      set({ spoken: [], spokenTitle: null });
+      said = said.filter((p) => { const c = parseAppCommand(p); if (c && c.cmd === 'renameNote') { title = c.title; return false; } return true; });
+      const poem = !!title && /poem/i.test(title);
       // Things to get or do become a list. Anything else is kept word for word as a text note.
       let list = emptyList('New list');
       let hist: ListState[] = [];
-      let isList = true;
+      let isList = !poem;
       for (const p of said) {
+        if (!isList) break;
         const ops = formatCommand('', p) ? null : route(p, pointersFor(list.items));
         if (!ops) { isList = false; break; }
         const r = applyOps(list, ops, hist);
         list = r.state; hist = r.history;
       }
       isList = isList && list.items.length > 0;
-      const n = get().addNote(get().currentFolder() ?? get().prefs.place, undefined, isList ? 'list' : 'text');
+      const n = get().addNote(get().currentFolder() ?? get().prefs.place, title ?? undefined, isList ? 'list' : poem ? 'poem' : 'text');
       if (isList) {
         set({ histories: { ...get().histories, [n.id]: hist } });
         patchNote(n.id, (x) => ({ ...x, list: { ...list, grouped: x.list.grouped } }));
       } else for (const p of said) get().say(n.id, p);
       set({ change: '' });
-      handOver(n.id);
-      // The title comes a moment after the note is there.
-      later(n.id, 700);
+      if (open) handOver(n.id);
+      // The title comes a moment after the note is there, unless it was given.
+      if (!title) later(n.id, 700);
+      return n.id;
     },
 
     answer: (asked, keys) => {

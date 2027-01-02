@@ -408,6 +408,48 @@ final class WalkthroughTests: XCTestCase {
     /// The same talk with no recogniser at all, for when the cloud phone has none. Must be labelled as simulated.
     func testSimulatedSpeech() { speak(["-speechWords", "Oat milk, eggs, tomatoes and coffee beans"], hold: 4) }
 
+    /// Bugs 1 and 2 from his phone (2 Jan): a title said into the New note screen names a poem, and lines stay lines;
+    /// "open a new note" said there opens one at once, with the mic still on.
+    func testPoemByTitle() {
+        app.launchArguments = ["-onboarded", "YES", "-screen", "home", "-speechWords", "The title of this note is poems|The place where we met|Was never ours to keep"]
+        app.launch()
+        allowAlerts()
+        let settings = app.buttons["Settings"], new = app.buttons["New note"]
+        check(settings.waitForExistence(timeout: 20), "Home is up")
+        pause(2)
+        tap(new, "New note turns into the mic", expect: app.buttons["Say a new note"])
+        tap(app.buttons["Say a new note"], "The mic listens", expect: app.buttons["Stop"])
+        check(any("keep").waitForExistence(timeout: 30), "The last line shows on the white")
+        pause(1)
+        tap(app.buttons["Stop"], "Stop settles it into a note", expect: app.buttons["Back"])
+        check(any("Poems").waitForExistence(timeout: 4), "The note is called Poems")
+        check(any("The place where we met").waitForExistence(timeout: 4), "The first line is a line")
+        check(any("Was never ours to keep").exists, "And the second")
+        print("NOTE on screen: " + app.staticTexts.allElementsBoundByIndex.prefix(30).map { $0.label }.joined(separator: " | "))
+        pause(4)
+        check(any("Poems").exists, "The title stays Poems")
+        tap(app.buttons["Back"], "Back home", expect: settings)
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
+
+    func testOpenANewNote() {
+        app.launchArguments = ["-onboarded", "YES", "-screen", "home", "-speechWords", "Open a new note|First thing to remember"]
+        app.launch()
+        allowAlerts()
+        let settings = app.buttons["Settings"], new = app.buttons["New note"]
+        check(settings.waitForExistence(timeout: 20), "Home is up")
+        pause(2)
+        tap(new, "New note turns into the mic", expect: app.buttons["Say a new note"])
+        tap(app.buttons["Say a new note"], "The mic listens", expect: app.buttons["Stop"])
+        check(app.buttons["Back"].waitForExistence(timeout: 20), "A note opened the moment it was asked for")
+        check(any("First thing to remember").waitForExistence(timeout: 20), "The next words went into it")
+        pause(1.5)
+        if app.buttons["Stop"].exists { tap(app.buttons["Stop"], "Stop") }
+        mark("end")
+        XCTAssert(failures.isEmpty, "Did not work: " + failures.joined(separator: "; "))
+    }
+
     func speak(_ how: [String], hold: TimeInterval) {
         app.launchArguments = ["-onboarded", "YES", "-screen", "home"] + how
         app.launch()

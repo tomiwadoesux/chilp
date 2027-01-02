@@ -49,7 +49,7 @@ public enum AppCommands {
             return .shelve(stack: m[1].isEmpty ? nil : m[1], shelf: title(m[2].isEmpty ? m[3] : m[2]))
         }
         // "new list" is a checklist, "new note" is plain text, "new poem" keeps its line breaks.
-        if let m = Router.match("^(?:new|create|make|start)(?: a| an)?(?: new)? (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$", lower) {
+        if let m = Router.match("^(?:open(?: a| an)? new|(?:new|create|make|start)(?: a| an)?(?: new)?) (list|note|poem)(?: (?:called |named |for )?(.+?))??(?: in(?: the| my)? (.+?)(?: folder| stack)?)?$", lower) {
             let t: String? = m[2].isEmpty ? nil : title(m[2])
             let f: String? = m[3].isEmpty ? nil : title(m[3])
             if m[1] == "list" { return .newList(title: t, folder: f) }
@@ -70,6 +70,10 @@ public enum AppCommands {
 
         if let m = Router.match("^(?:rename|call|name|title) (?:this|that|it)(?: note| list| one)?(?: to| as)? (.+)$", lower) {
             return .renameNote(title(m[1]))
+        }
+        if let m = Router.match("^(?:the )?(?:title|name) (?:of |for )?(?:this|that|the|it)?(?: note| list| poem| one)? (?:is|should be|will be)(?: called)? (.+)$|^(?:this|the) (?:note|list|poem) is (?:called|named|titled) (.+)$|^(?:title|name)(?: it)?:? (.+)$", lower) {
+            let t = [m[1], m[2], m[3]].first { !$0.isEmpty } ?? ""
+            if !t.isEmpty { return .renameNote(title(t)) }
         }
 
         if let m = Router.match("^(?:open|show(?: me)?|go to|take me to)(?: the| my)? (.+?)(?: folder| stack| list| note)?$", lower) {

@@ -17,6 +17,9 @@ struct ReplyPill: View {
     @State private var typing: Task<Void, Never>?
     @State private var tapsLeft = 0
     @State private var hint: String?
+    /// While the mic is on, a reply is shown for a few seconds as it lands, then the live words come back.
+    @State private var freshReply = ""
+    @State private var fading: Task<Void, Never>?
 
     private var problem: String? { if case .error(let e) = model.phase { return e }; return nil }
     private var busy: Bool { model.phase == .transcribing || model.phase == .thinking }
@@ -27,7 +30,7 @@ struct ReplyPill: View {
     /// What the pill should say right now.
     private var line: String {
         if let problem { return problem }
-        if listening { return model.liveTranscript.isEmpty ? "" : "" }
+        if listening { return freshReply }
         if busy { return "" }
         if !model.lastNote.isEmpty { return model.lastNote }
         if !model.change.isEmpty { return model.change }
@@ -77,6 +80,18 @@ struct ReplyPill: View {
         .sensoryFeedback(.impact(weight: .medium), trigger: typed) { _, new in new > 0 && new == shown.count && !calm && Prefs.written }
         .sensoryFeedback(.warning, trigger: model.lastNote) { _, new in new.hasSuffix("?") }
         .onChange(of: text, initial: true) { _, new in type(new) }
+        // A reply that lands while the mic is on shows for a moment, then gives the line back to the live words.
+        .onChange(of: model.lastNote) { _, new in
+            fading?.cancel()
+            guard listening, !new.isEmpty else { freshReply = ""; return }
+            freshReply = new
+            fading = Task {
+                try? await Task.sleep(for: .seconds(new.hasSuffix("?") ? 10 : 4))
+                guard !Task.isCancelled else { return }
+                withAnimation(.house) { freshReply = "" }
+            }
+        }
+        .onChange(of: listening) { _, on in if !on { fading?.cancel(); freshReply = "" } }
         // A change stays while it can be undone. Anything else is read, then out of the way.
         .task(id: "\(model.lastNote)|\(model.phase)|\(model.change)") {
             hint = nil

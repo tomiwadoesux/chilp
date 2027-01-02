@@ -183,6 +183,8 @@ describe('app commands', () => {
     ['create a folder called work stuff', { cmd: 'newFolder', name: 'Work stuff' }],
     ['new list', { cmd: 'newList' }],
     ['new note', { cmd: 'newList', kind: 'text' }],
+    ['open a new note', { cmd: 'newList', kind: 'text' }],
+    ['open a new list', { cmd: 'newList' }],
     ['new poem called the walk home in poems', { cmd: 'newList', title: 'The walk home', folder: 'Poems', kind: 'poem' }],
     ['new list called packing', { cmd: 'newList', title: 'Packing' }],
     ['start a new list for the party in lists', { cmd: 'newList', title: 'The party', folder: 'Lists' }],

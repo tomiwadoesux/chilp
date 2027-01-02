@@ -118,6 +118,8 @@ final class AppModel {
     var compose = Compose.idle
     /// Finished phrases said into a new note, before it is written.
     var spoken: [String] = []
+    /// A title said into the New note button ("the title of this note is poems"), for the note that is coming.
+    var spokenTitle: String?
     /// The step the app was on if it closed unexpectedly last time. Shown in Settings.
     var lastCrash = ""
     var lastTiming: Timing?
@@ -642,7 +644,22 @@ final class AppModel {
         guard !t.isEmpty, !discard else { return }
         if asking { asked.append(t); return }
         // Said into the New note button: keep the words on the white until the talking is done. "Stop" alone ends it.
-        if compose == .hear { if Leaving.word(in: t) != nil { composeFinish() } else { spoken.append(t) }; return }
+        if compose == .hear {
+            if Leaving.word(in: t) != nil { composeFinish(); return }
+            // An order ("open a new note", "open music", "go home") is carried out at once, while the mic stays on.
+            // Whatever was said before it becomes its own note first.
+            if let cmd = AppCommands.parse(t) {
+                // A title names the note that is coming; it is not an order to carry out now.
+                if case .renameNote(let title) = cmd { spokenTitle = title; return }
+                if !spoken.isEmpty { _ = keepSpoken(open: false) }
+                compose = .idle
+                let out = perform(cmd)
+                transcript = t; lastNote = out.note; lastTiming = nil; change = ""
+                if out.ok { tick += 1 } else { warn += 1 }
+                return
+            }
+            spoken.append(t); return
+        }
         // A leaving word on its own ends the talk. After "Stop too?" a yes ends it as well.
         let offered = stopOffered
         stopOffered = false
@@ -730,7 +747,7 @@ final class AppModel {
             }
             let n = addNote(in: target, title: title)
             path.append(.note(n.id))
-            return (true, "New list in \(target)")
+            return (true, target.isEmpty ? "New list" : "New list in \(target)")
         case .newNote(let kind, let title, let folder):
             var target = currentFolder ?? Prefs.home
             if let folder {
@@ -739,7 +756,7 @@ final class AppModel {
             }
             let n = addNote(in: target, title: title, kind: kind)
             path.append(.note(n.id))
-            return (true, "New \(kind == "poem" ? "poem" : "note") in \(target)")
+            return (true, "New \(kind == "poem" ? "poem" : "note")" + (target.isEmpty ? "" : " in \(target)"))
         case .pin, .unpin:
             guard let id = currentNoteId, let i = notes.firstIndex(where: { $0.id == id }) else { return (false, "Open a note first") }
             let want = cmd == .pin
@@ -783,7 +800,7 @@ final class AppModel {
 
     /// Carry out one phrase: an app command, or words for the note on screen (or a fresh note).
     func handle(_ said: String) async {
-        transcript = said
+        transcript = said; lastNote = ""
         // What is always said the same way is done at once. Everything else is asked of the cloud, which sees what is on screen.
         var out = atOnce(said)
         if out == nil { out = await think(said) }
@@ -983,7 +1000,7 @@ final class AppModel {
     func composeListen() {
         guard compose == .idle || compose == .open else { return }
         heldFromRest = compose == .idle
-        spoken = []; liveTranscript = ""
+        spoken = []; spokenTitle = nil; liveTranscript = ""
         handsFree = phase != .idle
         compose = .hear
         if phase == .transcribing || phase == .thinking {
@@ -1032,7 +1049,7 @@ final class AppModel {
         listenWhenReady = false
         let was = phase
         compose = .idle
-        spoken = []
+        spoken = []; spokenTitle = nil
         guard was == .listening else { return }
         discard = true
         phase = .transcribing
@@ -1064,11 +1081,11 @@ final class AppModel {
     func settle() {
         let said = spoken.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
         spoken = []
-        guard !said.isEmpty else { compose = .idle; return }
+        guard !said.isEmpty || spokenTitle != nil else { compose = .idle; return }
         transcript = ""
         let whole = said.joined(separator: " ")
-        // "Open lists", "new poem": the button also takes orders.
-        if let cmd = AppCommands.parse(whole) {
+        // "Open lists", "new poem": the button also takes orders. A title is kept for the note, below.
+        if let cmd = AppCommands.parse(whole), { if case .renameNote = cmd { return false }; return true }() {
             let out = perform(cmd)
             transcript = whole; lastNote = out.note; lastTiming = nil; change = ""
             if out.ok { tick += 1 } else { warn += 1 }
@@ -1083,24 +1100,39 @@ final class AppModel {
             Task { try? await Task.sleep(for: .milliseconds(420)); change = what }
             return
         }
-        // Things to get or do become a list. Anything else is kept word for word as a text note.
+        let n = keepSpoken(said)
+        handOver(.note(n.id))
+    }
+
+    /// What was said into the New note button becomes a note: a list when it was things to get or do, otherwise the words as they were.
+    @discardableResult
+    func keepSpoken(_ given: [String]? = nil, open: Bool = true) -> Note {
+        var said = given ?? spoken.map { $0.trimmingCharacters(in: .whitespaces) }.filter { !$0.isEmpty }
+        if given == nil { spoken = [] }
+        // A title said along the way names the note and is not written into it. One called "poems" is a poem.
+        var title = spokenTitle; spokenTitle = nil
+        said = said.filter { p in
+            if case .renameNote(let t)? = AppCommands.parse(p) { title = t; return false }
+            return true
+        }
+        let poem = title?.lowercased().contains("poem") == true
         var list = ListState(title: "New list"), hist: [ListState] = []
-        var isList = true
-        for p in said {
+        var isList = !poem
+        for p in said where isList {
             guard Format.command("", p) == nil, let ops = Router.route(p, pointers: Pointers(list.items)) else { isList = false; break }
             let r = Ops.apply(ops, to: list, history: hist)
             list = r.state; hist = r.history
         }
-        let n = addNote(in: currentFolder ?? Prefs.home, kind: isList && !list.items.isEmpty ? "list" : "text")
+        let n = addNote(in: currentFolder ?? Prefs.home, title: title, kind: isList && !list.items.isEmpty ? "list" : poem ? "poem" : "text")
         list.grouped = n.list.grouped
         if n.kind == "list", let i = notes.firstIndex(where: { $0.id == n.id }) { notes[i].list = list; history[n.id] = hist; save() }
-        else { for p in said { say(n.id, p) } }
+        else { for p in said { _ = say(n.id, p) } }
         change = ""
-        freshId = n.id
+        if open { freshId = n.id }
         tick += 1
-        handOver(.note(n.id))
-        // The title comes a moment after the note is there.
-        nameSoon(n.id, 0.7)
+        // The title comes a moment after the note is there, unless it was given.
+        if title == nil { nameSoon(n.id, 0.7) }
+        return n
     }
 
     private var pageName: String {
