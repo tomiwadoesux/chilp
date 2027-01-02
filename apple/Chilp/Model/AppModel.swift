@@ -133,6 +133,8 @@ final class AppModel {
     var searchQuery = ""
     /// Talking to Search: the words go to it, and never into a note.
     var asking = false
+    /// "Stop too?" was just asked, after a lone leaving word was written into a poem or a text.
+    var stopOffered = false
     /// Finished phrases said to Search.
     var asked: [String] = []
     /// An item was ticked by hand.
@@ -639,8 +641,25 @@ final class AppModel {
         // The recogniser hands over its last words a moment after it is told to stop. After a cancel they are not wanted.
         guard !t.isEmpty, !discard else { return }
         if asking { asked.append(t); return }
-        // Said into the New note button: keep the words on the white until the talking is done.
-        if compose == .hear { spoken.append(t); return }
+        // Said into the New note button: keep the words on the white until the talking is done. "Stop" alone ends it.
+        if compose == .hear { if Leaving.word(in: t) != nil { composeFinish() } else { spoken.append(t) }; return }
+        // A leaving word on its own ends the talk. After "Stop too?" a yes ends it as well.
+        let offered = stopOffered
+        stopOffered = false
+        if offered, Leaving.isYes(t) { lastNote = "Stopped"; change = ""; stopListening(); return }
+        if Leaving.word(in: t) != nil {
+            if let id = currentNoteId, let n = notes.first(where: { $0.id == id }), n.isWritten, !n.body.isEmpty {
+                // Could be a line of the poem: write it, and ask.
+                _ = say(id, t)
+                stopOffered = true
+                lastNote = "Stop too?"; lastTiming = nil
+                tick += 1
+                return
+            }
+            lastNote = "Stopped"; change = ""; lastTiming = nil
+            stopListening()
+            return
+        }
         queue.append(t)
         guard !draining else { return }
         draining = true

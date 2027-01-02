@@ -126,3 +126,16 @@ final class CoreTests: XCTestCase {
         XCTAssertNil(AppCommands.resolve("taxes", in: ["Inbox", "Lists"]))
     }
 }
+
+final class LeavingTests: XCTestCase {
+    func testLoneWordsOnly() {
+        XCTAssertEqual(Leaving.word(in: "Stop."), "stop")
+        XCTAssertEqual(Leaving.word(in: " that’s all "), "that's all")
+        XCTAssertEqual(Leaving.word(in: "Bye!"), "bye")
+        XCTAssertNil(Leaving.word(in: "stop the car"))
+        XCTAssertNil(Leaving.word(in: "I am done with this"))
+        XCTAssertNil(Leaving.word(in: ""))
+        XCTAssertTrue(Leaving.isYes("Yes."))
+        XCTAssertFalse(Leaving.isYes("yesterday's list"))
+    }
+}

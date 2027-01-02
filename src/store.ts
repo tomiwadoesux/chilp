@@ -144,6 +144,8 @@ type Store = Saved & {
   say: (noteId: string, said: string) => string;
   /** Words given as if spoken, from the Yes button. The voice provider fills this in. */
   tell: (text: string) => void;
+  /** "Stop too?" was just asked, after a lone leaving word was written into a poem or a text. */
+  stopOffered: boolean;
   typed: (noteId: string, line: string) => void;
   settle: () => void;
   /** Done asking: the answers come up under the white. `keys`: with the keyboard, and nothing asked yet. */
@@ -515,6 +517,7 @@ export const useStore = create<Store>((set, get) => {
     },
     /** What was said goes straight into a text note or a poem, or changes how it looks: "new heading, food", "put these in a table". */
     tell: () => {},
+    stopOffered: false,
     say: (noteId, said) => {
       const n = get().notes.find((x) => x.id === noteId);
       if (!n) return '';

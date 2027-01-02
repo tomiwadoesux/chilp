@@ -4,6 +4,7 @@ import { Buffer } from 'buffer';
 import * as FS from 'expo-file-system/legacy';
 import * as Haptics from 'expo-haptics';
 import { useAudioStream, requestRecordingPermissionsAsync, getRecordingPermissionsAsync, setAudioModeAsync } from 'expo-audio';
+import { couldBeALine, leavingWord } from '../core/leaving';
 import { useStore } from '../store';
 import { transcribe } from './stt';
 import { cloudTranscribe } from './cloud';
@@ -317,8 +318,32 @@ export function VoiceProvider({ children }: { children: React.ReactNode }) {
       if (!stt.text) return;
       if (useStore.getState().asking) { st.set({ asked: [...useStore.getState().asked, stt.text] }); return; }
       // Said into the New note button: keep the words on the white until the talking is done.
-      if (useStore.getState().compose === 'hear') { st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return; }
+      if (useStore.getState().compose === 'hear') {
+        // "Stop" alone, said into the New note button, ends the talk.
+        if (leavingWord(stt.text)) { void finish(); return; }
+        st.set({ spoken: [...useStore.getState().spoken, stt.text] }); return;
+      }
       st.set({ transcript: stt.text, error: '' });
+
+      // A leaving word on its own ends the talk. After "Stop too?" a yes ends it as well.
+      const lone = leavingWord(stt.text), offered = useStore.getState().stopOffered;
+      useStore.setState({ stopOffered: false });
+      if (offered && /^(?:yes|yeah|yep|yes please|sure|do|stop)\b/i.test(stt.text.trim())) { st.set({ lastNote: 'Stopped', change: '' }); void stop(); return; }
+      if (lone) {
+        const top = useStore.getState().path[useStore.getState().path.length - 1];
+        const open = top?.name === 'note' ? useStore.getState().notes.find((n) => n.id === top.id) : undefined;
+        if (open && couldBeALine(open.kind) && open.body) {
+          // Could be a line of the poem: write it, and ask.
+          useStore.getState().say(open.id, stt.text);
+          useStore.setState({ stopOffered: true });
+          st.set({ lastNote: 'Stop too?', lastTiming: null, tick: useStore.getState().tick + 1 });
+          landed(Haptics.NotificationFeedbackType.Warning);
+          return;
+        }
+        st.set({ lastNote: 'Stopped', change: '', lastTiming: null });
+        void stop();
+        return;
+      }
 
       // What is always said the same way is done at once. Everything else is asked of the cloud, which sees what is on screen.
       const out = atOnce(stt.text) ?? (await think(stt.text, () => take.current === mine));

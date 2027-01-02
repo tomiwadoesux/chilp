@@ -57,6 +57,9 @@ One string, one line for each part, with a small mark in front of a line that is
 - Words said into a written note never disappear. When there is nothing to do with them, they are written down.
 - Long talk (more than 60 words, or more than 12 in a written note that does not begin like an order) is never sent there. It is kept as it was said.
 - With no answer from the cloud, the older rules on the phone take over.
+- The reply pill (`ReplyPill.swift`, `src/ui/reply.tsx`) is on every screen above the bottom bar. It says only what the app did, what it is asking, or what can be said next. Never a word about what was written. Three light taps as it starts to type, one firm tap when done. A question gets a Yes button for 12 s; anything else clears after 5. After 20 to 40 s of quiet it shows three things to say on this screen (`hints()`, `hintsFor()`), with real names.
+- The mic stays on while moving between pages. A leaving word said alone ends it: stop, bye, that's all, done (`Leaving.swift`, `src/core/leaving.ts`). Inside a sentence it is written. A lone one said into a poem or a text that already has lines is written and asked "Stop too?", and a yes (said, or the button) ends the talk. Tapping the pill also stops. The red button stays New note.
+- The iPhone hands a phrase to the brain before Apple's pause when it already reads as finished: it ends in a time, in "and then" / "next", or has a comma followed by more words (`SpeechEngine.early`). Android keeps its pause cut, because a table row is split into columns by the pauses.
 - The instructions in `brain.js` and the wording of what it is shown were chosen by a test. Do not change either without running it again.
 
 ## Words
